@@ -46,6 +46,34 @@
   T.poster = (d, c) => { const p = (c._p && c._p[d.who]) || c.people.find((x) => x.id === d.who); return `<div class="poster"><div class="pst">${esc(d.head || 'DINGO ŽMOGUS')}</div><div class="psp">${ART.face(p, 'happy', { bg: '#9fb3c2' })}</div><div class="psn">${esc(p.name)}</div><div class="psl">${(d.lines || []).map((l) => `<div>${fmt(l)}</div>`).join('')}</div><div class="psf">${fmt(d.foot || '')}</div></div>`; };
   T.cards = (d) => `<div class="cardsx">${d.items.map((it) => it.kind === 'biz' ? `<div class="biz"><div class="bzn">${fmt(it.name)}</div><div class="bzr">${fmt(it.role || '')}</div><div class="bzc">${fmt(it.contact || '')}</div>${it.back ? `<div class="bzb hand">${fmt(it.back)}</div>` : ''}</div>` : it.kind === 'sticky' ? `<div class="sticky hand">${fmt(it.text)}</div>` : `<div class="card2"><div class="lbl">${fmt(it.title || '')}</div>${fmt(it.text || '')}</div>`).join('')}</div>${d.label ? `<div class="evtag">${esc(d.label)}</div>` : ''}`;
 
+  // --- fiziniai galvosūkiai: trafaretas + raidžių lentelė (ta pati geometrija milimetrais) ir sukarpyta nuotrauka ---
+  function rng(seed) { let s = (seed || 7) % 2147483647; if (s <= 0) s += 2147483646; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function gridFor(d) {
+    const cols = d.cols || 12, rows = d.rows || 12, n = cols * rows, R = rng(d.seed);
+    const msg = String(d.msg).replace(/\s+/g, '').toUpperCase(), step = n / msg.length;
+    const holes = []; for (let i = 0; i < msg.length; i++) holes.push(Math.min(n - 1, Math.floor(i * step + R() * step * 0.8)));
+    const L = 'AĄBCČDEĘĖFGHIĮYJKLMNOPRSŠTUŲŪVZŽ', N = '0123456789', cells = [];
+    for (let i = 0; i < n; i++) cells.push(d.mix && R() < 0.35 ? N[Math.floor(R() * 10)] : L[Math.floor(R() * L.length)]);
+    holes.forEach((h, i) => { cells[h] = msg[i]; });
+    return { cols, rows, cells, holes, mm: d.mm || 11 };
+  }
+  G.gridFor = gridFor;
+  const marks4 = '<i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>';
+  T.wordgrid = (d, c) => { const g = gridFor(d); return `${d.plain ? '' : ''}<div class="mag">${esc(d.mag || 'KRYŽIAŽODŽIŲ PASAULIS')}</div><h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
+    <div class="wg" style="--mm:${g.mm}mm;--cols:${g.cols}">${marks4}<div class="wgg">${g.cells.map((x, i) => `<span${g.holes.includes(i) ? ' class="h"' : ''}>${esc(x)}</span>`).join('')}</div></div>${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}`; };
+  T.grille = (d, c) => { const g = gridFor(d); return `<h1>${esc(d.title || 'Trafaretas')}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
+    <div class="gr" style="--mm:${g.mm}mm;--cols:${g.cols}">${marks4}<div class="wgg">${g.cells.map((x, i) => `<span${g.holes.includes(i) ? ' class="h"' : ''}></span>`).join('')}</div></div>
+    <p class="tnote">${fmt(d.note || '✂ Kirpkite tik išilgai punktyro. Juodus langelius išpjaukite (pvz., nagų žirklutėmis arba peiliuku). Kampų žymes sulygiuokite su lentelės kampų žymėmis.')}</p>`; };
+  T.jigsaw = (d) => {
+    const cols = d.cols || 3, rows = d.rows || 2, W = d.wmm || 180, H = W * 9 / 16, cw = W / cols, ch = H / rows, R = rng(d.seed);
+    const ord = [...Array(cols * rows).keys()].sort(() => R() - 0.5);
+    const src = `${ART.base}img/${G.PRINT ? 'print/' : ''}s/${d.img}.png`;
+    const mk = (d.marks || []).map((m) => `<b class="jm" style="left:${m.x}%;top:${m.y}%;font-size:${m.size || 6}mm;color:${m.color || '#111'};${m.bg ? 'background:' + m.bg + ';' : ''}${m.r ? 'transform:rotate(' + m.r + 'deg);' : ''}">${esc(m.text)}</b>`).join('');
+    const tiles = ord.map((k) => { const x = (k % cols) * cw, y = Math.floor(k / cols) * ch, rot = d.rot && R() < 0.4 ? 180 : 0;
+      return `<div class="jt" style="width:${cw}mm;height:${ch}mm;transform:rotate(${rot}deg)"><div class="jf" style="width:${W}mm;height:${H}mm;left:${-x}mm;top:${-y}mm"><img src="${src}" alt="">${mk}</div></div>`; }).join('');
+    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="jg" style="grid-template-columns:repeat(${cols},${cw}mm)">${tiles}</div><p class="tnote">${fmt(d.note || '✂ Iškirpkite gabalėlius išilgai punktyro ir sudėliokite nuotrauką.')}</p>`;
+  };
+
   D.page = function (d, c, extra) {
     const f = T[d.t]; if (!f) return `<div class="page">Nežinomas dokumentas: ${esc(d.t)}</div>`;
     const marg = (d.marg || []).map((m) => `<div class="marg hand" style="left:${m[0]}px;top:${m[1]}px;transform:rotate(${m[3] || -4}deg)">${fmt(m[2])}</div>`).join('');

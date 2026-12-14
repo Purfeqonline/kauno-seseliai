@@ -934,5 +934,197 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797252589.426553
+ },
+ {
+  "file": "raw/paper.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "e1838d1f-b7de-4763-8a46-1075ca743584"
+ },
+ {
+  "file": "raw/tick.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "e5750314-b142-4654-9ab8-73d3174c5bb1"
+ },
+ {
+  "file": "raw/paper2.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "d2262de1-5d5e-4805-b036-96013d761c12"
+ },
+ {
+  "file": "raw/page.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "1e8332ab-f27f-4bc3-ab59-0c5f8f3aae4c"
+ },
+ {
+  "file": "raw/click.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "7ec46351-8763-4fcc-8239-f26053e68f03"
+ },
+ {
+  "file": "raw/item.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "eb0e22c3-40ca-437e-87c2-afd388543410"
+ },
+ {
+  "file": "raw/type.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "e9a07a20-dd40-40eb-b290-26f6ec2ff0a3"
+ },
+ {
+  "file": "raw/envelope.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "5a213e15-9d66-4770-a161-9a1006e54190"
+ },
+ {
+  "file": "raw/unlock.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "600c59b7-ebf6-416e-b883-55ec5cbd47d5"
+ },
+ {
+  "file": "raw/phone.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "23644f0c-5ea7-4ae2-a392-84ed6719c31a"
+ },
+ {
+  "file": "raw/wrong.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "ec46b2a9-0a2b-4538-9cce-85ec959fce33"
+ },
+ {
+  "file": "raw/shutter.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "15381181-e1d5-4482-a58a-76efc9305d51"
+ },
+ {
+  "file": "raw/beep.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "0cf3cafc-1c67-4b2a-82de-5788eb9e1737"
+ },
+ {
+  "file": "raw/steps.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "82ddab74-a170-4ac0-b498-ecec4c8a2676"
+ },
+ {
+  "file": "raw/door.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "7d960241-6c91-4d0f-8641-70930f8a2810"
+ },
+ {
+  "file": "raw/stamp.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "d4933206-989f-4633-a665-adef5d47e72f"
+ },
+ {
+  "file": "raw/solve.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "beb80f65-23b9-4bf6-a77b-6e14d0053109"
+ },
+ {
+  "file": "raw/reveal.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "83fc3288-ea7a-41f6-8543-2544be9126e8"
+ },
+ {
+  "file": "raw/blip.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "c6eff689-bbdb-425e-b3d3-f5bd5f1a4d61"
+ },
+ {
+  "file": "raw/sting.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "65555609-e938-4a5d-86d7-42010f2c8975"
+ },
+ {
+  "file": "raw/thunder.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.06,
+  "uuid": "d98c3bfd-8d16-4b59-abde-b01fb704406a"
+ },
+ {
+  "file": "raw/heart.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "13f1790d-e271-4253-87de-9f44d3368c32"
+ },
+ {
+  "file": "raw/title.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "06ef4225-70d3-42be-b470-836138c6e5df"
+ },
+ {
+  "out": "c3_cctv_pump0.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797255504.527527
+ },
+ {
+  "out": "c1_cctv_t0.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797255504.8581052
+ },
+ {
+  "out": "c0_cctv_fridge.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797255504.9940152
+ },
+ {
+  "out": "c4_cctv_hood0.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797255507.0688875
+ },
+ {
+  "file": "raw/investigate.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "c011c4c5-6412-41bd-b30b-5b234960e190"
+ },
+ {
+  "file": "raw/interrogate.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "3ac73929-6826-43e4-a0e2-b45e830e32c9"
+ },
+ {
+  "file": "raw/hub.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "fb397f26-8fb8-4bee-bd45-259359733a8f"
+ },
+ {
+  "file": "raw/accuse.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "80f72c3b-967f-4458-a900-ab0c3d248de5"
+ },
+ {
+  "file": "raw/ending.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "c8d008b7-64dc-46eb-9731-81ef3334a424"
  }
 ]

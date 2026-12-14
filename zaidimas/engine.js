@@ -13,6 +13,7 @@
   let typing = null;
 
   /* ---------- pagalbinės ---------- */
+  const SND = { play(n) { try { if (window.AUDIO) window.AUDIO.sfx(n); } catch (e) { /* be garso */ } } };
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\n/g, '<br>');
   const plain = (s) => String(s || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
@@ -292,6 +293,7 @@
     const key = `s:${l.id}.${s.id}`;
     const box = document.getElementById('found');
     if (s.req && !cond(s.req)) { box.innerHTML = `<div class="found"><div class="lbl">${esc(s.label)}</div>${fmt(s.lock || 'Kol kas čia nieko naujo nepastebite.')}</div>`; return; }
+    if (s.puzzle && !has('p:' + s.puzzle)) { openPuzzle(s.puzzle, () => doSpot(sid, codeOk)); return; }
     if (s.code && !has(key) && !codeOk) { keypad(s.codeQ || 'Įveskite kodą', (v) => { if (v === String(s.code)) { closeModal(); doSpot(sid, true); } else { toast('lock', 'Neteisingas kodas.'); } }); return; }
     const first = !has(key);
     CS.flags[key] = 1;
@@ -394,7 +396,7 @@
     if (!selItem || !CS.items.includes(selItem)) selItem = CS.items[CS.items.length - 1];
     const it = CUR.items[selItem];
     return `<div class="inv"><div class="scroll"><div class="grid">${CS.items.map((id) => { const x = CUR.items[id]; return `<button class="itm ${id === selItem ? 'sel' : ''}" data-a="item" data-v="${id}">${ART.icon(x.i)}<span>${esc(x.n)}</span></button>`; }).join('')}</div></div>
-      <div class="panel idet scroll"><div class="big">${ART.icon(it.i)}</div><h4>${esc(it.n)}</h4><p>${fmt(it.d)}</p>${it.doc ? `<button class="btn pri" data-a="readItem" data-v="${selItem}">${ART.icon('doc')} Skaityti</button>` : ''}</div></div>`;
+      <div class="panel idet scroll"><div class="big">${ART.icon(it.i)}</div><h4>${esc(it.n)}</h4><p>${fmt(it.d)}</p><div class="row" style="flex-wrap:wrap">${it.doc ? `<button class="btn pri" data-a="readItem" data-v="${selItem}">${ART.icon('doc')} Skaityti</button>` : ''}${it.puzzle && !has('p:' + it.puzzle) ? `<button class="btn pri" data-a="itemPuz" data-v="${selItem}">${esc((CUR.puzzles[it.puzzle] || {}).btn || 'Tirti')}</button>` : ''}${(CUR.combos || []).length && CS.items.length > 1 ? `<button class="btn" data-a="comboPick" data-v="${selItem}">Derinti su…</button>` : ''}</div></div></div>`;
   }
 
   /* ---------- vokai ---------- */
@@ -430,9 +432,11 @@
   function dvRender() {
     const el = stage.querySelector('.docv'); if (!el || !dv) return;
     el.classList.toggle('zoom', !!dv.z);
-    el.innerHTML = `<div class="pgw" id="pgw"><div class="pg">${DOCS.page(dv.docs[dv.i], CUR)}</div></div><div class="side"><div class="h">${esc(dv.title)}</div><div class="dim">Lapas ${dv.i + 1} iš ${dv.docs.length}</div>
+    const D0 = dv.docs[dv.i];
+    el.innerHTML = `<div class="pgw" id="pgw"><div class="pg${dv.mask ? ' msk' : ''}">${DOCS.page(D0, CUR)}</div></div><div class="side"><div class="h">${esc(dv.title)}</div><div class="dim">Lapas ${dv.i + 1} iš ${dv.docs.length}</div>
       <button class="btn" data-a="dvPrev" ${dv.i ? '' : 'disabled'}>◂ Ankstesnis</button><button class="btn pri" data-a="dvNext" data-first="1" ${dv.i < dv.docs.length - 1 ? '' : 'disabled'}>Kitas ▸</button>
-      <button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
+      ${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
+    if (dv.mask) { const pg = el.querySelector('.page'); if (pg) pg.classList.add('masked'); }
     kf = null; autoFocus();
   }
 
@@ -522,12 +526,15 @@
   }
 
   /* ---------- modalai ---------- */
+  function removeModals() { stage.querySelectorAll('.modal').forEach((m) => m.remove()); kf = null; }
   function modal(html, cls) {
-    closeModal();
+    removeModals();
     const m = document.createElement('div'); m.className = 'modal' + (cls ? ' ' + cls : ''); m.innerHTML = html; stage.appendChild(m);
     kf = null; autoFocus();
   }
   function closeModal() {
+    stopPuz();
+    if (puz) { const p = puz; puz = null; if (p.won) setTimeout(() => finishPuz(p), 0); }
     const ms = stage.querySelectorAll('.modal'); ms.forEach((m) => m.remove()); kf = null;
     setTimeout(() => { if (!stage.querySelector('.modal')) flushEnv(); }, 60);
   }
@@ -549,6 +556,214 @@
   function pinScreen() {
     keypad('Įveskite PIN kodą', (v) => { if (v === String(GAME.config.pin)) { S.pin = true; save(); closeModal(); titleScreen(); } else toast('lock', 'Neteisingas PIN.'); });
     const c = stage.querySelector('[data-a="closeModal"]'); if (c) c.remove();
+  }
+
+  /* ---------- galvosūkiai ---------- */
+  // Tipai: torn (suplėšytas lapas / nuotrauka – sukeisti ir pasukti skiautes), cctv (prasukti įrašą ir pažymėti kadrą),
+  // pattern (telefono atrakinimo raštas). Kombinacijos – CUR.combos (daiktų derinimas).
+  let puz = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function stopPuz() { if (puz && puz.t) { clearInterval(puz.t); puz.t = null; } }
+  function openPuzzle(pid, done) {
+    const P = CUR.puzzles && CUR.puzzles[pid];
+    if (!P) { console.warn('nėra galvosūkio', pid); if (done) { CS.flags['p:' + pid] = 1; done(); } return; }
+    stopPuz();
+    puz = { pid, P, done, sel: -1, won: false };
+    SND.play('paper');
+    if (P.type === 'torn') tornOpen();
+    else if (P.type === 'cctv') cctvOpen();
+    else if (P.type === 'pattern') patOpen();
+  }
+  function puzShell(left, cls) {
+    const P = puz.P;
+    modal(`<div class="mbox puz ${cls || ''}"><div class="pzl" id="pzl">${left}</div><div class="pzr"><div class="lbl">${esc(P.kind || 'Galvosūkis')}</div><h3>${esc(P.title)}</h3><div class="pzi" id="pzi">${fmt(P.intro || '')}</div><div id="pzs" class="pzs"></div><div class="row end" style="margin-top:auto"><button class="btn" data-a="closeModal">Uždaryti</button></div></div></div>`, 'puzm');
+  }
+  function puzWin() {
+    if (puz.won) return;
+    puz.won = true; stopPuz(); SND.play('solve');
+    const box = document.getElementById('pzs');
+    if (box) box.innerHTML = `<div class="pzwin"><div class="lbl">Išspręsta</div>${fmt(puz.P.win || '')}</div><button class="btn pri" data-a="pzDone" data-first="1">Toliau ▸</button>`;
+    const pzl = document.getElementById('pzl'); if (pzl) pzl.classList.add('won');
+    kf = null; autoFocus();
+  }
+  function pzDone() { closeModal(); } // closeModal užbaigia išspręstą galvosūkį
+  function finishPuz(p) {
+    if (has('p:' + p.pid)) return;
+    CS.flags['p:' + p.pid] = 1; apply(p.P.fx); save();
+    if (p.done) p.done(); else { if (view === 'items' && !sub) renderView(); checkTriggers(); }
+  }
+
+  // --- suplėšytas lapas ---
+  function paperCanvas(P, cb) {
+    const W = P.w || 1200, H = P.h || 800;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const fam = P.font === 'type' ? '"Courier Prime"' : P.font === 'sans' ? '"IBM Plex Sans"' : 'Caveat';
+    const marks = () => (P.marks || []).forEach((m) => {
+      g.save(); g.translate(m.x, m.y); g.rotate((m.r || 0) * Math.PI / 180);
+      g.font = `${m.bold ? '700 ' : ''}${m.size || 48}px ${m.font === 'hand' ? 'Caveat' : m.font === 'type' ? '"Courier Prime"' : '"IBM Plex Sans"'}`;
+      if (m.bg) { const w = g.measureText(m.text).width; g.fillStyle = m.bg; g.fillRect(-12, -(m.size || 48) * 0.85, w + 24, (m.size || 48) * 1.15); }
+      g.fillStyle = m.color || '#111'; g.fillText(m.text, 0, 0); g.restore();
+    });
+    const draw = (img) => {
+      if (P.paper === 'photo') {
+        g.fillStyle = '#efe9dc'; g.fillRect(0, 0, W, H);
+        const m = 26;
+        if (img) {
+          g.imageSmoothingEnabled = false;
+          const r = Math.max((W - 2 * m) / img.width, (H - 2 * m) / img.height), iw = img.width * r, ih = img.height * r;
+          g.save(); g.beginPath(); g.rect(m, m, W - 2 * m, H - 2 * m); g.clip(); g.drawImage(img, m + (W - 2 * m - iw) / 2 + (P.dx || 0), m + (H - 2 * m - ih) / 2 + (P.dy || 0), iw, ih); g.restore();
+        }
+        marks();
+      } else {
+        g.fillStyle = P.bg || '#e7dec6'; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(90,70,40,${Math.random() * 0.07})`; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 2, 2); }
+        if (P.lines !== false) { g.strokeStyle = 'rgba(70,110,160,.28)'; g.lineWidth = 2; for (let y = (P.y0 || 150) + 18; y < H; y += (P.lh || 78)) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+        if (P.stain) { const [sx, sy, sr] = P.stain; const gr = g.createRadialGradient(sx, sy, sr * 0.75, sx, sy, sr); gr.addColorStop(0, 'rgba(120,80,40,0)'); gr.addColorStop(0.85, 'rgba(120,80,40,.18)'); gr.addColorStop(1, 'rgba(120,80,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill(); }
+        g.fillStyle = P.ink || '#1d2a4a'; g.font = `${P.size || 66}px ${fam}`;
+        String(P.text || '').split('\n').forEach((ln, i) => { g.save(); g.translate(P.x || 80, (P.y0 || 150) + i * (P.lh || 78)); g.rotate((P.tilt == null ? -1.2 : P.tilt) * Math.PI / 180); g.fillText(ln, 0, 0); g.restore(); });
+        marks();
+      }
+      cb(c);
+    };
+    const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load(`${P.size || 66}px ${fam}`), document.fonts.load('48px Caveat'), document.fonts.load('48px "IBM Plex Sans"')]).catch(() => 0) : Promise.resolve();
+    if (P.paper === 'photo') { const im = new Image(); im.onload = () => fontsReady.then(() => draw(im)); im.onerror = () => draw(null); im.src = `${ART.base}img/s/${P.img}.png`; }
+    else fontsReady.then(() => draw());
+  }
+  function slicePieces(c, cols, rows) {
+    const W = c.width, H = c.height, cw = W / cols, ch = H / rows, out = [];
+    const edge = (n, fixed) => { const a = []; for (let i = 0; i <= n; i += 12) a.push(fixed ? 0 : rnd(0, 7)); return a; };
+    // bendri kraštai tarp gretimų skiaučių – kad jos „tiktų“ viena prie kitos
+    const hE = [], vE = [];
+    for (let r = 0; r <= rows; r++) { hE[r] = []; for (let k = 0; k < cols; k++) hE[r][k] = edge(cw, r === 0 || r === rows); }
+    for (let k = 0; k <= cols; k++) { vE[k] = []; for (let r = 0; r < rows; r++) vE[k][r] = edge(ch, k === 0 || k === cols); }
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      const pc = document.createElement('canvas'); pc.width = Math.round(cw); pc.height = Math.round(ch); const g = pc.getContext('2d');
+      g.beginPath();
+      hE[r][k].forEach((d, i) => g.lineTo(Math.min(i * 12, cw), d));
+      vE[k + 1][r].forEach((d, i) => g.lineTo(cw - d, Math.min(i * 12, ch)));
+      hE[r + 1][k].slice().reverse().forEach((d, i, a) => g.lineTo(Math.min((a.length - 1 - i) * 12, cw), ch - d));
+      vE[k][r].slice().reverse().forEach((d, i, a) => g.lineTo(d, Math.min((a.length - 1 - i) * 12, ch)));
+      g.closePath(); g.save(); g.clip(); g.drawImage(c, -k * cw, -r * ch); g.restore();
+      g.strokeStyle = 'rgba(255,250,235,.55)'; g.lineWidth = 2; g.stroke();
+      out.push(pc.toDataURL('image/png'));
+    }
+    return out;
+  }
+  function tornOpen() {
+    const P = puz.P, cols = P.cols || 3, rows = P.rows || 2, n = cols * rows;
+    puzShell('<div class="dim" style="font-size:30px">Ruošiama…</div>', 'torn');
+    paperCanvas(P, (c) => {
+      if (!puz || puz.P !== P) return;
+      puz.full = c.toDataURL('image/png'); puz.pieces = slicePieces(c, cols, rows);
+      let perm; do { perm = [...Array(n).keys()].sort(() => Math.random() - 0.5); } while (n > 1 && perm.every((x, i) => x === i));
+      puz.perm = perm; puz.rot = perm.map(() => (P.rotate ? Math.floor(Math.random() * 4) : 0));
+      if (P.rotate && puz.rot.every((x) => !x)) puz.rot[0] = 1;
+      const maxW = 1150, maxH = 860, k = Math.min(maxW / c.width, maxH / c.height);
+      puz.pw = Math.floor(c.width / cols * k); puz.ph = Math.floor(c.height / rows * k);
+      document.getElementById('pzs').innerHTML = `<p class="dim">Paspauskite skiautę, tada kitą – jos susikeis vietomis.${P.rotate ? ' Dar kartą paspaudus pažymėtą skiautę – ji pasisuka.' : ''}</p><div class="row"><button class="btn" data-a="pzDesel">Atžymėti</button></div>`;
+      tornDraw();
+    });
+  }
+  function tornDraw(focusI) {
+    const P = puz.P, cols = P.cols || 3, el = document.getElementById('pzl'); if (!el) return;
+    el.innerHTML = `<div class="board" style="grid-template-columns:repeat(${cols},${puz.pw}px)">${puz.perm.map((pi, i) => `<button class="pc ${puz.sel === i ? 'sel' : ''}" data-a="pzPiece" data-v="${i}" style="width:${puz.pw}px;height:${puz.ph}px"><img src="${puz.pieces[pi]}" alt="" draggable="false" style="transform:rotate(${puz.rot[i] * 90}deg)"></button>`).join('')}</div>`;
+    if (focusI != null && lastInput === 'key') { const b = el.querySelector(`.pc[data-v="${focusI}"]`); if (b) setKF(b); }
+  }
+  function tornPiece(i) {
+    if (puz.won) return;
+    i = +i;
+    if (puz.sel === -1) { puz.sel = i; SND.play('tick'); }
+    else if (puz.sel === i) { if (puz.P.rotate) { puz.rot[i] = (puz.rot[i] + 1) % 4; SND.play('paper2'); } else puz.sel = -1; }
+    else { const a = puz.sel; [puz.perm[a], puz.perm[i]] = [puz.perm[i], puz.perm[a]]; [puz.rot[a], puz.rot[i]] = [puz.rot[i], puz.rot[a]]; puz.sel = -1; SND.play('paper2'); }
+    tornDraw(i);
+    if (puz.perm.every((x, k) => x === k) && puz.rot.every((x) => x === 0)) {
+      setTimeout(() => { const el = document.getElementById('pzl'); if (el) el.innerHTML = `<div class="whole"><img src="${puz.full}" alt="" style="max-width:1150px;max-height:860px"></div>`; puzWin(); }, 350);
+    }
+  }
+
+  // --- vaizdo kameros įrašas ---
+  function cctvOpen() {
+    const P = puz.P;
+    puz.i = 0; puz.marked = [];
+    puzShell(`<div class="cscr" id="cscr"></div><div class="tl" id="ctl"></div><div class="row center ctrls"><button class="btn" data-a="pzF" data-v="-3">◂◂</button><button class="btn" data-a="pzF" data-v="-1">◂ Kadras</button><button class="btn" data-a="pzPlay" id="pzplay">▶ Paleisti</button><button class="btn" data-a="pzF" data-v="1" data-first="1">Kadras ▸</button><button class="btn" data-a="pzF" data-v="3">▸▸</button><button class="btn pri" data-a="pzMark">Pažymėti kadrą</button></div>`, 'cctvp');
+    cctvDraw();
+  }
+  function cctvDraw() {
+    const P = puz.P, f = P.frames[puz.i], scr = document.getElementById('cscr'); if (!scr) return;
+    const z = f.zoom || P.zoom; const tr = z ? `transform:scale(${z[2]});transform-origin:${z[0]}% ${z[1]}%` : '';
+    scr.className = 'cscr ' + (f.fx || '');
+    scr.innerHTML = `<img src="${ART.base}img/s/${f.img}.png" alt="" draggable="false" style="${tr}"><div class="cam">${esc(f.cam || P.cam || 'KAMERA 1')}</div><div class="ts">${esc(P.date || '')} ${esc(f.t || '')}</div><div class="rec">● REC</div><div class="scan"></div>${puz.marked.includes(puz.i) ? '<div class="mk">PAŽYMĖTA</div>' : ''}`;
+    const tl = document.getElementById('ctl');
+    if (tl) tl.innerHTML = P.frames.map((x, i) => `<i class="${i === puz.i ? 'on' : ''} ${puz.marked.includes(i) ? 'mk' : ''}"></i>`).join('');
+    const tg = [].concat(P.target);
+    const s = document.getElementById('pzs');
+    if (s && !puz.won) s.innerHTML = `<div class="dim">Kadras ${puz.i + 1} iš ${P.frames.length}</div>${tg.length > 1 ? `<div>Pažymėta: <b>${puz.marked.length} iš ${tg.length}</b></div>` : ''}`;
+  }
+  function cctvStep(d) {
+    if (puz.won) return;
+    const n = puz.P.frames.length; puz.i = Math.max(0, Math.min(n - 1, puz.i + (+d)));
+    SND.play('blip'); cctvDraw();
+  }
+  function cctvPlay() {
+    if (puz.won) return;
+    const b = document.getElementById('pzplay');
+    if (puz.t) { stopPuz(); if (b) b.textContent = '▶ Paleisti'; return; }
+    if (puz.i >= puz.P.frames.length - 1) puz.i = 0;
+    if (b) b.textContent = '❚❚ Sustabdyti';
+    puz.t = setInterval(() => { if (!puz) return; if (puz.i >= puz.P.frames.length - 1) { stopPuz(); const bb = document.getElementById('pzplay'); if (bb) bb.textContent = '▶ Paleisti'; return; } puz.i++; cctvDraw(); }, puz.P.speed || 900);
+    cctvDraw();
+  }
+  function cctvMark() {
+    if (puz.won) return;
+    if (puz.t) cctvPlay();
+    const tg = [].concat(puz.P.target);
+    if (!tg.includes(puz.i)) { SND.play('wrong'); toast('camera', puz.P.miss || 'Šiame kadre nieko reikšmingo nesimato.'); return; }
+    if (!puz.marked.includes(puz.i)) { puz.marked.push(puz.i); SND.play('shutter'); }
+    cctvDraw();
+    if (tg.every((x) => puz.marked.includes(x))) puzWin();
+  }
+
+  // --- telefono atrakinimo raštas ---
+  function patOpen() {
+    puz.seq = [];
+    puzShell(`<div class="phonepz"><div class="ph-top">${esc(puz.P.phone || 'Užrakinta')}</div><div class="ph-clock">${esc(puz.P.clock || '03:14')}</div><div class="ph-grid" id="phg"></div><div class="ph-msg" id="phm">Nubrėžkite raštą</div></div>`, 'pat');
+    document.getElementById('pzs').innerHTML = `<p class="dim">Spauskite taškus eilės tvarka. Kiekvienas taškas – tik kartą.</p><div class="row"><button class="btn" data-a="pzClr">Išvalyti</button><button class="btn pri" data-a="pzUnlock">Atrakinti</button></div>`;
+    patDraw();
+  }
+  const DOT = (n) => [((n - 1) % 3) * 200 + 100, Math.floor((n - 1) / 3) * 200 + 100];
+  function patDraw(focusN) {
+    const P = puz.P, el = document.getElementById('phg'); if (!el) return;
+    const path = (s) => s.map((n) => DOT(n).join(',')).join(' ');
+    const smudge = P.smudge ? `<polyline points="${path(P.seq)}" fill="none" stroke="rgba(220,225,230,.10)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+    el.innerHTML = `<svg viewBox="0 0 600 600">${smudge}<polyline points="${path(puz.seq)}" fill="none" stroke="#9fc48a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => { const [x, y] = DOT(n); return `<button class="dot ${puz.seq.includes(n) ? 'on' : ''}" data-a="pzDot" data-v="${n}" style="left:${x - 60}px;top:${y - 60}px"><i></i></button>`; }).join('')}`;
+    if (focusN != null && lastInput === 'key') { const b = el.querySelector(`.dot[data-v="${focusN}"]`); if (b) setKF(b); }
+  }
+  function patDot(n) { if (puz.won) return; n = +n; if (!puz.seq.includes(n)) { puz.seq.push(n); SND.play('tick'); } patDraw(n); }
+  function patUnlock() {
+    if (puz.won) return;
+    const m = document.getElementById('phm');
+    if (puz.seq.join('') === puz.P.seq.join('')) { if (m) m.textContent = 'Atrakinta'; puzWin(); return; }
+    SND.play('wrong'); if (m) m.textContent = 'Neteisingas raštas';
+    const g = document.querySelector('.phonepz'); if (g) { g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
+    puz.seq = []; patDraw();
+  }
+
+  // --- daiktų derinimas ---
+  function comboPick(a) {
+    const others = CS.items.filter((x) => x !== a);
+    if (!others.length) { toast('bag', 'Daugiau įkalčių neturite.'); return; }
+    modal(`<div class="mbox" style="width:1500px"><h3>Derinti „${esc(CUR.items[a].n)}“ su…</h3><div class="pick scroll">${others.map((id) => { const x = CUR.items[id]; return `<button class="itm" data-a="combo" data-v="${id}">${ART.icon(x.i)}<span>${esc(x.n)}</span></button>`; }).join('')}</div><div class="row end"><button class="btn" data-a="closeModal">Atšaukti</button></div></div>`);
+    comboA = a;
+  }
+  let comboA = null;
+  function combo(b) {
+    const a = comboA; comboA = null;
+    const r = (CUR.combos || []).find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+    if (!r) { closeModal(); SND.play('wrong'); toast('bag', 'Kartu šie daiktai nieko naujo neatskleidžia.'); return; }
+    const f = 'k:' + r.a + '+' + r.b;
+    if (has(f)) { closeModal(); toast('bag', 'Šį derinį jau išbandėte.'); return; }
+    CS.flags[f] = 1; apply(r.fx || r); save(); SND.play('solve');
+    modal(`<div class="mbox" style="width:1180px"><div class="lbl">Derinys</div><h3>${esc(r.title || 'Kažkas paaiškėjo')}</h3><p>${fmt(r.text || '')}</p><div class="row end"><button class="btn pri" data-a="comboOk" data-first="1">Gerai</button></div></div>`);
   }
 
   /* ---------- veiksmai ---------- */
@@ -581,8 +796,9 @@
     env: (id) => { if (!CS.envAvail.includes(id)) { toast('lock', 'Šis vokas dar užantspauduotas. Tirkite toliau.'); return; } envModal(id, false); },
     envOpen: (id) => openEnv(id, has('e:' + id)),
     envScreen: (id) => openEnv(id, true),
-    dvPrev: () => { dv.i--; dvRender(); }, dvNext: () => { dv.i++; dvRender(); },
+    dvPrev: () => { dv.i--; dv.mask = false; SND.play('page'); dvRender(); }, dvNext: () => { dv.i++; dv.mask = false; SND.play('page'); dvRender(); },
     dvZoom: () => { dv.z = !dv.z; dvRender(); },
+    dvMask: () => { dv.mask = !dv.mask; SND.play('paper2'); dvRender(); const pg = stage.querySelector('.docv .page'); if (pg) pg.classList.toggle('masked', !!dv.mask); },
     dvScroll: (v) => { const w = document.getElementById('pgw'); if (!w) return; if (v === 'h') w.scrollLeft = w.scrollLeft > 10 ? 0 : 9999; else w.scrollTop += (+v) * 420; },
     dvClose: () => { const el = stage.querySelector('.docv'); if (el) el.remove(); dv = null; kf = null; autoFocus(); flushEnv(); },
     tk: termKey, kp: kpKey,
@@ -593,6 +809,12 @@
     accRetry: () => { CS.tries++; save(); acc = null; closeModal(); tab('byla'); },
     giveUp: () => { CS.tries++; save(); epilogue(); },
     epi: epilogue,
+    itemPuz: (id) => openPuzzle(CUR.items[id].puzzle, null),
+    pzPiece: (v) => tornPiece(v), pzDesel: () => { if (puz) { puz.sel = -1; tornDraw(); } },
+    pzF: (v) => cctvStep(v), pzPlay: () => cctvPlay(), pzMark: () => cctvMark(),
+    pzDot: (v) => patDot(v), pzClr: () => { if (puz && !puz.won) { puz.seq = []; patDraw(); } }, pzUnlock: () => patUnlock(),
+    pzDone,
+    comboPick, combo, comboOk: () => { closeModal(); renderView(); checkTriggers(); },
   };
 
   stage.addEventListener('click', (ev) => {
@@ -662,5 +884,5 @@
   load(); fit();
   if (GAME.config.pin && !S.pin) { stage.innerHTML = '<div class="scr" style="background:#0a0e10"></div>'; pinScreen(); }
   else titleScreen();
-  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, openCase, cond };
+  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond };
 })();

@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Garsų generavimas per Runware (audioInference) su išlaidų riba.
+Naudojimas: RUNWARE_API_KEY=... CAP=11.3 python3 genaudio.py sfx|music [vardas ...]
+Rezultatai: ./raw/<vardas>.wav (efektai) arba .mp3 (muzika)."""
+import sys, os, json, uuid, base64, subprocess, time
+from concurrent.futures import ThreadPoolExecutor
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+import gen
+
+SFX = {  # vardas: (trukmė s, aprašymas)
+    'click': (1, 'single soft tactile UI click, muted wooden button press, very short, close-miked, no reverb'),
+    'tick': (1, 'tiny subtle mechanical tick, like a pocket watch click, very short and quiet'),
+    'paper': (2, 'handling a sheet of paper, gentle paper rustle, picking up a document from a desk, close and crisp'),
+    'paper2': (1, 'small torn paper scrap sliding across a wooden table, short soft paper swish'),
+    'page': (1, 'single page flip of a thin paper document, crisp and quick'),
+    'envelope': (2, 'tearing open a paper envelope slowly, crisp paper rip, close-miked'),
+    'item': (2, 'picking up a small object and dropping it into a plastic evidence bag, soft rustle and zip'),
+    'type': (2, 'short burst of old mechanical typewriter keystrokes, five keys, office room'),
+    'beep': (1, 'single short electronic keypad beep, soft, old security keypad'),
+    'unlock': (2, 'mechanical lock clicks open and a metal drawer slides out'),
+    'wrong': (1, 'soft low error buzz, short, muffled, not harsh'),
+    'phone': (2, 'smartphone vibrating twice on a wooden desk'),
+    'shutter': (1, 'analog camera shutter click and short film wind'),
+    'blip': (1, 'VHS tape deck button press with short tape whir, CCTV recorder'),
+    'steps': (3, 'footsteps walking on wet cobblestone street at night, a few slow steps, light rain'),
+    'door': (3, 'old heavy wooden door creaking open slowly in an empty building'),
+    'stamp': (1, 'heavy rubber stamp pressed firmly onto paper on a desk, single thud'),
+    'solve': (3, 'mysterious soft chime resolve, low bell with warm reverb tail, satisfying discovery'),
+    'reveal': (4, 'dark cinematic reveal hit, deep low boom with reverse cymbal swell before it, ominous'),
+    'heart': (4, 'slow tense human heartbeat, deep and muffled, thriller'),
+    'sting': (5, 'short dark suspense sting, low strings stab and a single detuned piano note, noir mystery'),
+    'thunder': (6, 'distant rolling thunder over a city at night with light rain'),
+}
+MUSIC = {
+    'title': 'Dark noir mystery main theme for a detective game title screen. Slow, about 70 BPM. Solo melancholic piano melody over deep cinematic drones, distant solo cello, soft vinyl crackle and gentle rain ambience. Minimal, haunting, elegant, premium. Instrumental only, no vocals.',
+    'hub': 'Nocturnal city noir ambient for a detective office at night. Soft Rhodes electric piano chords, lonely muted trumpet phrases far away, brushed drums very quiet, warm upright bass, rain on the window. Slow, melancholic, smoky, calm background for reading case files. Instrumental only, no vocals.',
+    'investigate': 'Subtle investigation underscore for exploring a crime scene. Around 80 BPM, muted pulsing synth bass, sparse plucked strings, low airy pads, soft ticking clock texture. Mysterious and focused, unobtrusive background for thinking, no dominant melody. Instrumental only, no vocals.',
+    'interrogate': 'Tense interrogation room underscore. Slow building tension, low drones, quiet heartbeat-like pulse, dissonant string swells, occasional dark piano notes. Restrained, cinematic psychological thriller. Instrumental only, no vocals.',
+    'accuse': 'Climactic dark orchestral cue for the final accusation in a detective story. Deep taiko percussion, urgent low strings ostinato, rising brass, building tension toward revelation. Cinematic and dramatic. Instrumental only, no vocals.',
+    'ending': 'Bittersweet resolution theme after a crime is solved. Soft solo piano and warm strings, calm and reflective, dark but hopeful, slow tempo, cinematic ending credits feel. Instrumental only, no vocals.',
+}
+
+def run(task, out):
+    if gen.spent() > gen.CAP: print('CAP reached'); return False
+    body = json.dumps([task])
+    for a in range(3):
+        try:
+            r = subprocess.run(['curl', '-s', '--max-time', '420', 'https://api.runware.ai/v1', '-H', 'Content-Type: application/json', '-H', f'Authorization: Bearer {gen.KEY}', '-d', '@-'], input=body, capture_output=True, text=True, timeout=440)
+            d = json.loads(r.stdout)
+            if d.get('errors'): print(out, 'ERR', d['errors'][0].get('message', '')[:200]); time.sleep(3); continue
+            x = d['data'][0]
+            b = x.get('audioBase64Data') or x.get('base64Data')
+            if not b:
+                k = [k for k in x if 'ase64' in k]; b = x[k[0]] if k else None
+            if not b: print(out, 'no data keys', list(x.keys())); return False
+            open(out, 'wb').write(base64.b64decode(b))
+            gen.log({'file': out, 'model': task['model'], 'cost': x.get('cost', 0), 'uuid': task['taskUUID']})
+            print(out, 'OK', x.get('cost')); return True
+        except Exception as e:
+            print(out, 'EXC', str(e)[:200]); time.sleep(3)
+    return False
+
+def sfx(name):
+    dur, p = SFX[name]
+    t = {'taskType': 'audioInference', 'taskUUID': str(uuid.uuid4()), 'model': 'mirelo:1@1', 'positivePrompt': p, 'duration': dur,
+         'outputType': 'base64Data', 'outputFormat': 'WAV', 'numberResults': 1, 'includeCost': True}
+    return run(t, f'raw/{name}.wav')
+
+def post(tasks):
+    r = subprocess.run(['curl', '-s', '--max-time', '120', 'https://api.runware.ai/v1', '-H', 'Content-Type: application/json', '-H', f'Authorization: Bearer {gen.KEY}', '-d', '@-'], input=json.dumps(tasks), capture_output=True, text=True, timeout=140)
+    return json.loads(r.stdout)
+
+def music(name):
+    # Muzika generuojama ilgai: siunčiama asinchroniškai, UUID įrašomas iš karto, rezultatas laukiamas per getResponse.
+    if gen.spent() > gen.CAP: print('CAP reached'); return False
+    u = str(uuid.uuid4())
+    open('pending.txt', 'a').write(f'{name} {u}\n')
+    t = {'taskType': 'audioInference', 'taskUUID': u, 'model': 'minimax:music@2.6', 'positivePrompt': MUSIC[name], 'deliveryMethod': 'async',
+         'settings': {'instrumental': True}, 'outputType': 'base64Data', 'outputFormat': 'MP3', 'numberResults': 1, 'includeCost': True}
+    d = post([t])
+    if d.get('errors'): print(name, 'ERR', d['errors'][0].get('message', '')[:200]); return False
+    return poll(name, u)
+
+def poll(name, u, model='minimax:music@2.6'):
+    for i in range(90):
+        time.sleep(10)
+        try: d = post([{'taskType': 'getResponse', 'taskUUID': u}])
+        except Exception as e: print(name, 'poll exc', str(e)[:100]); continue
+        if d.get('errors'): print(name, 'ERR', d['errors'][0].get('message', '')[:200]); return False
+        for x in d.get('data', []):
+            b = x.get('audioBase64Data') or next((x[k] for k in x if 'ase64' in k), None)
+            if b:
+                open(f'raw/{name}.mp3', 'wb').write(base64.b64decode(b))
+                gen.log({'file': f'raw/{name}.mp3', 'model': model, 'cost': x.get('cost', 0), 'uuid': u})
+                print(name, 'OK', x.get('cost')); return True
+            if x.get('status') not in (None, 'processing', 'pending', 'queued'): print(name, 'status', x.get('status')); 
+    print(name, 'timeout'); return False
+
+if __name__ == '__main__':
+    kind = sys.argv[1]
+    os.makedirs('raw', exist_ok=True)
+    if kind == 'poll':
+        poll(sys.argv[2], sys.argv[3]); sys.exit()
+    names = sys.argv[2:] or list(SFX if kind == 'sfx' else MUSIC)
+    f = sfx if kind == 'sfx' else music
+    with ThreadPoolExecutor(4 if kind == 'sfx' else 3) as ex: res = list(ex.map(f, names))
+    print('failed', [n for n, r in zip(names, res) if not r], 'spent total', round(gen.spent(), 3))
