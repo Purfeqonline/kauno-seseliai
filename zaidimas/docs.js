@@ -117,9 +117,15 @@
     if (!T[d.t]) return `<div class="page">Nežinomas dokumentas: ${esc(d.t)}</div>`;
     return `<div class="page${G.PRINT ? ' pr' : ''} dt-${d.t}${d.bg ? ' bg-' + d.bg : ''}">${D.block(d, c)}${foot(c, { env: extra || d.envLabel || '' })}</div>`;
   };
-  D.cover = function (e, c) {
-    return `<div class="page dt-cover"><div class="cv"><div class="cvt">KAUNO ŠEŠĖLIAI · BYLA Nr. ${c.num}</div><div class="cvc">VOKAS</div><div class="cvn">${esc(e.id)}</div><div class="cvtt">${esc(e.title)}</div>
-      <div class="cvw">NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS</div><div class="cvs">Šiame voke – ${e.docs.length} lap. Spausdinant nežiūrėkite. Sulenkite šį viršelį ant viršaus ir dėkite į voką su užrašu „${esc(e.id)}“.</div></div></div>`;
+  // voko viršelis: pirmas voko lapas, kad spausdinant ir atidarius PDF nesimatytų medžiagos (be voko pavadinimo – jis gali išduoti siužetą)
+  D.cover = function (e, c, sheets) {
+    const byla = c.test ? 'Bandomoji byla' : 'Byla Nr. ' + c.num;
+    return `<div class="page${G.PRINT ? ' pr' : ''} dt-cover"><div class="cvbox">
+      <div class="cvhead"><div class="emb">${emblem()}</div><div><b>Kauno kriminalinė policija</b><span>Tyrimų archyvas · ${esc(byla)} · ${esc(c.caseNo)}</span></div></div>
+      <div class="cvc">Vokas</div><div class="cvn">${esc(e.id)}</div>
+      <div class="cvst rstamp"><b>Neatplėšti</b>kol žaidimas nenurodys</div>
+      <div class="cvs">Po šiuo viršeliu – <b>${sheets} lap.</b> medžiagos.<br>Viršelį su po juo einančiais lapais dėkite į voką „${esc(e.id)}“ – viršelis turi būti pirmas.</div>
+    </div>${foot(c, { env: 'Vokas ' + e.id + ' · viršelis' })}</div>`;
   };
   G.DOCS = D;
 })(window);

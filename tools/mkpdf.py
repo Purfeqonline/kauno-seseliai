@@ -31,7 +31,7 @@ with sync_playwright() as p:
         n = pg.evaluate("document.querySelectorAll('.page').length")
         # overflow check: content taller than page
         over = pg.evaluate("""[...document.querySelectorAll('.page')].map((p,i)=>{const r=p.getBoundingClientRect(); let mx=0; p.querySelectorAll('*').forEach(el=>{if(el.closest('.sv')||el.closest('.df'))return; const b=el.getBoundingClientRect(); if(b.height>0) mx=Math.max(mx,b.bottom-r.top)}); return mx>1123-26?[i+1,Math.round(mx)]:null}).filter(Boolean)""")
-        envs = pg.evaluate(r"""[...document.querySelectorAll('.page')].map(p=>{const f=p.querySelector('.df'); const m=f&&f.textContent.match(/Vokas\s+(\S+)\s+·\s+lapas/i); return m?m[1]:null})""")
+        envs = pg.evaluate(r"""[...document.querySelectorAll('.page')].map(p=>{const f=p.querySelector('.df'); const m=f&&f.textContent.match(/Vokas\s+(\S+)\s+·\s+(lapas|viršelis)/i); return m?m[1]:null})""")
         pg.emulate_media(media='print')  # ankstesnės dalies 'screen' režimas kitaip patamsintų PDF
         pg.pdf(path=f'{outdir}/{names[part]}', format='A4', print_background=True, margin={'top': '0', 'bottom': '0', 'left': '0', 'right': '0'})
         # thumbnails

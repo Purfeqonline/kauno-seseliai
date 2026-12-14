@@ -51,7 +51,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       <ol>
         <li><b>Nusipirkite ${total} vokus C4</b> (229 × 324 mm – telpa A4 lapai nesulankstyti). Jei norite – ir 4 popierinius aplankus bylų dokumentams laikyti.</li>
         <li><b>Spausdinkite spalvotai ant kreminio popieriaus, A4, mastelis 100 %</b> (ne „pritaikyti puslapiui“), vienpusiai, be paraščių keitimo. Kiekvienai bylai – atskiras PDF failas (lentelė apačioje).</li>
-        <li><b>Nežiūrėkite į lapus.</b> Kiekvieno voko pirmo lapo viršuje – raudona punktyrinė juosta su voko kodu (pvz., „1-B“), o kiekvieno lapo apačioje – „Vokas 1-B · lapas 1 iš 2“. Lapus imkite iš spausdintuvo apverstus ir, žiūrėdami tik į apatinę eilutę, sudėkite į vokus.</li>
+        <li><b>Nežiūrėkite į lapus.</b> Kiekvienas vokas prasideda viršeliu „VOKAS 1-A“, „VOKAS 1-B“ ir t. t., ant jo parašyta, kiek lapų eina po juo. Atidarius PDF pirmiausia matosi tik viršelis. Jei spausdintuvas lapus išmeta atverstus (matosi paskutinis lapas), įjunkite „Atvirkštinė tvarka“ – tada viršuje bus viršelis. Viršelį su po juo einančiais lapais dėkite į voką.</li>
         <li><b>Užklijuokite etiketes.</b> Kitame lape – ${total} etiketės. Iškirpkite ir užklijuokite ant vokų (arba tiesiog užrašykite kodą flomasteriu).</li>
         <li><b>Pirmiausia išbandykite.</b> Pagrindiniame meniu – „Televizoriaus patikra“ (mygtukai, ekranas, išsaugojimas) ir <b>bandomoji byla</b> su voku 0-A. Ji nesusijusi su tikrosiomis bylomis ir nieko neišduoda.</li>
         <li><b>Atidarykite žaidimą televizoriuje</b> (LG naršyklėje) ir išsaugokite adresą žymelėse. Progresas saugomas televizoriuje.</li>
@@ -66,7 +66,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   } else {
     const c = GAME.cases.find((x) => x.id === part);
     c._p = {}; c.people.forEach((p) => (c._p[p.id] = p));
-    // Taupome popierių: trumpi dokumentai dedami po kelis viename lape. Atskiro viršelio nėra – pirmo voko lapo viršuje juosta.
+    // Taupome popierių: trumpi dokumentai dedami po kelis viename lape. Kiekvieno voko pirmas lapas – viršelis (be medžiagos).
     const meas = document.createElement('div'); meas.className = 'page pr measure'; meas.style.cssText = 'position:absolute;left:-3000px;top:0;height:auto;min-height:0'; document.body.appendChild(meas);
     const MAXH = 1123 - 46 - 62 - 6, GAP = 48;
     const sheetsAll = [];
@@ -78,6 +78,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
         if (cur && cur.h + GAP + b.h <= MAXH) { cur.blocks.push(b); cur.h += GAP + b.h; }
         else { cur = { blocks: [b], h: b.h }; sheets.push(cur); }
       });
+      h += DOCS.cover(e, c, sheets.length);
       sheets.forEach((sh, i) => {
         const band = i === 0 ? DOCS.envBand(e, c, sheets.length) : '';
         h += DOCS.sheet([band].concat(sh.blocks.map((b) => b.html)), c, `Vokas ${e.id} · lapas ${i + 1} iš ${sheets.length}`);

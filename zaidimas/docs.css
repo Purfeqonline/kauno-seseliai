@@ -223,3 +223,16 @@
 .page .qri b{display:block;font-size:15px;letter-spacing:.5px;margin:2px 0 4px;text-transform:uppercase}
 .page .qri p{margin:0 0 4px;font-size:12.5px}
 .page .qrh{color:var(--ink2);font-style:italic;font-size:11px!important}
+
+/* voko viršelis */
+.page.dt-cover{display:flex;align-items:center;justify-content:center}
+.page .cvbox{position:relative;width:560px;border:1.5px solid var(--ink2);outline:1px solid var(--rule);outline-offset:6px;padding:34px 44px 40px;text-align:center}
+.page .cvhead{display:flex;align-items:center;gap:16px;text-align:left;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:34px}
+.page .cvhead .emb{width:62px;height:62px;color:var(--red);flex:none}
+.page .cvhead b{display:block;font-size:15px;letter-spacing:2.4px;text-transform:uppercase}
+.page .cvhead span{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink2);margin-top:3px}
+.page .cvc{font-size:20px;letter-spacing:12px;text-transform:uppercase;color:var(--ink2);padding-left:12px}
+.page .cvn{font-size:150px;line-height:1;font-weight:700;letter-spacing:4px;margin:6px 0 30px}
+.page .dt-cover .cvst,.page .cvst{position:static;display:inline-block;transform:rotate(-4deg);font-size:12px;padding:6px 16px;margin-bottom:30px}
+.page .cvst b{font-size:20px;letter-spacing:4px}
+.page .cvs{font-size:13px;line-height:1.55;color:var(--ink2)}
