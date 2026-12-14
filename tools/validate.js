@@ -19,6 +19,10 @@ for (const C of GAME.cases) {
   for (const k in C.codes) knownFlags.add('c:' + k);
   for (const k in C.items) knownFlags.add('i:' + k);
   for (const k in C.puzzles || {}) knownFlags.add('p:' + k);
+  for (const k in C.media || {}) { knownFlags.add('q:' + k); const m = C.media[k]; [m.src, m.poster].concat((m.gallery || []).map((g) => g.video || g.img), (m.memos || []).map((x) => x.src)).filter(Boolean).forEach((f) => { if (!fs.existsSync(`${G}/${f}`)) warn(C.id, `media ${k}: missing file ${f}`); }); }
+  const mref = (k, where) => { if (k && !(C.media || {})[k]) warn(C.id, `${where}: unknown media ${k}`); };
+  C.locations.forEach((l) => l.spots.forEach((sp) => mref(sp.media, `spot ${l.id}.${sp.id}`))); Object.entries(C.items).forEach(([k, it]) => mref(it.media, 'item ' + k)); Object.entries(C.puzzles || {}).forEach(([k, P]) => mref(P.media, 'puzzle ' + k));
+  C.envelopes.forEach((e) => e.docs.forEach((d) => { if (d.t === 'qr') mref(d.key, 'env ' + e.id); }));
   for (const r of C.combos || []) { knownFlags.add(`k:${r.a}+${r.b}`); if (!C.items[r.a] || !C.items[r.b]) warn(C.id, `combo unknown item ${r.a}+${r.b}`); }
   const L = {}; C.locations.forEach((l) => (L[l.id] = l));
   const img = (n, where) => { if (n && !fs.existsSync(`${G}/img/s/${n}.png`)) warn(C.id, `${where}: missing image ${n}`); };
@@ -50,6 +54,10 @@ for (const C of GAME.cases) {
     C.locations.forEach((l) => { if (cond(l.when)) { locs.add(l.id); F['v:' + l.id] = 1; apply(l.arrive); l.spots.forEach((s) => { if (cond(s.when) && cond(s.req)) { if (s.puzzle) { F['p:' + s.puzzle] = 1; apply((C.puzzles[s.puzzle] || {}).fx); } F[`s:${l.id}.${s.id}`] = 1; apply(s); } }); } });
     Object.entries(C.items).forEach(([k, it]) => { if (it.puzzle && items.has(k)) { F['p:' + it.puzzle] = 1; apply((C.puzzles[it.puzzle] || {}).fx); } });
     (C.combos || []).forEach((r) => { if (items.has(r.a) && items.has(r.b)) { F[`k:${r.a}+${r.b}`] = 1; apply(r.fx || r); } });
+    const seeMedia = (k) => { if (k && C.media && C.media[k]) { F['q:' + k] = 1; apply(C.media[k].fx); } };
+    Object.values(C.items).forEach((it, i) => { const k = Object.keys(C.items)[i]; if (it.media && items.has(k) && cond(it.mediaWhen)) seeMedia(it.media); });
+    C.locations.forEach((l) => l.spots.forEach((sp) => { if (sp.media && F[`s:${l.id}.${sp.id}`]) seeMedia(sp.media); }));
+    C.envelopes.forEach((e) => { if (F['e:' + e.id]) e.docs.forEach((d) => { if (d.t === 'qr') seeMedia(d.key); }); });
     C.people.forEach((p) => { if (!known.has(p.id) || !present[p.id]) return; (p.topics || []).forEach((t) => { if (cond(t.req) && !(t.unless && cond(t.unless))) { F[`t:${p.id}.${t.id}`] = 1; apply(t); } }); for (const [k, r] of Object.entries(p.show || {})) if (items.has(k)) { F[`x:${p.id}.${k}`] = 1; apply(r); } });
     C.envelopes.forEach((e) => { if (cond(e.when)) { envs.add(e.id); F['e:' + e.id] = 1; apply(e); } });
     Object.entries(C.codes).forEach(([k, r]) => { if (cond(r.req)) { F['c:' + k] = 1; apply(r); } });

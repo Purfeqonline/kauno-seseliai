@@ -14,7 +14,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         n = pg.evaluate("document.querySelectorAll('.page').length")
         # overflow check: content taller than page
-        over = pg.evaluate("""[...document.querySelectorAll('.page')].map((p,i)=>{const r=p.getBoundingClientRect(); let mx=0; p.querySelectorAll('*').forEach(el=>{if(el.closest('.sv'))return; const b=el.getBoundingClientRect(); if(b.height>0) mx=Math.max(mx,b.bottom-r.top)}); return mx>1123-26?[i+1,Math.round(mx)]:null}).filter(Boolean)""")
+        over = pg.evaluate("""[...document.querySelectorAll('.page')].map((p,i)=>{const r=p.getBoundingClientRect(); let mx=0; p.querySelectorAll('*').forEach(el=>{if(el.closest('.sv')||el.closest('.df'))return; const b=el.getBoundingClientRect(); if(b.height>0) mx=Math.max(mx,b.bottom-r.top)}); return mx>1123-26?[i+1,Math.round(mx)]:null}).filter(Boolean)""")
         pg.pdf(path=f'{outdir}/{names[part]}', format='A4', print_background=True, margin={'top': '0', 'bottom': '0', 'left': '0', 'right': '0'})
         # thumbnails
         pg.set_viewport_size({'width': 794, 'height': 1123})

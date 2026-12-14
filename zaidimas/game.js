@@ -1,6 +1,6 @@
 /* KAUNO ŠEŠĖLIAI — branduolys: konfigūracija ir pasikartojantys veikėjai */
 window.GAME = {
-  config: { pin: null },
+  config: { pin: null, url: 'https://d.pivor.lt' },
   cases: [],
   addCase(c) { this.cases.push(c); this.cases.sort((a, b) => a.num - b.num); },
   addEnc(s) { this.addCase(JSON.parse(decodeURIComponent(escape(atob(s))))); },

@@ -337,7 +337,7 @@
     // atnaujinam vaizdą (gali pasikeisti kambarys ir žmonės)
     const v = document.getElementById('view'); const scEl = v.querySelector('.lscroll'); const sc = scEl ? scEl.scrollTop : 0;
     v.innerHTML = vLoc(l.id); const sc2 = v.querySelector('.lscroll'); if (sc2) sc2.scrollTop = sc;
-    document.getElementById('found').innerHTML = `<div class="lbl">${esc(s.label)}</div><div class="tx">${fmt(s.text)}</div>${gain}`;
+    document.getElementById('found').innerHTML = `<div class="lbl">${esc(s.label)}</div><div class="tx">${fmt(s.text)}</div>${gain}${s.media ? `<div class="row" style="margin-top:12px">${mediaBtn(s.media)}</div>` : ''}`;
     document.getElementById('found').classList.add('on');
     if (first) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'click'));
     const btn = v.querySelector(`.spot[data-v="${sid}"]`) || v.querySelector(`.hot[data-v="${sid}"]`); if (btn && lastInput === 'key') setKF(btn);
@@ -460,7 +460,7 @@
     if (!selItem || !CS.items.includes(selItem)) selItem = CS.items[CS.items.length - 1];
     const it = CUR.items[selItem];
     return `<div class="inv"><div class="scroll"><div class="grid">${CS.items.map((id) => { const x = CUR.items[id]; return `<button class="itm ${id === selItem ? 'sel' : ''}" data-a="item" data-v="${id}">${ART.icon(x.i)}<span>${esc(x.n)}</span></button>`; }).join('')}</div></div>
-      <div class="panel idet scroll"><div class="big">${ART.icon(it.i)}</div><h4>${esc(it.n)}</h4><p>${fmt(it.d)}</p><div class="row" style="flex-wrap:wrap">${it.doc ? `<button class="btn pri" data-a="readItem" data-v="${selItem}">${ART.icon('doc')} Skaityti</button>` : ''}${it.puzzle && !has('p:' + it.puzzle) ? `<button class="btn pri" data-a="itemPuz" data-v="${selItem}">${esc((CUR.puzzles[it.puzzle] || {}).btn || 'Tirti')}</button>` : ''}${(CUR.combos || []).length && CS.items.length > 1 ? `<button class="btn" data-a="comboPick" data-v="${selItem}">Derinti su…</button>` : ''}</div></div></div>`;
+      <div class="panel idet scroll"><div class="big">${ART.icon(it.i)}</div><h4>${esc(it.n)}</h4><p>${fmt(it.d)}</p><div class="row" style="flex-wrap:wrap">${it.doc ? `<button class="btn pri" data-a="readItem" data-v="${selItem}">${ART.icon('doc')} Skaityti</button>` : ''}${it.puzzle && !has('p:' + it.puzzle) ? `<button class="btn pri" data-a="itemPuz" data-v="${selItem}">${esc((CUR.puzzles[it.puzzle] || {}).btn || 'Tirti')}</button>` : ''}${it.media && cond(it.mediaWhen) ? mediaBtn(it.media) : ''}${(CUR.combos || []).length && CS.items.length > 1 ? `<button class="btn" data-a="comboPick" data-v="${selItem}">Derinti su…</button>` : ''}</div></div></div>`;
   }
 
   /* ---------- vokai ---------- */
@@ -649,7 +649,7 @@
     if (puz.won) return;
     puz.won = true; stopPuz(); SND.play('solve');
     const box = document.getElementById('pzs');
-    if (box) box.innerHTML = `<div class="pzwin"><div class="lbl">Išspręsta</div>${fmt(puz.P.win || '')}</div><button class="btn pri" data-a="pzDone" data-first="1">Toliau ▸</button>`;
+    if (box) box.innerHTML = `<div class="pzwin"><div class="lbl">Išspręsta</div>${fmt(puz.P.win || '')}</div>${puz.P.media ? mediaBtn(puz.P.media) : ''}<button class="btn pri" data-a="pzDone" data-first="1">Toliau ▸</button>`;
     const pzl = document.getElementById('pzl'); if (pzl) pzl.classList.add('won');
     kf = null; autoFocus();
   }
@@ -833,6 +833,21 @@
     modal(`<div class="mbox" style="width:1180px"><div class="lbl">Derinys</div><h3>${esc(r.title || 'Kažkas paaiškėjo')}</h3><p>${fmt(r.text || '')}</p><div class="row end"><button class="btn pri" data-a="comboOk" data-first="1">Gerai</button></div></div>`);
   }
 
+  /* ---------- telefonas: skaitmeniniai įkalčiai per QR ---------- */
+  function mediaUrl(k) { const o = /^https?:/.test(location.protocol) && !/localhost|127\.0/.test(location.host) ? location.origin : ((GAME.config && GAME.config.url) || 'https://d.pivor.lt'); return `${o}/m?k=${encodeURIComponent(k)}`; }
+  function mediaBtn(k) { const m = CUR.media && CUR.media[k]; if (!m) return ''; const seen = has('q:' + k); return `<button class="btn ${seen ? '' : 'pri'} mbtn" data-a="media" data-v="${k}">📱 ${seen ? 'Vėl atidaryti telefone' : esc(m.btn || 'Peržiūrėti telefonu')}</button>`; }
+  function mediaModal(k) {
+    const m = CUR.media[k]; SND.play('phone');
+    const qr = window.QR ? QR.svg(mediaUrl(k), 430) : '';
+    modal(`<div class="mbox qrm" style="width:1300px"><div class="qrw">${qr}</div><div class="qrt"><div class="lbl">Skaitmeninis įkaltis</div><h3>${esc(m.title)}</h3><p>${fmt(m.tv || 'Nuskenuokite kodą telefono kamera – įkaltis atsidarys telefone. Pirmą kartą telefonas paprašys to paties PIN.')}</p><p class="dim" style="font-size:22px">${esc(mediaUrl(k).replace(/^https?:\/\//, ''))}</p>
+      <div class="row end" style="margin-top:auto">${has('q:' + k) ? '' : `<button class="btn pri" data-a="mediaDone" data-v="${k}" data-first="1">Peržiūrėjome ✓</button>`}<button class="btn" data-a="closeModal">Uždaryti</button></div></div></div>`);
+  }
+  function mediaDone(k) {
+    const m = CUR.media[k]; const first = !has('q:' + k); if (first) { CS.flags['q:' + k] = 1; apply(m.fx); save(); SND.play('paper'); }
+    closeModal(); if (view === 'items' && !sub) renderView(); checkTriggers();
+    if (first && m.hint) toast(null, esc(m.hint));
+  }
+
   /* ---------- veiksmai ---------- */
   const A = {
     title: titleScreen, archive, howto, settings, diag,
@@ -882,7 +897,7 @@
     pzPiece: (v) => tornPiece(v), pzDesel: () => { if (puz) { puz.sel = -1; tornDraw(); } },
     pzF: (v) => cctvStep(v), pzPlay: () => cctvPlay(), pzMark: () => cctvMark(),
     pzDot: (v) => patDot(v), pzClr: () => { if (puz && !puz.won) { puz.seq = []; patDraw(); } }, pzUnlock: () => patUnlock(),
-    pzDone,
+    pzDone, media: mediaModal, mediaDone,
     comboPick, combo, comboOk: () => { closeModal(); renderView(); checkTriggers(); },
   };
 

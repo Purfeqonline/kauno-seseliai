@@ -13,13 +13,13 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{margin:0 auto 20px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 @media print{html,body{background:#fff}.page{margin:0;box-shadow:none}}
 .page.setup h1{font-size:34px}
-.page.setup ol{font-size:15.5px;line-height:1.55;padding-left:22px}
+.page.setup ol{font-size:14.2px;line-height:1.5;padding-left:22px}
 .page.setup li{margin-bottom:9px}
 .page.setup table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .page.setup td,.page.setup th{border:1px solid #bbb;padding:5px 8px;text-align:left}
-.labels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
-.lab{border:3px dashed #555;height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'Courier Prime',monospace}
-.lab b{font-size:50px;line-height:1}
+.labels{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-top:10px}
+.lab{border:3px dashed #555;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'Courier Prime',monospace}
+.lab b{font-size:44px;line-height:1}
 .lab span{font-size:13px;letter-spacing:1px}
 .lab i{font-size:10px;text-align:center;color:#8a1f1f;font-style:normal;font-weight:700}
 </style>
@@ -28,6 +28,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <div id="out"></div>
 <script>window.PRINT = true;</script>
 <script src="game.js"></script>
+<script src="qr.js"></script>
 <script src="art.js"></script>
 <script src="docs.js"></script>
 <script src="cases/c0.js"></script>
@@ -45,12 +46,12 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   if (part === 'setup') {
     const rows = GAME.cases.map((c) => `<tr><td>${c.test ? 'Bandomoji' : 'Byla Nr. ' + c.num}</td><td>${c.title}</td><td>${c.envelopes.map((e) => e.id).join(', ')}</td><td>KaunoSeseliai_Byla${c.num}${c.test ? '_Bandomoji' : ''}.pdf</td></tr>`).join('');
     const total = GAME.cases.reduce((a, c) => a + c.envelopes.length, 0);
-    h += `<div class="page setup"><div class="dh"><div class="emb">${ART.icon('badge')}</div><div class="org"><b>KAUNO ŠEŠĖLIAI</b><span>Detektyvų bylos · 1 sezonas</span></div><div class="no">PARUOŠIMAS</div></div>
+    h += `<div class="page pr setup"><div class="dh"><div class="emb">${DOCS.emblem()}</div><div class="org"><b>KAUNO ŠEŠĖLIAI</b><span>Detektyvų bylos · 1 sezonas</span></div><div class="no">PARUOŠIMAS</div></div>
       <h1>Kaip paruošti žaidimą</h1>
       <ol>
         <li><b>Nusipirkite ${total} vokus C4</b> (229 × 324 mm – telpa A4 lapai nesulankstyti). Jei norite – ir 4 popierinius aplankus bylų dokumentams laikyti.</li>
-        <li><b>Spausdinkite spalvotai, A4, mastelis 100 %</b> (ne „pritaikyti puslapiui“), vienpusiai. Kiekvienai bylai – atskiras PDF failas (lentelė apačioje).</li>
-        <li><b>Nežiūrėkite į lapus.</b> Kiekvieno voko lapai prasideda viršeliu „VOKAS 1-A“, „VOKAS 1-B“ ir t. t. Lapus imkite iš spausdintuvo apverstus, atskirkite ties viršeliais ir viršelį su po juo einančiais lapais dėkite į voką.</li>
+        <li><b>Spausdinkite spalvotai ant kreminio popieriaus, A4, mastelis 100 %</b> (ne „pritaikyti puslapiui“), vienpusiai, be paraščių keitimo. Kiekvienai bylai – atskiras PDF failas (lentelė apačioje).</li>
+        <li><b>Nežiūrėkite į lapus.</b> Kiekvieno voko pirmo lapo viršuje – raudona punktyrinė juosta su voko kodu (pvz., „1-B“), o kiekvieno lapo apačioje – „Vokas 1-B · lapas 1 iš 2“. Lapus imkite iš spausdintuvo apverstus ir, žiūrėdami tik į apatinę eilutę, sudėkite į vokus.</li>
         <li><b>Užklijuokite etiketes.</b> Kitame lape – ${total} etiketės. Iškirpkite ir užklijuokite ant vokų (arba tiesiog užrašykite kodą flomasteriu).</li>
         <li><b>Pirmiausia išbandykite.</b> Pagrindiniame meniu – „Televizoriaus patikra“ (mygtukai, ekranas, išsaugojimas) ir <b>bandomoji byla</b> su voku 0-A. Ji nesusijusi su tikrosiomis bylomis ir nieko neišduoda.</li>
         <li><b>Atidarykite žaidimą televizoriuje</b> (LG naršyklėje) ir išsaugokite adresą žymelėse. Progresas saugomas televizoriuje.</li>
@@ -61,14 +62,28 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       <p style="margin-top:18px;font-size:14px;color:#555">Pirmoji byla – atskira ir lengvesnė, skirta įsivažiuoti. Antroji palieka užuominų trečiajai, o trečioji ir ketvirtoji persipina su ankstesnėmis.</p></div>`;
     let labs = '';
     GAME.cases.forEach((c) => c.envelopes.forEach((e) => { labs += `<div class="lab"><span>KAUNO ŠEŠĖLIAI · ${c.test ? 'BANDOMOJI' : 'BYLA ' + c.num}</span><b>${e.id}</b><i>NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS</i></div>`; }));
-    h += `<div class="page setup"><h1>Vokų etiketės</h1><div class="labels">${labs}</div></div>`;
+    h += `<div class="page pr setup"><h1>Vokų etiketės</h1><div class="labels">${labs}</div></div>`;
   } else {
     const c = GAME.cases.find((x) => x.id === part);
     c._p = {}; c.people.forEach((p) => (c._p[p.id] = p));
+    // Taupome popierių: trumpi dokumentai dedami po kelis viename lape. Atskiro viršelio nėra – pirmo voko lapo viršuje juosta.
+    const meas = document.createElement('div'); meas.className = 'page pr measure'; meas.style.cssText = 'position:absolute;left:-3000px;top:0;height:auto;min-height:0'; document.body.appendChild(meas);
+    const MAXH = 1123 - 46 - 62 - 6, GAP = 48;
+    const sheetsAll = [];
     c.envelopes.forEach((e) => {
-      h += DOCS.cover(e, c);
-      e.docs.forEach((d) => { h += DOCS.page(d, c, 'VOKAS ' + e.id); });
+      const blocks = e.docs.map((d) => { const html = `<div class="blk">${DOCS.block(d, c)}</div>`; meas.innerHTML = html; return { html, pack: DOCS.packable(d), h: meas.scrollHeight - 46 - 62 }; });
+      const sheets = []; let cur = null;
+      blocks.forEach((b) => {
+        if (!b.pack) { sheets.push({ blocks: [b], full: true }); cur = null; return; }
+        if (cur && cur.h + GAP + b.h <= MAXH) { cur.blocks.push(b); cur.h += GAP + b.h; }
+        else { cur = { blocks: [b], h: b.h }; sheets.push(cur); }
+      });
+      sheets.forEach((sh, i) => {
+        const band = i === 0 ? DOCS.envBand(e, c, sheets.length) : '';
+        h += DOCS.sheet([band].concat(sh.blocks.map((b) => b.html)), c, `Vokas ${e.id} · lapas ${i + 1} iš ${sheets.length}`);
+      });
     });
+    meas.remove();
   }
   out.innerHTML = h;
   window.__ready = new Promise((res) => {

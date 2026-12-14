@@ -6,27 +6,51 @@
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
   const D = {};
 
-  function head(c, d) {
-    return `<div class="dh"><div class="emb">${ART.icon('badge')}</div><div class="org"><b>${esc(d.org || 'KAUNO KRIMINALINĖ POLICIJA')}</b><span>${esc(d.dep || 'Sunkiųjų nusikaltimų skyrius')}</span></div><div class="no">${esc(d.no || ('Byla ' + (c ? c.caseNo : '')))}</div></div>`;
+  // Išgalvotas bylų skyriaus ženklas (antspaudo stiliaus, viena spalva)
+  function emblem(top, bottom) {
+    const pts = []; for (let i = 0; i < 16; i++) { const r = i % 2 ? 9 : 21, a = (i * Math.PI) / 8 - Math.PI / 2; pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`); }
+    const id = 'e' + Math.random().toString(36).slice(2, 7);
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="${id}t" d="M14,50 a36,36 0 1,1 72,0"/><path id="${id}b" d="M9.5,50 a40.5,40.5 0 0,0 81,0"/></defs>
+      <circle cx="50" cy="50" r="47.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="50" cy="50" r="44.2" fill="none" stroke="currentColor" stroke-width=".7"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <text font-family="Courier Prime,monospace" font-weight="700" font-size="7.6" letter-spacing=".9" fill="currentColor"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(top || 'KAUNO KRIMINALINĖ POLICIJA')}</textPath></text>
+      <text font-family="Courier Prime,monospace" font-weight="700" font-size="6.6" letter-spacing="1" fill="currentColor"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(bottom || '· TYRIMŲ SKYRIUS · 1934 ·')}</textPath></text>
+      <polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="50" cy="50" r="7.5" fill="currentColor"/><text x="50" y="52.6" text-anchor="middle" font-family="Courier Prime,monospace" font-weight="700" font-size="7" fill="#f3ead6">K</text></svg>`;
   }
-  function foot(c, d) { return `<div class="df"><span>${esc(c ? 'BYLA Nr. ' + c.num + ' · ' + c.title : '')}</span><span>${esc(d.env || '')}</span></div>`; }
+  D.emblem = emblem;
+  function head(c, d) {
+    const org = d.org || 'KAUNO KRIMINALINĖ POLICIJA';
+    const police = !d.org || /POLICIJ/.test(d.org);
+    return `<div class="dh"><div class="emb">${police ? emblem() : emblem(d.org.slice(0, 34), '· ' + (d.dep || '').slice(0, 30).toUpperCase() + ' ·')}</div><div class="org"><b>${esc(org)}</b><span>${esc(d.dep || 'Sunkiųjų nusikaltimų skyrius')}</span>${police ? '<i>Kaunas · Tyrimų archyvas</i>' : ''}</div><div class="no"><b>${esc(d.no || (c ? c.caseNo : ''))}</b>${c ? 'BYLA Nr. ' + c.num : ''}</div></div>`;
+  }
+  function foot(c, d) { return `<div class="df"><span>${esc(c ? 'Byla Nr. ' + c.num + ' · ' + c.caseNo + ' · ' + c.title : '')}</span><span>${esc(d.env || '')}</span></div>`; }
+  // nuotraukų „prisegimas“: sąvaržėlė arba lipni juosta, nedidelis pasukimas, įkalčio kortelė
+  const CLIP = '<svg viewBox="0 0 26 64"><path d="M8 58V12a5 5 0 0 1 10 0v40a8.5 8.5 0 0 1-17 0V8a7.5 7.5 0 0 1 15 0" fill="none" stroke="#8d939a" stroke-width="2.6" stroke-linecap="round"/><path d="M8 58V12a5 5 0 0 1 10 0v40a8.5 8.5 0 0 1-17 0V8a7.5 7.5 0 0 1 15 0" fill="none" stroke="#e4e8ec" stroke-width="1" stroke-linecap="round" transform="translate(-.6 -.6)"/></svg>';
+  function pin(i, seed) {
+    const k = (i * 7 + (seed || 0)) % 4;
+    if (k === 0) return `<span class="clip" style="left:${18 + (i * 13) % 30}%">${CLIP}</span>`;
+    if (k === 1) return '<span class="tape tl"></span><span class="tape tr"></span>';
+    if (k === 2) return `<span class="clip" style="left:${60 + (i * 11) % 22}%">${CLIP}</span>`;
+    return '<span class="tape tl"></span><span class="tape br"></span>';
+  }
+  const tilt = (i, seed) => [-1.6, 1.1, -0.7, 1.7, -1.2, 0.6][(i + (seed || 0)) % 6];
 
   const T = {};
   T.form = (d, c) => `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
     <table class="fields">${(d.fields || []).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${fmt(v)}</td></tr>`).join('')}</table>
-    <div class="body">${(d.body || []).map((p) => `<p>${fmt(p)}</p>`).join('')}</div>${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i></div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
+    <div class="body">${(d.body || []).map((p) => `<p>${fmt(p)}</p>`).join('')}</div>${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i>${!d.org || /POLICIJ/.test(d.org) ? `<span class="seal">${emblem()}</span>` : ''}</div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
   T.report = (d, c) => `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
     <div class="body">${(d.sections || []).map(([h, t]) => `<h3>${esc(h)}</h3><p>${fmt(t)}</p>`).join('')}</div>
-    ${d.concl ? `<div class="concl"><b>IŠVADA.</b> ${fmt(d.concl)}</div>` : ''}${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i></div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
+    ${d.concl ? `<div class="concl"><b>IŠVADA.</b> ${fmt(d.concl)}</div>` : ''}${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i>${!d.org || /POLICIJ|LABORATORIJ|TEISMO/.test(d.org) ? `<span class="seal">${emblem(d.org ? d.org.slice(0, 34) : null, d.org ? '· EKSPERTIZĖ ·' : null)}</span>` : ''}</div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
   T.photos = (d, c) => {
     const n = d.items.length; const cls = n === 1 ? 'one' : n === 2 ? 'two' : 'four';
-    return `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="ph ${cls} ${d.cctv ? 'cctv' : ''}">${d.items.map((it) => `<figure><div class="img">${ART.view(Object.assign({}, it.sc, it.img ? { img: it.img } : {}), { photo: !d.cctv, print: G.PRINT })}</div><figcaption>${it.n ? `<b>Nr. ${esc(it.n)}</b> ` : ''}${fmt(it.cap)}</figcaption></figure>`).join('')}</div>${d.note ? `<div class="pnote hand">${fmt(d.note)}</div>` : ''}`;
+    const sd = (d.title || '').length;
+    return `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="ph ${cls} ${d.cctv ? 'cctv' : ''}">${d.items.map((it, i) => `<figure class="pf" style="transform:rotate(${tilt(i, sd)}deg)">${pin(i, sd)}<div class="img">${ART.view(Object.assign({}, it.sc, it.img ? { img: it.img } : {}), { photo: !d.cctv, print: G.PRINT })}</div>${it.n ? `<span class="evn"><small>ĮKALTIS</small>Nr. ${esc(it.n)}</span>` : ''}<div class="cap">${it.n && d.cctv ? `<b>Nr. ${esc(it.n)}</b>` : ''}${fmt(it.cap)}</div></figure>`).join('')}</div>${d.note ? `<div class="pnote">${fmt(d.note)}</div>` : ''}`;
   };
   T.profiles = (d, c) => `${head(c, d)}<h1>${esc(d.title || 'Asmenų kortelės')}</h1><div class="profs">${d.ids.map((id) => {
     const p = (c._p && c._p[id]) || c.people.find((x) => x.id === id) || G.GAME.cast[id];
-    return `<div class="prof"><div class="pp">${ART.face(p, 'calm', { bg: '#c9ccd0' })}</div><div class="pi"><div class="pn">${esc(p.name)}</div>
-      <table>${[['Amžius', p.age ? p.age + ' m.' : '—'], ['Ūgis', p.height || '—'], ['Kas', p.role]].concat(p.fileFields || []).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${fmt(v)}</td></tr>`).join('')}</table>
-      <p>${fmt(p.file || '')}</p></div></div>`;
+    return `<div class="prof"><div class="top"><div class="pp">${ART.face(p, 'calm', { bg: '#c9ccd0' })}</div><div class="pi"><div class="pn">${esc(p.name)}</div>
+      <table>${[['Amžius', p.age ? p.age + ' m.' : '—'], ['Ūgis', p.height || '—'], ['Kas', p.role]].concat(p.fileFields || []).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${fmt(v)}</td></tr>`).join('')}</table></div></div>
+      <p>${fmt(p.file || '')}</p></div>`;
   }).join('')}</div>`;
   T.table = (d, c) => `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}${d.intro ? `<p class="intro">${fmt(d.intro)}</p>` : ''}
     <table class="grid ${d.small ? 'small' : ''}"><thead><tr>${d.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
@@ -74,10 +98,24 @@
     return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="jg" style="grid-template-columns:repeat(${cols},${cw}mm)">${tiles}</div><p class="tnote">${fmt(d.note || '✂ Iškirpkite gabalėlius išilgai punktyro ir sudėliokite nuotrauką.')}</p>`;
   };
 
-  D.page = function (d, c, extra) {
-    const f = T[d.t]; if (!f) return `<div class="page">Nežinomas dokumentas: ${esc(d.t)}</div>`;
+  T.qr = (d, c) => {
+    const url = `${(G.GAME.config && G.GAME.config.url) || 'https://d.pivor.lt'}/m?k=${encodeURIComponent(d.key)}`;
+    return `<div class="qrdoc"><div class="qrc">${G.QR ? G.QR.svg(url, 132, '#1f1b16') : ''}</div><div class="qri"><div class="qrl">Skaitmeninis įkaltis${d.n ? ' Nr. ' + esc(d.n) : ''}</div><b>${esc(d.title)}</b><p>${fmt(d.cap || '')}</p><p class="qrh">Nuskenuokite telefono kamera. Pirmą kartą įveskite tą patį PIN.</p></div></div>`;
+  };
+  D.block = function (d, c) {
+    const f = T[d.t]; if (!f) return `Nežinomas dokumentas: ${esc(d.t)}`;
     const marg = (d.marg || []).map((m) => `<div class="marg hand" style="left:${m[0]}px;top:${m[1]}px;transform:rotate(${m[3] || -4}deg)">${fmt(m[2])}</div>`).join('');
-    return `<div class="page dt-${d.t}${d.bg ? ' bg-' + d.bg : ''}">${f(d, c)}${marg}${foot(c, { env: extra || d.envLabel || '' })}</div>`;
+    return f(d, c) + marg;
+  };
+  // ar dokumentą galima dėti viename lape su kitu (absoliučiai išdėstyti ir su paraštės pastabomis – ne)
+  D.packable = (d) => !d.marg && !['letter', 'news', 'ledger', 'poster', 'wordgrid', 'grille', 'jigsaw'].includes(d.t);
+  D.envBand = (e, c, sheets) => `<div class="envband"><b>${esc(e.id)}</b><span>${esc(e.title)} · ${sheets} lap.</span>Neatplėšti, kol žaidimas nenurodys</div>`;
+  D.sheet = function (blocks, c, foot2, cls) {
+    return `<div class="page${G.PRINT ? ' pr' : ''}${blocks.length > 1 ? ' multi' : ''} ${cls || ''}">${blocks.join('')}${foot(c, { env: foot2 || '' })}</div>`;
+  };
+  D.page = function (d, c, extra) {
+    if (!T[d.t]) return `<div class="page">Nežinomas dokumentas: ${esc(d.t)}</div>`;
+    return `<div class="page${G.PRINT ? ' pr' : ''} dt-${d.t}${d.bg ? ' bg-' + d.bg : ''}">${D.block(d, c)}${foot(c, { env: extra || d.envLabel || '' })}</div>`;
   };
   D.cover = function (e, c) {
     return `<div class="page dt-cover"><div class="cv"><div class="cvt">KAUNO ŠEŠĖLIAI · BYLA Nr. ${c.num}</div><div class="cvc">VOKAS</div><div class="cvn">${esc(e.id)}</div><div class="cvtt">${esc(e.title)}</div>

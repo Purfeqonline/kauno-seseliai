@@ -1408,5 +1408,47 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797267732.5757902
+ },
+ {
+  "file": "raw/c1voice.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.013395,
+  "uuid": "eecb1408-0a7f-4194-82e3-08e45363e0ef"
+ },
+ {
+  "file": "raw/c2memo.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.013931,
+  "uuid": "a2a29fad-68ca-4781-b047-bc70b72f2185"
+ },
+ {
+  "file": "raw/c3call.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.010205,
+  "uuid": "bdb18479-73aa-4e43-9ce3-cee3853c82a9"
+ },
+ {
+  "file": "raw/c4usb.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.024134,
+  "uuid": "eacdee2e-3ad3-4424-ab8c-7b56c69110ab"
+ },
+ {
+  "file": "raw/piano.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "210672a0-248a-4b14-82ce-95f32dd27619"
+ },
+ {
+  "out": "c2_van_window.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797268755.957371
+ },
+ {
+  "file": "raw/c2memo.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.012153,
+  "uuid": "f4b28a5e-cd3b-48bc-b11f-d2fc2ab7f26e"
  }
 ]

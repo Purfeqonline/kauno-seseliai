@@ -4,7 +4,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
     // Žaidimas – statinis public/index.html
-    return { beforeFiles: [{ source: "/", destination: "/index.html" }] };
+    return { beforeFiles: [{ source: "/", destination: "/index.html" }, { source: "/m", destination: "/m/index.html" }] };
   },
   async headers() {
     return [

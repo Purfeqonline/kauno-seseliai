@@ -435,3 +435,11 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .sayctl{position:absolute;right:22px;bottom:18px;display:flex;gap:12px}
 .sayctl:empty{display:none}
 .hub[data-mode=map] .mapside{left:auto;right:34px}
+
+/* QR modalas */
+.mbox.qrm{flex-direction:row;gap:44px;align-items:stretch}
+.qrw{flex:none;align-self:center;background:#fff;padding:18px;border-radius:14px;line-height:0}
+.qrw svg{width:430px;height:430px}
+.qrt{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qrt h3{margin:0}
+.mbtn{white-space:nowrap}
