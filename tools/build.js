@@ -1,0 +1,28 @@
+// Sukuria public/ – žaidimą su užkoduotomis bylomis (be spausdinimo failų).
+// Paleidžiama automatiškai per `npm run build` (ir Vercel'yje).
+global.window = global;
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'zaidimas'), OUT = process.argv[2] || path.join(ROOT, 'public');
+const CASES = ['c0', 'c1', 'c2', 'c3', 'c4'];
+eval(fs.readFileSync(SRC + '/game.js', 'utf8'));
+const pak = require('./pak').read();
+const local = fs.existsSync(`${SRC}/cases/c0.js`);
+for (const c of CASES) {
+  const key = `zaidimas/cases/${c}.js`;
+  const code = local ? fs.readFileSync(`${SRC}/cases/${c}.js`, 'utf8') : pak[key];
+  if (local && code !== pak[key]) console.warn(`! ${c}.js skiriasi nuo bylos.pak – nepamiršk: node tools/pak.js pack`);
+  eval(code);
+}
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+let data = '/* Kauno šešėliai – bylų duomenys (užkoduoti, kad netyčia nepamatytumėte sprendimų) */\n';
+for (const c of GAME.cases) data += `GAME.addEnc('${Buffer.from(JSON.stringify(c), 'utf8').toString('base64')}');\n`;
+fs.writeFileSync(OUT + '/data.js', data);
+for (const f of ['game.js', 'art.js', 'docs.js', 'engine.js', 'assets.js', 'style.css', 'docs.css', 'fonts.css']) fs.copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
+const html = fs.readFileSync(SRC + '/index.html', 'utf8')
+  .replace(/<script src="cases\/c\d\.js"><\/script>\n/g, '')
+  .replace('<script src="assets.js"></script>', '<script src="data.js"></script>\n<script src="assets.js"></script>');
+fs.writeFileSync(OUT + '/index.html', html);
+const cp = (a, b) => { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) { const s = path.join(a, f); if (fs.statSync(s).isDirectory()) continue; fs.copyFileSync(s, path.join(b, f)); } };
+cp(SRC + '/fonts', OUT + '/fonts'); cp(SRC + '/img/p', OUT + '/img/p'); cp(SRC + '/img/s', OUT + '/img/s');
+fs.writeFileSync(OUT + '/robots.txt', 'User-agent: *\nDisallow: /\n');
+console.log('žaidimas sudėtas į', path.relative(ROOT, OUT) || '.');

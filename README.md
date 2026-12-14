@@ -1,0 +1,34 @@
+# Privatus projektas
+
+Namų žaidimas, pasiekiamas tik su PIN kodu. Diegiama per Vercel (Next.js – tik PIN apsauga, pats žaidimas statinis).
+
+**Įspėjimas:** neatidarinėk `bylos.pak` ir `tools/prompts/` turinio – ten scenarijai su atsakymais.
+
+## Diegimas (Vercel)
+
+1. Vercel → Add New → Project → importuok šią repozitoriją (Framework: Next.js, nustatymų keisti nereikia).
+2. Settings → Environment Variables: `GAME_PIN` = 6–8 skaitmenų kodas (pakeitus – Redeploy; visi įrenginiai turės įvesti iš naujo).
+3. Settings → Domains: pridėk `d.pivor.lt`, o Hostinger DNS zonoje sukurk Vercel nurodytą CNAME įrašą `d`.
+
+Be `GAME_PIN` svetainė lieka visiškai užrakinta.
+
+## Kaip veikia apsauga
+
+`proxy.ts` tikrina kiekvieną užklausą serveryje: be teisingo PIN slapuko neatiduodamas joks failas
+(nei puslapis, nei paveikslėliai, nei bylų duomenys) – tik PIN įvedimo langas. Neteisingas bandymas
+pristabdomas 1,2 s. Slapukas galioja metus, todėl televizoriuje PIN reikia įvesti kartą.
+
+## Kūrimas
+
+```bash
+npm install
+npm run bylos:unpack   # išpakuoja scenarijus redagavimui (git'e ignoruojami)
+npm run validate       # ar visas bylas įmanoma išspręsti
+npm run bylos:pack     # po pakeitimų – užkoduoja atgal į bylos.pak
+GAME_PIN=123456 npm run dev
+npm run pdf            # spausdinami dokumentai -> out/ (reikia Playwright ir išpakuotų bylų)
+```
+
+- `zaidimas/` – žaidimo šaltinis (variklis, dizainas, šriftai, paveikslėliai; `img/print` – spausdinimui).
+- `tools/build.js` – sudeda žaidimą į `public/` su užkoduotomis bylomis (vyksta per `npm run build`).
+- `tools/gen*.py` – paveikslėlių generavimas per Runware (`RUNWARE_API_KEY` tik aplinkos kintamajame).

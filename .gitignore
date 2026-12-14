@@ -1,0 +1,14 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+# sugeneruojama per npm run build
+public/
+# išpakuoti scenarijai (spoileriai) – git'e tik užkoduoti bylos.pak
+zaidimas/cases/
+tools/prompts/
+# PDF ir laikini failai
+out/
+__pycache__/
+.env*
+.vercel

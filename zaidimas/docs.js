@@ -1,0 +1,59 @@
+/* KAUNO ŠEŠĖLIAI — dokumentų šablonai (A4, 794x1123 px). Naudojami ir spausdinimui, ir peržiūrai ekrane. */
+(function (G) {
+  'use strict';
+  const ART = G.ART;
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
+  const D = {};
+
+  function head(c, d) {
+    return `<div class="dh"><div class="emb">${ART.icon('badge')}</div><div class="org"><b>${esc(d.org || 'KAUNO KRIMINALINĖ POLICIJA')}</b><span>${esc(d.dep || 'Sunkiųjų nusikaltimų skyrius')}</span></div><div class="no">${esc(d.no || ('Byla ' + (c ? c.caseNo : '')))}</div></div>`;
+  }
+  function foot(c, d) { return `<div class="df"><span>${esc(c ? 'BYLA Nr. ' + c.num + ' · ' + c.title : '')}</span><span>${esc(d.env || '')}</span></div>`; }
+
+  const T = {};
+  T.form = (d, c) => `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
+    <table class="fields">${(d.fields || []).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${fmt(v)}</td></tr>`).join('')}</table>
+    <div class="body">${(d.body || []).map((p) => `<p>${fmt(p)}</p>`).join('')}</div>${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i></div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
+  T.report = (d, c) => `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
+    <div class="body">${(d.sections || []).map(([h, t]) => `<h3>${esc(h)}</h3><p>${fmt(t)}</p>`).join('')}</div>
+    ${d.concl ? `<div class="concl"><b>IŠVADA.</b> ${fmt(d.concl)}</div>` : ''}${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i></div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
+  T.photos = (d, c) => {
+    const n = d.items.length; const cls = n === 1 ? 'one' : n === 2 ? 'two' : 'four';
+    return `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="ph ${cls} ${d.cctv ? 'cctv' : ''}">${d.items.map((it) => `<figure><div class="img">${ART.view(Object.assign({}, it.sc, it.img ? { img: it.img } : {}), { photo: !d.cctv, print: G.PRINT })}</div><figcaption>${it.n ? `<b>Nr. ${esc(it.n)}</b> ` : ''}${fmt(it.cap)}</figcaption></figure>`).join('')}</div>${d.note ? `<div class="pnote hand">${fmt(d.note)}</div>` : ''}`;
+  };
+  T.profiles = (d, c) => `${head(c, d)}<h1>${esc(d.title || 'Asmenų kortelės')}</h1><div class="profs">${d.ids.map((id) => {
+    const p = (c._p && c._p[id]) || c.people.find((x) => x.id === id) || G.GAME.cast[id];
+    return `<div class="prof"><div class="pp">${ART.face(p, 'calm', { bg: '#c9ccd0' })}</div><div class="pi"><div class="pn">${esc(p.name)}</div>
+      <table>${[['Amžius', p.age ? p.age + ' m.' : '—'], ['Ūgis', p.height || '—'], ['Kas', p.role]].concat(p.fileFields || []).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${fmt(v)}</td></tr>`).join('')}</table>
+      <p>${fmt(p.file || '')}</p></div></div>`;
+  }).join('')}</div>`;
+  T.table = (d, c) => `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}${d.intro ? `<p class="intro">${fmt(d.intro)}</p>` : ''}
+    <table class="grid ${d.small ? 'small' : ''}"><thead><tr>${d.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i></div>` : ''}${d.stamp ? `<div class="stampx">${esc(d.stamp)}</div>` : ''}`;
+  T.sms = (d, c) => `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="phone"><div class="ptop">${esc(d.owner || '')}</div>${d.msgs.map((m) => m[0] === 'day' ? `<div class="day">${esc(m[1])}</div>` : `<div class="bub ${m[0]}"><div class="bw">${esc(m[3] || '')}</div>${fmt(m[2])}<span>${esc(m[1])}</span></div>`).join('')}</div>${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}`;
+  T.letter = (d) => `<div class="letter ${d.paper || 'lined'} ${d.hand ? 'hand' : 'typed'}">${d.head ? `<div class="lh">${fmt(d.head)}</div>` : ''}${d.date ? `<div class="ld">${esc(d.date)}</div>` : ''}${d.title ? `<div class="lt">${fmt(d.title)}</div>` : ''}<div class="lb">${fmt(d.text)}</div>${d.sign ? `<div class="ls">${fmt(d.sign)}</div>` : ''}${d.ps ? `<div class="lp">${fmt(d.ps)}</div>` : ''}</div>${d.label ? `<div class="evtag">${esc(d.label)}</div>` : ''}`;
+  T.news = (d) => `<div class="news"><div class="mast">${esc(d.paper)}</div><div class="nd">${esc(d.date)}</div><h1>${esc(d.head)}</h1>${d.sub ? `<h2>${esc(d.sub)}</h2>` : ''}${d.sc || d.img ? `<figure><div class="img">${ART.view(Object.assign({}, d.sc, d.img ? { img: d.img } : {}), { print: G.PRINT })}</div><figcaption>${fmt(d.cap || '')}</figcaption></figure>` : ''}<div class="cols">${d.body.map((p) => `<p>${fmt(p)}</p>`).join('')}</div></div>`;
+  T.ledger = (d) => `<div class="ledger"><div class="lgh hand">${fmt(d.title || '')}</div><table>${d.rows.map((r) => `<tr>${r.map((x) => `<td class="hand">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>${d.foot ? `<div class="lgf hand">${fmt(d.foot)}</div>` : ''}</div>${d.label ? `<div class="evtag">${esc(d.label)}</div>` : ''}`;
+  T.plan = (d, c) => `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="planbox">${ART.planMap(d.plan || c.map)}</div>${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}`;
+  T.map = (d, c) => {
+    let pins = (d.pts || []).map((p) => `<g transform="translate(${p[0]},${p[1]})"><circle r="26" fill="#c0392b" stroke="#fff" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="IBM Plex Sans">${esc(p[2])}</text></g>`).join('');
+    const path = d.route ? `<polyline points="${d.route.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#c0392b" stroke-width="7" stroke-dasharray="16 12" opacity=".8"/>` : '';
+    const mapSvg = ART.cityMap().replace('</svg>', path + pins + '</svg>');
+    return `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="planbox">${mapSvg}</div>${d.legend ? `<table class="grid small">${d.legend.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>` : ''}${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}`;
+  };
+  T.receipts = (d) => `<div class="rcpts">${d.items.map((r) => `<div class="rcpt"><div class="rh">${fmt(r.head)}</div>${r.lines.map((l) => Array.isArray(l) ? `<div class="rl"><span>${esc(l[0])}</span><span>${esc(l[1])}</span></div>` : `<div class="rc">${fmt(l)}</div>`).join('')}<div class="rf">${fmt(r.foot || '')}</div></div>`).join('')}</div>${d.label ? `<div class="evtag">${esc(d.label)}</div>` : ''}`;
+  T.poster = (d, c) => { const p = (c._p && c._p[d.who]) || c.people.find((x) => x.id === d.who); return `<div class="poster"><div class="pst">${esc(d.head || 'DINGO ŽMOGUS')}</div><div class="psp">${ART.face(p, 'happy', { bg: '#9fb3c2' })}</div><div class="psn">${esc(p.name)}</div><div class="psl">${(d.lines || []).map((l) => `<div>${fmt(l)}</div>`).join('')}</div><div class="psf">${fmt(d.foot || '')}</div></div>`; };
+  T.cards = (d) => `<div class="cardsx">${d.items.map((it) => it.kind === 'biz' ? `<div class="biz"><div class="bzn">${fmt(it.name)}</div><div class="bzr">${fmt(it.role || '')}</div><div class="bzc">${fmt(it.contact || '')}</div>${it.back ? `<div class="bzb hand">${fmt(it.back)}</div>` : ''}</div>` : it.kind === 'sticky' ? `<div class="sticky hand">${fmt(it.text)}</div>` : `<div class="card2"><div class="lbl">${fmt(it.title || '')}</div>${fmt(it.text || '')}</div>`).join('')}</div>${d.label ? `<div class="evtag">${esc(d.label)}</div>` : ''}`;
+
+  D.page = function (d, c, extra) {
+    const f = T[d.t]; if (!f) return `<div class="page">Nežinomas dokumentas: ${esc(d.t)}</div>`;
+    const marg = (d.marg || []).map((m) => `<div class="marg hand" style="left:${m[0]}px;top:${m[1]}px;transform:rotate(${m[3] || -4}deg)">${fmt(m[2])}</div>`).join('');
+    return `<div class="page dt-${d.t}${d.bg ? ' bg-' + d.bg : ''}">${f(d, c)}${marg}${foot(c, { env: extra || d.envLabel || '' })}</div>`;
+  };
+  D.cover = function (e, c) {
+    return `<div class="page dt-cover"><div class="cv"><div class="cvt">KAUNO ŠEŠĖLIAI · BYLA Nr. ${c.num}</div><div class="cvc">VOKAS</div><div class="cvn">${esc(e.id)}</div><div class="cvtt">${esc(e.title)}</div>
+      <div class="cvw">NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS</div><div class="cvs">Šiame voke – ${e.docs.length} lap. Spausdinant nežiūrėkite. Sulenkite šį viršelį ant viršaus ir dėkite į voką su užrašu „${esc(e.id)}“.</div></div></div>`;
+  };
+  G.DOCS = D;
+})(window);
