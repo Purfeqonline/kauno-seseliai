@@ -354,3 +354,84 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 @keyframes shk{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
 .pzl.won{border-color:#2f6a4a}
 @media (prefers-reduced-motion:reduce){.whole img,.shake,.cscr .rec{animation:none}}
+
+/* ================= per visą ekraną ================= */
+.hub{display:block}
+.hub .deskbg{position:absolute;inset:0;background:#07090b url(img/s/hq_board.png) center/cover no-repeat;image-rendering:pixelated;filter:brightness(.24) saturate(.6)}
+.hub[data-mode=scene] .deskbg{display:none}
+.hub .view{position:absolute;left:0;right:0;bottom:0;top:124px}
+.hub[data-mode=scene] .view,.hub[data-mode=map] .view{top:0}
+.hud{position:absolute;left:0;right:0;top:0;z-index:20;border-bottom:0;background:linear-gradient(180deg,rgba(4,6,8,.92) 0%,rgba(4,6,8,.7) 62%,rgba(4,6,8,0) 100%);height:150px;align-items:flex-start;padding-top:18px!important}
+.hub[data-mode=desk] .hud{background:linear-gradient(180deg,rgba(4,6,8,.95),rgba(4,6,8,.85));height:124px;border-bottom:2px solid rgba(255,255,255,.06)}
+.hud .tabbtn{background:rgba(12,16,19,.6);height:80px}
+.hud .tabbtn.on{background:rgba(30,38,44,.92)}
+.people{height:100%}
+.pcard .wh{padding:0 18px 16px;font-size:21px;color:var(--amber2)}
+.pcard .wh.gone{color:#c97a6a}
+/* lokacija */
+.locfs{position:absolute;inset:0;overflow:hidden;background:#000}
+.locfs .scn{position:absolute;inset:0}
+.locfs .scn .sv{width:100%;height:100%}
+.locfs .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.fig{position:absolute;transform:translate(-50%,-100%);padding:0;border:0;background:none;z-index:3;display:block;line-height:0}
+.fig img{height:100%;width:auto;display:block;image-rendering:pixelated;image-rendering:crisp-edges;filter:brightness(.8) contrast(1.06) saturate(.85)}
+.fig.flip img{transform:scaleX(-1)}
+.fig::before{content:'';position:absolute;left:4%;right:4%;bottom:-10px;height:26px;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%);z-index:-1}
+.fig .nm{position:absolute;left:50%;top:-50px;transform:translateX(-50%);white-space:nowrap;background:rgba(6,8,10,.85);color:var(--ink);font-size:24px;line-height:1.2;padding:6px 14px;border-radius:8px;border:2px solid var(--amber);opacity:0;transition:opacity .15s;pointer-events:none}
+.fig:hover img,.fig:focus img,.fig.kf img{filter:brightness(1.02) contrast(1.05) drop-shadow(0 0 4px #e3a849) drop-shadow(0 0 10px rgba(227,168,73,.5))}
+.fig:hover .nm,.fig:focus .nm,.fig.kf .nm{opacity:1}
+.fig.kf,.fig:focus{box-shadow:none!important;outline:none}
+.locfs .hot{width:58px;height:58px;font-size:24px;background:rgba(227,168,73,.78);z-index:4;border:2px solid rgba(255,241,200,.7)}
+.locfs .hot b{font-weight:700}
+.locfs .hot.done{background:rgba(40,50,56,.7);color:#c9d2d6}
+.locfs .hot .nm{position:absolute;left:50%;top:70px;transform:translateX(-50%);white-space:nowrap;background:rgba(6,8,10,.88);color:var(--ink);font-size:23px;padding:5px 12px;border-radius:8px;opacity:0;pointer-events:none;font-weight:600}
+.locfs .hot:hover .nm,.locfs .hot:focus .nm,.locfs .hot.kf .nm{opacity:1}
+.lpanel{position:absolute;right:24px;top:150px;bottom:24px;width:440px;z-index:10;display:flex;flex-direction:column;gap:12px;background:rgba(6,8,10,.72);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+.lhead{display:flex;gap:10px;justify-content:space-between}
+.btn.sm{min-height:62px;font-size:23px;padding:6px 16px}
+.lname{font-family:var(--px);font-size:32px;font-weight:700;color:var(--amber2);padding:4px 4px 0}
+.lscroll{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:2px}
+.lpanel .spot{min-height:62px;font-size:24px;padding:8px 14px;background:rgba(20,26,30,.85)}
+.lpanel .spot .n{width:42px;height:42px;font-size:22px}
+.lpanel .spot.who .n{background:#4caf7a}
+.lpanel .spot.who .n svg{width:30px;height:30px}
+.locfs.nopanel .lpanel{bottom:auto;width:auto;background:rgba(6,8,10,.55)}
+.locfs.nopanel .lname,.locfs.nopanel .lscroll{display:none}
+.tbox{position:absolute;left:40px;right:500px;bottom:28px;z-index:12;background:rgba(6,8,10,.84);border:2px solid rgba(227,168,73,.35);border-radius:14px;padding:20px 30px;font-size:28px;line-height:1.45;max-height:390px;overflow:auto}
+.locfs.nopanel .tbox{right:40px}
+.tbox:empty{display:none}
+.tbox .lbl{color:var(--amber);margin-bottom:6px}
+.tbox .tx b{color:var(--amber2)}
+.tbox .gain{margin-top:10px;display:flex;align-items:center;gap:14px;font-weight:700;color:#8fd6a8}
+.tbox .gain svg{width:50px;height:50px}
+/* apklausa */
+.intr.fs{position:absolute;inset:0;display:block;grid-template-columns:none}
+.intr.fs .tbg{position:absolute;inset:0}
+.intr.fs .tbg img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:brightness(.36) saturate(.65)}
+.intr.fs .tvig{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.15) 42%,rgba(0,0,0,.6) 100%)}
+.intr.fs .pt{position:absolute;left:30px;top:auto;bottom:0;width:700px;height:938px;-webkit-mask-image:radial-gradient(ellipse 72% 88% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 88% at 50% 46%,#000 62%,transparent 100%)}
+.intr.fs .pt .pimg,.intr.fs .pt svg{width:700px;height:938px}
+.intr.fs .tension{left:60px;top:150px;z-index:5}
+.intr.fs .nameplate{position:absolute;left:60px;right:auto;bottom:36px;width:640px;background:rgba(6,8,10,.8);border:2px solid rgba(255,255,255,.1);border-radius:12px;z-index:5}
+.intr.fs .say{position:absolute;left:780px;right:46px;bottom:36px;min-height:240px;background:rgba(8,10,12,.88);z-index:6}
+.intr.fs .say.you{background:rgba(18,28,38,.92)}
+.intr.fs .opts{position:absolute;left:1160px;right:46px;top:150px;bottom:300px;padding:6px;z-index:6}
+.intr.fs .opt{background:rgba(14,18,22,.86);min-height:66px;font-size:26px;padding:10px 20px}
+.intr.fs .opt.new{border-color:#8a6a30}
+/* žemėlapis per visą ekraną */
+.hub[data-mode=map] .mapwrap{left:0;top:0;width:1920px;height:1080px;border-radius:0;box-shadow:none}
+.hub[data-mode=map] .mapwrap svg{width:1920px;height:1080px}
+.hub[data-mode=map] .mapside{left:34px;right:auto;top:auto;bottom:30px;width:640px;background:rgba(6,8,10,.8);padding:16px 22px;border-radius:12px;font-size:22px;z-index:5}
+/* kinematografinės įžangos */
+.cinewho{-webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,#000 60%,transparent 100%);box-shadow:none;border-radius:0;width:620px;height:830px;top:40px}
+/* garso nustatymai */
+.vrow{gap:16px;margin-bottom:14px;align-items:center}
+.vrow .vl{width:200px;font-size:28px}
+.vbar{display:flex;gap:6px}
+.vbar i{width:34px;height:40px;border-radius:5px;background:#2a3238}
+.vbar i.on{background:var(--amber)}
+.intr.fs .opts.empty{display:none}
+.intr.fs .say{padding-bottom:96px}
+.sayctl{position:absolute;right:22px;bottom:18px;display:flex;gap:12px}
+.sayctl:empty{display:none}
+.hub[data-mode=map] .mapside{left:auto;right:34px}

@@ -18,13 +18,24 @@ for (const C of GAME.cases) {
   for (const e of C.envelopes) knownFlags.add('e:' + e.id);
   for (const k in C.codes) knownFlags.add('c:' + k);
   for (const k in C.items) knownFlags.add('i:' + k);
+  for (const k in C.puzzles || {}) knownFlags.add('p:' + k);
+  for (const r of C.combos || []) { knownFlags.add(`k:${r.a}+${r.b}`); if (!C.items[r.a] || !C.items[r.b]) warn(C.id, `combo unknown item ${r.a}+${r.b}`); }
+  const L = {}; C.locations.forEach((l) => (L[l.id] = l));
+  const img = (n, where) => { if (n && !fs.existsSync(`${G}/img/s/${n}.png`)) warn(C.id, `${where}: missing image ${n}`); };
+  C.locations.forEach((l) => { (l.imgs || []).forEach((v) => img(v.img, 'loc ' + l.id)); (l.amb || []).forEach((a) => { if (a !== 'clock' && !fs.existsSync(`${G}/snd/amb_${a}.mp3`)) warn(C.id, `loc ${l.id}: missing ambience ${a}`); }); l.spots.forEach((sp) => { if (sp.puzzle && !(C.puzzles || {})[sp.puzzle]) warn(C.id, `spot ${l.id}.${sp.id}: unknown puzzle ${sp.puzzle}`); }); });
+  Object.entries(C.items).forEach(([k, it]) => { if (it.puzzle && !(C.puzzles || {})[it.puzzle]) warn(C.id, `item ${k}: unknown puzzle ${it.puzzle}`); });
+  Object.entries(C.puzzles || {}).forEach(([k, P]) => { if (P.type === 'cctv') P.frames.forEach((f) => img(f.img, 'puzzle ' + k)); if (P.type === 'torn' && P.paper === 'photo') img(P.img, 'puzzle ' + k); if (P.type === 'cctv' && [].concat(P.target).some((t) => t >= P.frames.length)) warn(C.id, `puzzle ${k}: bad target`); });
+  C.people.forEach((p) => { if (!p.at) return; if (!fs.existsSync(`${G}/img/f/${p.id}.png`)) warn(C.id, `no sprite for ${p.id}`); p.at.forEach((r) => { if (r.loc && !L[r.loc]) warn(C.id, `person ${p.id}: unknown loc ${r.loc}`); }); });
   const allSets = new Set();
   const collect = (fx) => fx && (fx.set || []).forEach((f) => allSets.add(f));
   C.locations.forEach((l) => { collect(l.arrive); l.spots.forEach(collect); });
+  Object.values(C.puzzles || {}).forEach((P) => collect(P.fx)); (C.combos || []).forEach((r) => collect(r.fx || r));
   C.people.forEach((p) => { (p.topics || []).forEach(collect); Object.values(p.show || {}).forEach(collect); collect(p.introFx); });
   C.envelopes.forEach(collect); Object.values(C.codes).forEach(collect); C.messages.forEach((m) => collect(m.fx));
   const checkCond = (where, c) => { if (!c) return; (Array.isArray(c) ? c : [c]).forEach((t) => t.split('|').forEach((x) => { x = x.replace(/^!/, ''); if (x === '__never') return; if (!knownFlags.has(x) && !allSets.has(x)) warn(C.id, `${where}: unknown flag '${x}'`); })); };
   C.locations.forEach((l) => { checkCond('loc ' + l.id, l.when); l.spots.forEach((s) => { checkCond(`spot ${l.id}.${s.id}`, s.req); checkCond(`spot ${l.id}.${s.id} when`, s.when); }); });
+  C.people.forEach((p) => { (p.at || []).forEach((r, i) => checkCond(`person ${p.id} at#${i}`, r.when)); (p.leave || []).forEach((r, i) => checkCond(`person ${p.id} leave#${i}`, r.when)); (p.gone || []).forEach((r, i) => checkCond(`person ${p.id} gone#${i}`, r.when)); });
+  C.locations.forEach((l) => (l.imgs || []).forEach((v, i) => checkCond(`loc ${l.id} img#${i}`, v.when)));
   C.people.forEach((p) => { checkCond('person ' + p.id, p.when); (p.topics || []).forEach((t) => { checkCond(`topic ${p.id}.${t.id}`, t.req); checkCond(`topic ${p.id}.${t.id} unless`, t.unless); }); });
   C.envelopes.forEach((e) => checkCond('env ' + e.id, e.when)); C.messages.forEach((m) => checkCond('msg ' + m.id, m.when)); Object.entries(C.codes).forEach(([k, r]) => checkCond('code ' + k, r.req));
   C.accuse.forEach((q, i) => { if (q.type === 'person') q.o.forEach((o) => { if (!P[o]) warn(C.id, `accuse q${i} unknown person ${o}`); }); if (q.c == null || q.c >= q.o.length) warn(C.id, `accuse q${i} bad answer`); });
@@ -34,8 +45,12 @@ for (const C of GAME.cases) {
     changed = false; const before = JSON.stringify(F) + items.size;
     C.messages.forEach((m) => { if (cond(m.when)) apply(m.fx); });
     C.people.forEach((p) => { if (cond(p.when)) { known.add(p.id); F['m:' + p.id] = 1; apply(p.introFx); } });
-    C.locations.forEach((l) => { if (cond(l.when)) { locs.add(l.id); F['v:' + l.id] = 1; apply(l.arrive); l.spots.forEach((s) => { if (cond(s.when) && cond(s.req)) { F[`s:${l.id}.${s.id}`] = 1; apply(s); } }); } });
-    C.people.forEach((p) => { if (!known.has(p.id)) return; (p.topics || []).forEach((t) => { if (cond(t.req) && !(t.unless && cond(t.unless))) { F[`t:${p.id}.${t.id}`] = 1; apply(t); } }); for (const [k, r] of Object.entries(p.show || {})) if (items.has(k)) { F[`x:${p.id}.${k}`] = 1; apply(r); } });
+    // kas kur yra šio raundo pradžioje (žmogus be p.at – pasiekiamas visada)
+    const present = {}; C.people.forEach((p) => { if (!p.at) { present[p.id] = true; return; } const r = p.at.find((x) => cond(x.when)); present[p.id] = !!(r && r.loc && cond((L[r.loc] || {}).when)); });
+    C.locations.forEach((l) => { if (cond(l.when)) { locs.add(l.id); F['v:' + l.id] = 1; apply(l.arrive); l.spots.forEach((s) => { if (cond(s.when) && cond(s.req)) { if (s.puzzle) { F['p:' + s.puzzle] = 1; apply((C.puzzles[s.puzzle] || {}).fx); } F[`s:${l.id}.${s.id}`] = 1; apply(s); } }); } });
+    Object.entries(C.items).forEach(([k, it]) => { if (it.puzzle && items.has(k)) { F['p:' + it.puzzle] = 1; apply((C.puzzles[it.puzzle] || {}).fx); } });
+    (C.combos || []).forEach((r) => { if (items.has(r.a) && items.has(r.b)) { F[`k:${r.a}+${r.b}`] = 1; apply(r.fx || r); } });
+    C.people.forEach((p) => { if (!known.has(p.id) || !present[p.id]) return; (p.topics || []).forEach((t) => { if (cond(t.req) && !(t.unless && cond(t.unless))) { F[`t:${p.id}.${t.id}`] = 1; apply(t); } }); for (const [k, r] of Object.entries(p.show || {})) if (items.has(k)) { F[`x:${p.id}.${k}`] = 1; apply(r); } });
     C.envelopes.forEach((e) => { if (cond(e.when)) { envs.add(e.id); F['e:' + e.id] = 1; apply(e); } });
     Object.entries(C.codes).forEach(([k, r]) => { if (cond(r.req)) { F['c:' + k] = 1; apply(r); } });
     changed = before !== JSON.stringify(F) + items.size;

@@ -17,12 +17,12 @@ fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive:
 let data = '/* Kauno šešėliai – bylų duomenys (užkoduoti, kad netyčia nepamatytumėte sprendimų) */\n';
 for (const c of GAME.cases) data += `GAME.addEnc('${Buffer.from(JSON.stringify(c), 'utf8').toString('base64')}');\n`;
 fs.writeFileSync(OUT + '/data.js', data);
-for (const f of ['game.js', 'art.js', 'docs.js', 'engine.js', 'assets.js', 'style.css', 'docs.css', 'fonts.css']) fs.copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
+for (const f of ['game.js', 'art.js', 'docs.js', 'audio.js', 'engine.js', 'assets.js', 'style.css', 'docs.css', 'fonts.css']) fs.copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
 const html = fs.readFileSync(SRC + '/index.html', 'utf8')
   .replace(/<script src="cases\/c\d\.js"><\/script>\n/g, '')
   .replace('<script src="assets.js"></script>', '<script src="data.js"></script>\n<script src="assets.js"></script>');
 fs.writeFileSync(OUT + '/index.html', html);
 const cp = (a, b) => { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) { const s = path.join(a, f); if (fs.statSync(s).isDirectory()) continue; fs.copyFileSync(s, path.join(b, f)); } };
-cp(SRC + '/fonts', OUT + '/fonts'); cp(SRC + '/img/p', OUT + '/img/p'); cp(SRC + '/img/s', OUT + '/img/s');
+cp(SRC + '/fonts', OUT + '/fonts'); cp(SRC + '/img/p', OUT + '/img/p'); cp(SRC + '/img/s', OUT + '/img/s'); cp(SRC + '/img/f', OUT + '/img/f'); cp(SRC + '/snd', OUT + '/snd');
 fs.writeFileSync(OUT + '/robots.txt', 'User-agent: *\nDisallow: /\n');
 console.log('žaidimas sudėtas į', path.relative(ROOT, OUT) || '.');

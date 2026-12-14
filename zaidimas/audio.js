@@ -1,0 +1,120 @@
+/* Kauno šešėliai – garsas: muzika (HTML audio su perėjimais), efektai ir aplinkos garsai (Web Audio),
+   kambario akustika (sugeneruotas aidas pagal patalpos tipą), laikrodžio tiksėjimas.
+   Naršyklės garsą leidžia tik po pirmo paspaudimo – iki tol norimi takeliai įsimenami. */
+(function () {
+  const base = () => (window.ART && window.ART.base) || '';
+  const MUS = { title: 'm_title', hub: 'm_hub', investigate: 'm_investigate', interrogate: 'm_interrogate', accuse: 'm_accuse', ending: 'm_ending' };
+  // Patalpų akustika: [aido trukmė s, aido kiekis, tamsumas 0..1]
+  const ROOMS = { none: [0.3, 0, 0], room: [0.5, 0.14, 0.4], office: [0.6, 0.16, 0.35], small: [0.35, 0.1, 0.5], hall: [2.4, 0.32, 0.3], corridor: [1.3, 0.25, 0.4], stair: [1.8, 0.3, 0.35], basement: [1.6, 0.3, 0.7], out: [0.4, 0.06, 0.2], car: [0.2, 0.08, 0.7], church: [3.2, 0.38, 0.3] };
+  // Efektų garsumas (santykinis)
+  const SFXV = { click: 0.35, tick: 0.5, beep: 0.6, page: 0.8, paper2: 0.8, steps: 0.7, door: 0.7, item: 0.9, phone: 0.8, reveal: 0.8, sting: 0.8, heart: 0.8 };
+  const DRY = { click: 1, tick: 1, beep: 1, phone: 1, solve: 1, reveal: 1, sting: 1, stamp: 0.9 }; // be patalpos aido (sąsajos garsai)
+  const st = { ctx: null, on: false, vol: { music: 0.6, sfx: 0.85, amb: 0.55 }, want: { music: null, amb: [], room: 'none' }, buf: {}, loading: {}, amb: {}, mus: null, clock: null, roomK: 'none' };
+  let master, sfxG, ambG, wet, conv, lp;
+
+  function load(name) {
+    if (st.buf[name]) return Promise.resolve(st.buf[name]);
+    if (st.loading[name]) return st.loading[name];
+    st.loading[name] = fetch(`${base()}snd/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((a) => new Promise((ok, no) => st.ctx.decodeAudioData(a, ok, no)))
+      .then((b) => (st.buf[name] = b)).catch(() => null);
+    return st.loading[name];
+  }
+  function impulse(sec, dark) {
+    const sr = st.ctx.sampleRate, n = Math.max(1, Math.floor(sr * sec)), b = st.ctx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c); let prev = 0;
+      for (let i = 0; i < n; i++) { const t = i / n; const x = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4); prev = prev * dark + x * (1 - dark); d[i] = prev; }
+    }
+    return b;
+  }
+  function init() {
+    if (st.ctx) return true;
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    try { st.ctx = new C(); } catch (e) { return false; }
+    const x = st.ctx;
+    master = x.createGain(); master.connect(x.destination);
+    sfxG = x.createGain(); ambG = x.createGain(); wet = x.createGain(); conv = x.createConvolver(); lp = x.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 9000;
+    sfxG.connect(lp); lp.connect(master); sfxG.connect(conv); conv.connect(wet); wet.connect(master);
+    ambG.connect(master);
+    sfxG.gain.value = st.vol.sfx; ambG.gain.value = st.vol.amb; wet.gain.value = 0;
+    setRoom(st.want.room, true);
+    ['click', 'tick', 'paper', 'page', 'item', 'beep', 'wrong', 'steps', 'door', 'phone', 'reveal'].forEach(load);
+    return true;
+  }
+  function unlock() {
+    if (st.on) return;
+    if (!init()) return;
+    const go = () => { st.on = true; applyWant(); };
+    if (st.ctx.state === 'suspended') st.ctx.resume().then(go, go); else go();
+  }
+  ['pointerdown', 'keydown', 'click'].forEach((ev) => window.addEventListener(ev, unlock, true));
+
+  /* --- muzika --- */
+  function fade(el, to, ms, done) {
+    const from = el.volume, t0 = Date.now();
+    const id = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(id); if (done) done(); } }, 50);
+  }
+  function music(name) {
+    st.want.music = name || null;
+    if (!st.on) return;
+    const file = name && MUS[name];
+    if (st.mus && st.mus.name === name) return;
+    const old = st.mus; st.mus = null;
+    if (old) fade(old.el, 0, 1500, () => { old.el.pause(); old.el.src = ''; });
+    if (!file) return;
+    const el = new Audio(`${base()}snd/${file}.mp3`); el.loop = true; el.volume = 0; el.preload = 'auto';
+    const p = el.play(); if (p && p.catch) p.catch(() => {});
+    st.mus = { name, el };
+    fade(el, st.vol.music, 2200);
+  }
+  /* --- aplinka --- */
+  function amb(list) {
+    st.want.amb = (list || []).slice();
+    if (!st.on) return;
+    const want = new Set(st.want.amb.filter((n) => n !== 'clock'));
+    for (const n of Object.keys(st.amb)) if (!want.has(n)) { const a = st.amb[n]; delete st.amb[n]; a.g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.5); setTimeout(() => { try { a.src.stop(); } catch (e) { /* jau sustabdytas */ } }, 2500); }
+    for (const n of want) if (!st.amb[n]) {
+      const slot = { g: st.ctx.createGain(), src: null }; st.amb[n] = slot; slot.g.gain.value = 0; slot.g.connect(ambG);
+      load('amb_' + n).then((b) => { if (!b || st.amb[n] !== slot) return; const s = st.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.06; s.loopEnd = Math.max(0.2, b.duration - 0.06); s.connect(slot.g); s.start(); slot.src = s; slot.g.gain.setTargetAtTime(1, st.ctx.currentTime, 0.8); });
+    }
+    clock(st.want.amb.includes('clock'));
+  }
+  function clock(on) {
+    if (!on) { if (st.clock) { clearInterval(st.clock); st.clock = null; } return; }
+    if (st.clock) return;
+    let k = 0;
+    st.clock = setInterval(() => { const b = st.buf.tick; if (!b) { load('tick'); return; } const s = st.ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = k++ % 2 ? 0.82 : 1; const g = st.ctx.createGain(); g.gain.value = 0.55; s.connect(g); g.connect(ambG); s.start(); }, 1000);
+  }
+  /* --- patalpa --- */
+  function setRoom(k, force) {
+    st.want.room = k || 'none';
+    if (!st.ctx || (!force && st.roomK === st.want.room)) return;
+    st.roomK = st.want.room;
+    const [sec, mix, dark] = ROOMS[st.roomK] || ROOMS.none;
+    if (mix > 0) conv.buffer = impulse(sec, dark * 0.85);
+    wet.gain.setTargetAtTime(mix, st.ctx.currentTime, 0.2);
+    lp.frequency.setTargetAtTime(dark > 0.6 ? 5000 : 12000, st.ctx.currentTime, 0.2);
+  }
+  /* --- efektai --- */
+  function sfx(name, o) {
+    if (!st.on || !name) return;
+    load(name).then((b) => {
+      if (!b) return;
+      const s = st.ctx.createBufferSource(); s.buffer = b;
+      if (o && o.rate) s.playbackRate.value = o.rate;
+      const g = st.ctx.createGain(); g.gain.value = (SFXV[name] || 1) * ((o && o.vol) || 1);
+      s.connect(g);
+      if (DRY[name]) { g.gain.value *= st.vol.sfx; g.connect(master); } else g.connect(sfxG);
+      s.start();
+    });
+  }
+  function applyWant() { music(st.want.music); amb(st.want.amb); setRoom(st.want.room, true); }
+  function setVol(v) {
+    Object.assign(st.vol, v || {});
+    if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.value = st.vol.amb; }
+    if (st.mus) st.mus.el.volume = st.vol.music;
+  }
+  window.AUDIO = { music, amb, room: (k) => setRoom(k), sfx, setVol, unlock, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+})();

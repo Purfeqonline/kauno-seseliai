@@ -13,7 +13,18 @@
   let typing = null;
 
   /* ---------- pagalbinės ---------- */
-  const SND = { play(n) { try { if (window.AUDIO) window.AUDIO.sfx(n); } catch (e) { /* be garso */ } } };
+  const SND = { play(n, o) { try { if (window.AUDIO) window.AUDIO.sfx(n, o); } catch (e) { /* be garso */ } } };
+  // Muzika ir aplinkos garsai pagal tai, kas rodoma ekrane
+  const AUD = {
+    set(music, amb, room) { try { if (window.AUDIO) { window.AUDIO.music(music); window.AUDIO.amb(amb || []); window.AUDIO.room(room || 'none'); } } catch (e) { /* be garso */ } },
+    scene() {
+      if (!CUR) return;
+      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; return AUD.set('interrogate', l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
+      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; return AUD.set(l.music || 'investigate', l.amb || [], l.room || 'room'); }
+      if (view === 'accuse') return AUD.set('accuse', [], 'none');
+      AUD.set('hub', ['hq'], 'office');
+    },
+  };
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\n/g, '<br>');
   const plain = (s) => String(s || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
@@ -27,6 +38,8 @@
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
     if (!S || !S.cases) S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: 1, pin: false };
     if (!S.unlocked.includes('c0')) S.unlocked.unshift('c0');
+    if (!S.vol) S.vol = { music: 6, sfx: 8, amb: 6 };
+    try { if (window.AUDIO) window.AUDIO.setVol({ music: S.vol.music / 10, sfx: S.vol.sfx / 10, amb: S.vol.amb / 10 }); } catch (e) { /* be garso */ }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* TV be saugyklos */ } }
   function fit() {
@@ -59,7 +72,7 @@
     for (const id of (ids || [])) {
       if (CS.items.includes(id)) continue;
       const it = CUR.items[id]; if (!it) { console.warn('nėra daikto', id); continue; }
-      CS.items.push(id); CS.flags['i:' + id] = 1; CS.dots.items = 1;
+      CS.items.push(id); CS.flags['i:' + id] = 1; CS.dots.items = 1; SND.play('item');
       toast(it.i, '<b>Naujas įkaltis:</b> ' + esc(it.n));
     }
   }
@@ -79,7 +92,7 @@
         if (!CS.envAvail.includes(e.id) && cond(e.when)) { CS.envAvail.push(e.id); CS.dots.envs = 1; pendingEnv.push(e.id); changed = true; }
       }
       for (const m of (CUR.messages || [])) {
-        if (!CS.msgs.includes(m.id) && cond(m.when)) { CS.msgs.push(m.id); CS.dots.byla = 1; const p = person(m.from); if (!silent) toast(null, '<b>Žinutė:</b> ' + esc(p ? p.name : m.from), p); changed = true; if (m.fx) apply(m.fx); }
+        if (!CS.msgs.includes(m.id) && cond(m.when)) { CS.msgs.push(m.id); CS.dots.byla = 1; const p = person(m.from); if (!silent) { toast(null, '<b>Žinutė:</b> ' + esc(p ? p.name : m.from), p); SND.play('phone'); } changed = true; if (m.fx) apply(m.fx); }
       }
       for (const p of (CUR.people || [])) {
         if (!CS.known.includes(p.id) && cond(p.when)) { CS.known.push(p.id); CS.dots.people = 1; if (!silent && p.when) toast(null, '<b>Naujas asmuo:</b> ' + esc(p.name), p); changed = true; }
@@ -115,7 +128,7 @@
   function autoFocus() { setTimeout(() => { if (lastInput === 'key') { const f = focusables(); if (f.length) setKF(f.find((x) => x.dataset.first) || f[0]); } }, 30); }
 
   function titleScreen() {
-    CUR = null; CS = null;
+    CUR = null; CS = null; AUD.set('title', ['rain'], 'none');
     const bg = ART.view({ img: (GAME.assets && GAME.assets.title) || null, bg: 'street', snow: 1, fy: 440, props: [['streetlamp', 780, 470], ['person', 640, 480, { m: 1.84, c: '#1a1f24' }]] });
     setScreen(`<div class="scr"><div class="title-bg">${bg}</div><div class="title-shade"></div>
       <div class="title-box"><h1>KAUNO<br><span>ŠEŠĖLIAI</span></h1><div class="sub">DETEKTYVŲ BYLOS · 1 SEZONAS</div>
@@ -174,11 +187,12 @@
     const sp = ['Lėtas', 'Įprastas', 'Greitas', 'Iškart'];
     setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Atgal</button><h2>Nustatymai</h2></div>
     <div class="pad"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:40px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
-    <div class="lbl">Progresas</div><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
+    <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
+    <div class="lbl" style="margin-top:40px">Progresas</div><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
   }
 
   function archive() {
-    CUR = null; CS = null; dlg = null;
+    CUR = null; CS = null; dlg = null; AUD.set('title', ['rain'], 'none');
     const cards = GAME.cases.map((c) => {
       const un = S.unlocked.includes(c.id), sv = S.solved[c.id];
       const st = sv ? '★'.repeat(sv.stars) + '☆'.repeat(3 - sv.stars) : '';
@@ -202,7 +216,7 @@
     cineState = { slides, i, onEnd, label };
   }
   let cineState = null;
-  function intro(i) { cine(CUR.intro, i, () => { CS.intro = true; save(); hub(); checkTriggers(true); }, 'intro'); }
+  function intro(i) { if (!i) AUD.set('hub', ['rain'], 'none'); cine(CUR.intro, i, () => { CS.intro = true; save(); hub(); checkTriggers(true); }, 'intro'); }
 
   function typeInto(el, text, done) {
     if (typing) { clearInterval(typing.t); typing = null; }
@@ -221,9 +235,8 @@
   /* ---------- centras ---------- */
   const TABS = [['byla', 'Byla', 'folder'], ['map', 'Žemėlapis', 'map', '#d1493b'], ['people', 'Asmenys', 'badge', '#4caf7a'], ['items', 'Daiktai', 'wallet', '#e3c349'], ['envs', 'Vokai', 'envelope', '#5aa0d0'], ['notes', 'Užrašai', 'note'], ['term', 'Terminalas', 'laptop'], ['accuse', 'Kaltinimas', 'lock']];
   function hub() {
-    setScreen(`<div class="hub"><div class="top"><button class="btn" data-a="archive" style="padding:0 22px">◂</button><h2>${esc(CUR.title)}<small>BYLA Nr. ${CUR.num} · ${esc(CUR.kind).toUpperCase()}</small></h2>
-      <div class="tabs">${TABS.map(([k, n, ic, col]) => `<button class="tabbtn ${view === k ? 'on' : ''}" data-a="tab" data-v="${k}">${ART.icon(ic)}${n}${col ? `<i class="ckey" style="background:${col}"></i>` : ''}<span class="dot hidden" id="dot-${k}"></span></button>`).join('')}</div></div>
-      <div class="view" id="view"></div></div>`);
+    setScreen(`<div class="hub" id="hub"><div class="deskbg"></div><div class="view" id="view"></div><div class="top hud"><button class="btn" data-a="archive" style="padding:0 22px">◂</button><h2>${esc(CUR.title)}<small>BYLA Nr. ${CUR.num} · ${esc(CUR.kind).toUpperCase()}</small></h2>
+      <div class="tabs">${TABS.map(([k, n, ic, col]) => `<button class="tabbtn ${view === k ? 'on' : ''}" data-a="tab" data-v="${k}">${ART.icon(ic)}${n}${col ? `<i class="ckey" style="background:${col}"></i>` : ''}<span class="dot hidden" id="dot-${k}"></span></button>`).join('')}</div></div></div>`);
     renderView();
   }
   function refreshDots() {
@@ -232,7 +245,7 @@
   }
   function tab(k) {
     if (typing) finishTyping();
-    view = k; sub = null; dlg = null; CS.dots[k] = 0; save();
+    view = k; sub = null; dlg = null; CS.dots[k] = 0; save(); SND.play('click');
     stage.querySelectorAll('.tabbtn').forEach((b) => b.classList.toggle('on', b.dataset.v === k));
     renderView(); refreshDots();
   }
@@ -240,9 +253,12 @@
     const v = document.getElementById('view'); if (!v) return;
     CS.dots[view] = 0;
     const f = { byla: vByla, map: vMap, people: vPeople, items: vItems, envs: vEnvs, notes: vNotes, term: vTerm, accuse: vAccuse }[view];
+    const hb = document.getElementById('hub');
+    if (hb) hb.dataset.mode = sub ? 'scene' : view === 'map' ? 'map' : 'desk';
     if (sub && sub.type === 'loc') v.innerHTML = vLoc(sub.id);
     else if (sub && sub.type === 'talk') { v.innerHTML = vTalk(sub.id); talkRender(); }
     else v.innerHTML = f();
+    AUD.scene();
     if (view === 'notes') CS.facts.forEach((x) => (x.n = 0));
     save(); refreshDots(); autoFocus();
   }
@@ -265,22 +281,40 @@
     const base = m.kind === 'plan' ? ART.planMap(m) : ART.cityMap();
     const pins = CUR.locations.filter((l) => CS.locs.includes(l.id)).map((l) => {
       const vis = has('v:' + l.id);
-      return `<button class="pin ${vis ? 'visited' : ''}" style="left:${l.pin[0]}px;top:${l.pin[1]}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm">${esc(l.name)}</span></button>`;
+      return `<button class="pin ${vis ? 'visited' : ''}" style="left:${l.pin[0] * 1.2}px;top:${l.pin[1] * 1.2}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm">${esc(l.name)}</span></button>`;
     }).join('');
-    return `<div class="mapwrap">${base}${pins}</div><div class="mapside"><div class="lbl">Vietos</div>${CS.locs.length} atrakinta<br><br>Pilka žymė – jau aplankyta.<br><br>Naujos vietos atsiranda tiriant.</div>`;
+    return `<div class="mapwrap">${base}${pins}</div><div class="mapside"><div class="lbl">Vietos</div>${CS.locs.length} atrakinta · pilka žymė – jau aplankyta. Naujos vietos atsiranda tiriant.</div>`;
   }
 
   function spotsOf(l) { return (l.spots || []).filter((s) => cond(s.when)); }
+  // Kur dabar yra žmogus: pirmoji tinkanti p.at taisyklė. Be p.at – žmogus pasiekiamas iš asmenų sąrašo (sena tvarka).
+  function whereIs(p) {
+    if (!p || !p.at) return null;
+    for (const r of p.at) if (cond(r.when)) return r.loc ? r : null;
+    return null;
+  }
+  function figsAt(locId) { return CUR.people.filter((p) => CS.known.includes(p.id)).map((p) => [p, whereIs(p)]).filter(([, r]) => r && r.loc === locId); }
+  function locImg(l) { for (const v of l.imgs || []) if (cond(v.when)) return v.img; return l.img; }
+  const SX = 1920 / 1000, SY = 1080 / 560;
+  function figHtml(p, r) {
+    const h = Math.round(344 * (r.s || 1) * SY);
+    return `<button class="fig ${r.flip ? 'flip' : ''}" style="left:${Math.round(r.x * SX)}px;top:${Math.round(r.y * SY)}px;height:${h}px" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${ART.base}img/f/${p.id}.png" alt=""><span class="nm">${esc(p.name)}</span></button>`;
+  }
   function vLoc(id) {
     const l = CUR._l[id];
     const sp = spotsOf(l);
-    const hots = sp.map((s, i) => { const d = has(`s:${l.id}.${s.id}`); return `<button class="hot ${d ? 'done' : ''}" style="left:${s.x * 1.24}px;top:${s.y * 1.24}px" data-a="spot" data-v="${s.id}">${d ? '' : '<span class="rp"></span>'}${i + 1}</button>`; }).join('');
+    const img = locImg(l);
+    const figs = figsAt(l.id);
+    const hots = sp.map((s, i) => { const d = has(`s:${l.id}.${s.id}`); return `<button class="hot ${d ? 'done' : ''}" style="left:${Math.round(s.x * SX)}px;top:${Math.round(s.y * SY)}px" data-a="spot" data-v="${s.id}" aria-label="${esc(s.label)}">${d ? '' : '<span class="rp"></span>'}<b>${i + 1}</b><span class="nm">${esc(s.label)}</span></button>`; }).join('');
     const list = sp.map((s, i) => { const d = has(`s:${l.id}.${s.id}`); return `<button class="spot ${d ? 'done' : ''}" data-a="spot" data-v="${s.id}"><span class="n">${d ? '✓' : i + 1}</span>${esc(s.label)}</button>`; }).join('');
-    return `<div class="loc"><div><div class="sceneBox">${ART.view(Object.assign({}, l.scene, l.img ? { img: l.img } : {}))}${hots}</div><div class="locdesc">${fmt(l.desc)}</div></div>
-      <div style="display:flex;flex-direction:column;gap:16px;min-height:0"><div class="row"><button class="btn" data-a="tab" data-v="map">◂ Žemėlapis</button></div>
-      <div class="lbl">${esc(l.name)}</div><div class="scroll" style="flex:1;min-height:0;padding:4px"><div class="spots">${list}</div><div id="found"></div></div></div></div>`;
+    const ppl = figs.map(([p]) => `<button class="spot who" data-a="talk" data-v="${p.id}"><span class="n">${ART.icon('badge')}</span>${esc(p.name)}</button>`).join('');
+    return `<div class="locfs ${S.panelHidden ? 'nopanel' : ''}"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}</div><div class="vig"></div>${figs.map(([p, r]) => figHtml(p, r)).join('')}${hots}
+      <div class="lpanel"><div class="lhead"><button class="btn sm" data-a="tab" data-v="map">◂ Žemėlapis</button><button class="btn sm" data-a="togglePanel">${S.panelHidden ? '☰' : 'Slėpti ▸'}</button></div>
+      <div class="lname">${esc(l.name)}</div><div class="scroll lscroll">${ppl ? `<div class="lbl">Čia yra</div><div class="spots">${ppl}</div>` : ''}<div class="lbl">Apžiūrėti</div><div class="spots">${list}</div></div></div>
+      <div class="tbox" id="found">${l.desc ? `<div class="tx">${fmt(l.desc)}</div>` : ''}</div></div>`;
   }
-  function openLoc(id) {
+  function openLoc(id, quiet) {
+    if (!quiet && !(sub && sub.type === 'loc' && sub.id === id)) SND.play(CUR._l[id].sfx || 'steps');
     sub = { type: 'loc', id }; view = 'map';
     const first = !has('v:' + id); CS.flags['v:' + id] = 1;
     renderView();
@@ -292,33 +326,47 @@
     const l = CUR._l[sub.id]; const s = l.spots.find((x) => x.id === sid);
     const key = `s:${l.id}.${s.id}`;
     const box = document.getElementById('found');
-    if (s.req && !cond(s.req)) { box.innerHTML = `<div class="found"><div class="lbl">${esc(s.label)}</div>${fmt(s.lock || 'Kol kas čia nieko naujo nepastebite.')}</div>`; return; }
+    if (s.req && !cond(s.req)) { box.innerHTML = `<div class="lbl">${esc(s.label)}</div><div class="tx">${fmt(s.lock || 'Kol kas čia nieko naujo nepastebite.')}</div>`; box.classList.add('on'); SND.play('wrong'); return; }
     if (s.puzzle && !has('p:' + s.puzzle)) { openPuzzle(s.puzzle, () => doSpot(sid, codeOk)); return; }
-    if (s.code && !has(key) && !codeOk) { keypad(s.codeQ || 'Įveskite kodą', (v) => { if (v === String(s.code)) { closeModal(); doSpot(sid, true); } else { toast('lock', 'Neteisingas kodas.'); } }); return; }
+    if (s.code && !has(key) && !codeOk) { keypad(s.codeQ || 'Įveskite kodą', (v) => { if (v === String(s.code)) { closeModal(); SND.play('unlock'); doSpot(sid, true); } else { SND.play('wrong'); toast('lock', 'Neteisingas kodas.'); } }); return; }
     const first = !has(key);
     CS.flags[key] = 1;
     let gain = '';
     if (first) { apply(s); }
     (s.give || []).forEach((g) => { const it = CUR.items[g]; if (it) gain += `<div class="gain">${ART.icon(it.i)} Paimta: ${esc(it.n)}</div>`; });
-    const curF = document.getElementById('found');
-    // atnaujinam sąrašą
-    const v = document.getElementById('view'); const sc = v.querySelector('.scroll').scrollTop;
-    v.innerHTML = vLoc(l.id); v.querySelector('.scroll').scrollTop = sc;
-    document.getElementById('found').innerHTML = `<div class="found"><div class="lbl">${esc(s.label)}</div>${fmt(s.text)}${gain}</div>`;
-    const btn = v.querySelector(`.spot[data-v="${sid}"]`); if (btn && lastInput === 'key') setKF(btn);
-    document.getElementById('found').scrollIntoView({ block: 'nearest' });
+    // atnaujinam vaizdą (gali pasikeisti kambarys ir žmonės)
+    const v = document.getElementById('view'); const scEl = v.querySelector('.lscroll'); const sc = scEl ? scEl.scrollTop : 0;
+    v.innerHTML = vLoc(l.id); const sc2 = v.querySelector('.lscroll'); if (sc2) sc2.scrollTop = sc;
+    document.getElementById('found').innerHTML = `<div class="lbl">${esc(s.label)}</div><div class="tx">${fmt(s.text)}</div>${gain}`;
+    document.getElementById('found').classList.add('on');
+    if (first) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'click'));
+    const btn = v.querySelector(`.spot[data-v="${sid}"]`) || v.querySelector(`.hot[data-v="${sid}"]`); if (btn && lastInput === 'key') setKF(btn);
     checkTriggers();
   }
 
   function vPeople() {
     const ps = CUR.people.filter((p) => CS.known.includes(p.id));
-    return `<div class="people scroll" style="height:100%">${ps.map((p) => `<button class="pcard" data-a="talk" data-v="${p.id}">${has('m:' + p.id) ? '' : '<span class="badge">NAUJAS</span>'}<div class="ph">${ART.face(p, p.base || 'calm')}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)}</div></button>`).join('')}</div>`;
+    const where = (p) => { if (!p.at) return ''; const r = whereIs(p); if (r) { const l = CUR._l[r.loc]; return `<div class="wh">📍 ${esc(l ? l.name : '')}</div>`; } return `<div class="wh gone">${esc(goneText(p))}</div>`; };
+    return `<div class="people scroll">${ps.map((p) => `<button class="pcard" data-a="person" data-v="${p.id}">${has('m:' + p.id) ? '' : '<span class="badge">NAUJAS</span>'}<div class="ph">${ART.face(p, p.base || 'calm')}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)}</div>${where(p)}</button>`).join('')}</div>`;
+  }
+
+  function goneText(p) { for (const g of p.gone || []) if (cond(g.when)) return g.text; return 'Dabar nežinoma, kur yra'; }
+  // Paspaudus asmens kortelę: jei žmogus kažkur yra – einame pas jį; jei sena tvarka (be p.at) – kalbamės iš karto.
+  function personCard(pid) {
+    const p = CUR._p[pid];
+    if (!p.at) { openTalk(pid); return; }
+    const r = whereIs(p);
+    if (!r) { SND.play('wrong'); toast('badge', `${esc(p.name)}: ${esc(goneText(p))}.`); return; }
+    if (!CS.locs.includes(r.loc)) { toast('badge', `${esc(p.name)} – vietoje, kurios dar nežinote.`); return; }
+    openLoc(r.loc); setTimeout(() => openTalk(pid), 250);
   }
 
   /* ---------- apklausa ---------- */
   function openTalk(pid) {
-    sub = { type: 'talk', id: pid }; view = 'people';
     const p = CUR._p[pid];
+    const r = whereIs(p);
+    const from = sub && sub.type === 'loc' ? sub.id : (r ? r.loc : null);
+    sub = { type: 'talk', id: pid, loc: from, back: from && r && r.loc === from ? from : null }; view = from ? 'map' : 'people';
     dlg = { pid, q: [], i: 0, emo: p.base || 'calm', ten: null, done: true, line: null };
     renderView();
     if (!has('m:' + pid)) { CS.flags['m:' + pid] = 1; play(p.intro || [[p.base || 'calm', 'Klausau.']], p.introFx); }
@@ -326,8 +374,15 @@
   }
   function vTalk(pid) {
     const p = CUR._p[pid];
-    return `<div class="intr"><div class="left"><div class="pt" id="pt"></div><div class="tension" id="ten"></div><div class="nameplate"><b>${esc(p.name)}</b><span>${esc(p.role)}${p.age ? ' · ' + p.age + ' m.' : ''}</span></div></div>
-      <div class="right"><div class="say" id="say"><div class="who" id="who"></div><div class="tx" id="stx"></div><div class="cue hidden" id="cue"></div></div><div class="opts scroll" id="opts"></div></div></div>`;
+    const l = sub.loc && CUR._l[sub.loc];
+    const img = l ? locImg(l) : (CUR.talkBg || 'hq_board');
+    return `<div class="intr fs"><div class="tbg"><img src="${ART.base}img/s/${img}.png" alt=""></div><div class="tvig"></div><div class="pt" id="pt"></div><div class="tension" id="ten"></div><div class="nameplate"><b>${esc(p.name)}</b><span>${esc(p.role)}${p.age ? ' · ' + p.age + ' m.' : ''}</span></div>
+      <div class="opts scroll" id="opts"></div><div class="say" id="say"><div class="who" id="who"></div><div class="tx" id="stx"></div><div class="cue hidden" id="cue"></div><div class="sayctl" id="sayctl"></div></div></div>`;
+  }
+  function endTalk() {
+    const back = sub && sub.type === 'talk' && sub.loc;
+    dlg = null;
+    if (back) openLoc(back, true); else tab('people');
   }
   function setPortrait(emo) {
     const p = CUR._p[dlg.pid]; const el = document.getElementById('pt'); if (!el) return;
@@ -348,7 +403,14 @@
   }
   function step() {
     if (!dlg) return;
-    if (dlg.i >= dlg.q.length) { dlg.done = true; talkRender(); checkTriggers(); return; }
+    if (dlg.i >= dlg.q.length) {
+      if (dlg.leaving) { endTalk(); return; }
+      dlg.done = true; checkTriggers();
+      // ar žmogus po pokalbio išeina?
+      const p = CUR._p[dlg.pid];
+      if (p.at && sub && sub.loc) { const r = whereIs(p); if (!r || r.loc !== sub.loc) { const lv = p.leave && p.leave.find((x) => cond(x.when)); dlg.q.push(['narr', (lv && lv.text) || `${p.name} atsistoja ir išeina.`]); dlg.leaving = true; dlg.done = false; dlg.line = dlg.q[dlg.i++]; SND.play('door'); talkRender(); return; } }
+      talkRender(); return;
+    }
     const L = dlg.q[dlg.i++]; dlg.line = L; talkRender();
   }
   function talkRender() {
@@ -367,11 +429,13 @@
     } else { who.textContent = p.name; stx.innerHTML = '<span class="dim">…</span>'; cue.classList.add('hidden'); }
     setPortrait(dlg.emo); setTension(dlg.ten == null ? (ART.EMO[dlg.emo] || ART.EMO.calm).ten : dlg.ten);
     const o = document.getElementById('opts');
-    if (!dlg.done) { o.innerHTML = `<div class="row end"><button class="btn" data-a="skipTalk">Praleisti</button><button class="btn pri" data-a="next" data-first="1">Toliau ▸</button></div>`; autoFocus(); return; }
+    const ctl = document.getElementById('sayctl');
+    if (!dlg.done) { o.innerHTML = ''; o.classList.add('empty'); if (ctl) ctl.innerHTML = `<button class="btn sm" data-a="skipTalk">Praleisti</button><button class="btn pri sm" data-a="next" data-first="1">Toliau ▸</button>`; autoFocus(); return; }
+    o.classList.remove('empty'); if (ctl) ctl.innerHTML = '';
     const tops = (p.topics || []).filter((t) => cond(t.req) && !(t.unless && cond(t.unless)));
     let h = tops.map((t) => { const asked = has(`t:${p.id}.${t.id}`); return `<button class="opt ${asked ? 'asked' : 'new'}" data-a="ask" data-v="${t.id}"><span class="q">${asked ? '✓' : '?'}</span>${esc(t.q)}</button>`; }).join('');
     h += `<button class="opt special" data-a="showPick"><span class="q">${ART.icon('photo')}</span>Parodyti įkaltį…</button>`;
-    h += `<button class="opt" data-a="tab" data-v="people"><span class="q">◂</span>Baigti apklausą</button>`;
+    h += `<button class="opt" data-a="endTalk"><span class="q">◂</span>Baigti pokalbį</button>`;
     o.innerHTML = h; o.scrollTop = 0; autoFocus();
   }
   function ask(tid) {
@@ -409,6 +473,7 @@
   function envModal(id, fresh) {
     const e = CUR.envelopes.find((x) => x.id === id);
     const op = has('e:' + id);
+    if (fresh) SND.play('reveal');
     modal(`<div class="mbox envm" style="width:1180px"><div class="lbl">${fresh ? 'Nauja medžiaga' : 'Vokas'}</div><div class="envbig"><div class="code">${e.id}</div>${op ? '' : '<div class="seal">K</div>'}</div>
       <h3>${esc(e.title)}</h3><p>${fmt(e.msg || '')}</p><p class="amber">${op ? 'Šis vokas jau atplėštas. Dokumentus galite peržiūrėti ir ekrane.' : `Paimkite fizinį voką <b>${e.id}</b> ir atplėškite jį. Peržiūrėkite visus dokumentus kartu.`}</p>
       <div class="row end">${op ? '' : `<button class="btn" data-a="envScreen" data-v="${id}">Neturime popierinio – rodyti ekrane</button>`}<button class="btn pri" data-a="envOpen" data-v="${id}" data-first="1">${op ? 'Peržiūrėti ekrane' : 'Atplėšėme ✓'}</button>${op ? '<button class="btn" data-a="closeModal">Uždaryti</button>' : ''}</div></div>`, 'envm');
@@ -425,7 +490,7 @@
   /* ---------- dokumentų peržiūra ---------- */
   let dv = null;
   function docViewer(docs, title) {
-    dv = { docs, i: 0, title };
+    dv = { docs, i: 0, title }; SND.play('paper');
     let el = stage.querySelector('.docv'); if (!el) { el = document.createElement('div'); el.className = 'docv'; stage.appendChild(el); }
     dvRender();
   }
@@ -470,9 +535,9 @@
       const r = CUR.codes[c];
       if (r && r.req && !cond(r.req)) { toast('laptop', esc(r.lock || 'Užklausai trūksta teisinio pagrindo. Surinkite daugiau duomenų.')); renderView(); return; }
       CS.codes = CS.codes.filter((x) => x !== c); CS.codes.push(c);
-      if (r) { const first = !has('c:' + c); CS.flags['c:' + c] = 1; if (first) apply(r); }
+      if (r) { const first = !has('c:' + c); CS.flags['c:' + c] = 1; if (first) apply(r); SND.play('type'); } else SND.play('wrong');
       renderView(); checkTriggers(); return;
-    } else if (termIn.length < 12) termIn += k;
+    } else if (termIn.length < 12) { termIn += k; SND.play('tick'); }
     const el = document.getElementById('tin'); if (el) el.innerHTML = esc(termIn) || '<span style="opacity:.35">_</span>';
   }
 
@@ -496,6 +561,7 @@
     const all = ok.every(Boolean);
     const okN = ok.filter(Boolean).length;
     let res = `<div class="mbox" style="width:1300px"><h3>${all ? 'Byla išspręsta!' : 'Prokuroras abejoja…'}</h3><div class="reslist">${CUR.accuse.map((q, i) => `<div class="r"><b class="${ok[i] ? 'ok' : 'bad'}">${ok[i] ? '✓' : '✗'}</b>${esc(q.q)}</div>`).join('')}</div>`;
+    SND.play(all ? 'stamp' : 'sting');
     if (all) {
       let st = 3; if (CS.hints >= 2) st--; if (CS.tries >= 1) st--; st = Math.max(1, st);
       acc.stars = st;
@@ -512,7 +578,7 @@
     const prev = S.solved[CUR.id];
     S.solved[CUR.id] = { stars: Math.max(st, prev ? prev.stars : 0) };
     if (CUR.next && !S.unlocked.includes(CUR.next)) S.unlocked.push(CUR.next);
-    save();
+    save(); AUD.set('ending', [], 'none'); SND.play('reveal');
     cine(CUR.epilogue, 0, () => threads(), 'epi');
   }
   function threads() {
@@ -550,6 +616,7 @@
       <button class="btn" data-a="closeModal">Atšaukti</button></div>`);
   }
   function kpKey(k) {
+    SND.play('beep');
     if (k === 'del') kpVal = kpVal.slice(0, -1); else if (k === 'ok') { const v = kpVal; kpVal = ''; kpCb && kpCb(v); } else if (kpVal.length < 12) kpVal += k;
     const el = document.getElementById('kpin'); if (el) el.innerHTML = esc(kpVal) || '<span style="opacity:.35">_</span>';
   }
@@ -734,7 +801,7 @@
   function patDraw(focusN) {
     const P = puz.P, el = document.getElementById('phg'); if (!el) return;
     const path = (s) => s.map((n) => DOT(n).join(',')).join(' ');
-    const smudge = P.smudge ? `<polyline points="${path(P.seq)}" fill="none" stroke="rgba(220,225,230,.10)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+    const smudge = P.smudge ? `<polyline points="${path(P.seq)}" fill="none" stroke="rgba(220,225,230,.065)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>` : '';
     el.innerHTML = `<svg viewBox="0 0 600 600">${smudge}<polyline points="${path(puz.seq)}" fill="none" stroke="#9fc48a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => { const [x, y] = DOT(n); return `<button class="dot ${puz.seq.includes(n) ? 'on' : ''}" data-a="pzDot" data-v="${n}" style="left:${x - 60}px;top:${y - 60}px"><i></i></button>`; }).join('')}`;
     if (focusN != null && lastInput === 'key') { const b = el.querySelector(`.dot[data-v="${focusN}"]`); if (b) setKF(b); }
   }
@@ -782,7 +849,9 @@
     tab,
     loc: openLoc,
     spot: (id) => doSpot(id),
-    talk: openTalk,
+    talk: openTalk, person: personCard, endTalk,
+    vol: (v) => { const [k, d] = v.split(':'); S.vol[k] = Math.max(0, Math.min(10, S.vol[k] + +d)); save(); if (window.AUDIO) window.AUDIO.setVol({ [k]: S.vol[k] / 10 }); SND.play(k === 'music' ? 'tick' : 'paper2'); const f = document.activeElement && document.activeElement.dataset.v; settings(); if (f) { const b = stage.querySelector(`[data-v="${f}"]`); if (b && lastInput === 'key') setKF(b); } },
+    togglePanel: () => { S.panelHidden = !S.panelHidden; save(); const lf = stage.querySelector('.locfs'); if (lf) { lf.classList.toggle('nopanel', !!S.panelHidden); const b = lf.querySelector('[data-a="togglePanel"]'); if (b) b.textContent = S.panelHidden ? '☰' : 'Slėpti ▸'; } },
     next: () => { if (!finishTyping()) step(); },
     skipTalk: () => { finishTyping(); dlg.i = dlg.q.length; const L = dlg.q[dlg.q.length - 1]; if (L && L[0] !== 'you' && L[0] !== 'narr') { dlg.emo = L[0]; dlg.ten = L[3] != null ? L[3] : null; } dlg.line = L; dlg.done = true; talkRender(); checkTriggers(); },
     ask,
@@ -884,5 +953,5 @@
   load(); fit();
   if (GAME.config.pin && !S.pin) { stage.innerHTML = '<div class="scr" style="background:#0a0e10"></div>'; pinScreen(); }
   else titleScreen();
-  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond };
+  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, openPuzzle: (id) => openPuzzle(id, null) };
 })();

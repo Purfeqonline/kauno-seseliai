@@ -31,6 +31,25 @@ SFX = {  # vardas: (trukmė s, aprašymas)
     'sting': (5, 'short dark suspense sting, low strings stab and a single detuned piano note, noir mystery'),
     'thunder': (6, 'distant rolling thunder over a city at night with light rain'),
 }
+AMB = {
+    'rain': 'steady light rain on a city street at night, rain hitting pavement and windowsills, distant tyre hiss on wet road, continuous seamless ambience, no music, no voices',
+    'hq': 'police station office at night ambience: low fluorescent light hum, air conditioning, faint distant keyboard typing, one distant muffled phone ring, no clear speech, no music',
+    'office': 'quiet office room tone at night: fluorescent light hum, soft air conditioning, very faint distant traffic, no voices, no music',
+    'hall': 'large empty concert hall room tone, very faint distant murmur of people far away, airy reverberant space, quiet and continuous, no music',
+    'backstage': 'theatre backstage ambience: ventilation hum, distant muffled footsteps on wooden floor, far-away door, quiet, no music, no voices',
+    'cafe': 'quiet theatre foyer cafe ambience: soft clinking of cups and spoons, distant indistinct murmur, espresso machine hiss far away, no music',
+    'yard': 'cold winter night in a city courtyard: light wind between buildings, distant traffic hum, a dripping gutter, quiet, no voices',
+    'flat': 'quiet apartment at night: refrigerator hum, faint radiator ticking, muffled distant city outside the window, no voices, no music',
+    'archive': 'silent old archive room: very quiet room tone, old building creaks, faint ventilation, occasional settling sound, no voices',
+    'lake': 'frozen lake at night in winter: cold wind over open ice, distant deep creaking of ice, lonely and empty, no voices',
+    'basement': 'damp cellar ambience: slow water drips echoing, low boiler hum, distant pipes knocking softly, no voices',
+    'ruins': 'burnt house ruins in winter: faint smoldering embers crackling, cold wind through broken windows, slow dripping water, no voices',
+    'garden': 'winter garden at night by a wooden shed: wind in bare trees, branches creaking, distant dog barks once, no voices',
+    'gas': 'gas station at night: buzzing fluorescent canopy lights, distant highway traffic, low fuel pump hum, light wind, no voices',
+    'dealer': 'used car showroom: quiet showroom ventilation hum, muffled street traffic outside the glass, far-away car door closing, no voices',
+    'notary': 'quiet old law office at night: heavy silence, old building room tone, faint radiator hiss, very distant city traffic, no voices',
+    'lobby': 'modern office building lobby at night: ventilation hum, quiet reverberant hall, distant elevator hum, no voices',
+}
 MUSIC = {
     'title': 'Dark noir mystery main theme for a detective game title screen. Slow, about 70 BPM. Solo melancholic piano melody over deep cinematic drones, distant solo cello, soft vinyl crackle and gentle rain ambience. Minimal, haunting, elegant, premium. Instrumental only, no vocals.',
     'hub': 'Nocturnal city noir ambient for a detective office at night. Soft Rhodes electric piano chords, lonely muted trumpet phrases far away, brushed drums very quiet, warm upright bass, rain on the window. Slow, melancholic, smoky, calm background for reading case files. Instrumental only, no vocals.',
@@ -59,6 +78,11 @@ def run(task, out):
         except Exception as e:
             print(out, 'EXC', str(e)[:200]); time.sleep(3)
     return False
+
+def amb(name):
+    t = {'taskType': 'audioInference', 'taskUUID': str(uuid.uuid4()), 'model': 'mirelo:1@1', 'positivePrompt': AMB[name], 'duration': 10,
+         'outputType': 'base64Data', 'outputFormat': 'WAV', 'numberResults': 1, 'includeCost': True}
+    return run(t, f'raw/amb_{name}.wav')
 
 def sfx(name):
     dur, p = SFX[name]
@@ -101,7 +125,7 @@ if __name__ == '__main__':
     os.makedirs('raw', exist_ok=True)
     if kind == 'poll':
         poll(sys.argv[2], sys.argv[3]); sys.exit()
-    names = sys.argv[2:] or list(SFX if kind == 'sfx' else MUSIC)
-    f = sfx if kind == 'sfx' else music
-    with ThreadPoolExecutor(4 if kind == 'sfx' else 3) as ex: res = list(ex.map(f, names))
+    names = sys.argv[2:] or list({'sfx': SFX, 'amb': AMB, 'music': MUSIC}[kind])
+    f = {'sfx': sfx, 'amb': amb, 'music': music}[kind]
+    with ThreadPoolExecutor(3 if kind == 'music' else 4) as ex: res = list(ex.map(f, names))
     print('failed', [n for n, r in zip(names, res) if not r], 'spent total', round(gen.spent(), 3))
