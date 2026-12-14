@@ -443,3 +443,97 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .qrt{display:flex;flex-direction:column;gap:14px;min-width:0}
 .qrt h3{margin:0}
 .mbtn{white-space:nowrap}
+
+/* ===== scena v2: be uždengiančio meniu, detektyvo mintys, daiktai rankoje ===== */
+.locfs.s2 .look{position:absolute;inset:0;z-index:1;background:none;border:0;padding:0;margin:0;cursor:default;border-radius:0}
+.locfs.s2 .look.kf,.locfs.s2 .look:focus{outline:none;box-shadow:none}
+.locfs.s2 .slayer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.locfs.s2 .slayer>*{pointer-events:auto}
+.locfs.s2 .slayer>.fgl{pointer-events:none}
+.fgl{position:absolute;inset:0;pointer-events:none}
+.fgl .sv{background:none}
+.hot2{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;padding:0;z-index:70;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hot2 .gl{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,240,200,.55) 10%,transparent 28%),linear-gradient(90deg,transparent 47%,rgba(255,248,220,.85) 50%,transparent 53%),linear-gradient(0deg,transparent 47%,rgba(255,248,220,.85) 50%,transparent 53%);-webkit-mask-image:radial-gradient(circle,#000 25%,transparent 70%);mask-image:radial-gradient(circle,#000 25%,transparent 70%)}
+.hot2.glint .gl{animation:glint 1.6s ease-out}
+@keyframes glint{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1) rotate(20deg)}100%{opacity:0;transform:scale(.35) rotate(75deg)}}
+.hot2 .nm{display:none}
+.hot2.kf,.hot2:focus{outline:none;box-shadow:0 0 0 3px rgba(255,241,200,.5),0 0 40px rgba(255,220,150,.22)}
+.locfs.s2 .darkov{position:absolute;inset:0;z-index:100;pointer-events:none;display:none}
+.locfs.s2.dark .darkov{display:block;background:rgba(2,3,5,.9)}
+.locfs.s2.lit .darkov{display:block;background:radial-gradient(circle 300px at var(--lx,960px) var(--ly,600px),rgba(255,236,190,.07) 0,rgba(0,0,0,0) 40%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.58) 100%)}
+.locfs.s2.dark.lit .darkov{background:radial-gradient(circle 270px at var(--lx,960px) var(--ly,600px),rgba(255,236,190,.1) 0,rgba(0,0,0,.05) 38%,rgba(2,3,5,.9) 80%,rgba(2,3,5,.95) 100%)}
+.locfs.s2.holding .look{cursor:crosshair}
+.lctl{position:absolute;right:34px;top:142px;z-index:130;display:flex;gap:12px}
+.lctl .btn{background:rgba(6,8,10,.5);border-color:rgba(255,255,255,.18)}
+.lname2{position:absolute;left:44px;top:146px;z-index:130;font-family:var(--px);font-size:36px;color:#f2ddb0;text-shadow:0 2px 4px #000,0 0 16px #000;pointer-events:none;animation:lname 7s ease forwards}
+@keyframes lname{0%,70%{opacity:1}100%{opacity:0}}
+.belt{position:absolute;left:34px;bottom:34px;z-index:130;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:12px}
+.belt .tool{width:92px;height:92px;border-radius:50%;background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;padding:0}
+.belt .tool svg{width:60px;height:60px}
+.belt .tool.on{border-color:#ffd88a;background:rgba(60,45,20,.55);box-shadow:0 0 26px rgba(255,210,120,.55)}
+.belt .tool.kf,.belt .tool:focus,.belt .tool:hover{border-color:#fff1c8;outline:none}
+.belt .hl{font-size:22px;color:#d9d4c8;text-shadow:0 0 8px #000,0 2px 3px #000;white-space:nowrap}
+.belt .hl b{color:#ffe0a0}
+.mono{position:absolute;left:330px;right:330px;bottom:44px;z-index:120;text-align:center;pointer-events:none;color:#fff;font-size:36px;line-height:1.42;text-shadow:0 2px 3px #000,0 0 14px #000,0 0 32px rgba(0,0,0,.95)}
+.mono .who{color:#e8c98a;margin-right:12px;font-weight:700}
+.mono .tx b{color:#ffe2a6}
+.mono .acts{pointer-events:auto;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mono .acts:empty{display:none}
+.mono .acts .row{justify-content:center;gap:14px}
+.mono .acts .row:empty{display:none}
+.mono .gain{font-size:28px;color:#b6f0c8;display:flex;align-items:center;gap:12px;font-weight:700}
+.mono .gain svg{width:48px;height:48px}
+.mono .gain small{font-weight:400;color:#cfd8d2;font-size:22px}
+.btn.ghost{background:rgba(0,0,0,.38);border-color:rgba(255,255,255,.35)}
+.fig.fin{animation:figIn 1.2s ease-out both}
+.fig.fout{animation:figOut 1.2s ease-in both;pointer-events:none!important}
+@keyframes figIn{0%{opacity:0;filter:blur(12px) brightness(2.2)}35%{opacity:.75;filter:blur(5px) brightness(1.5)}50%{opacity:.35}68%{opacity:.95;filter:blur(1px) brightness(1.1)}100%{opacity:1;filter:none}}
+@keyframes figOut{0%{opacity:1;filter:none}28%{opacity:.45;filter:blur(2px) brightness(1.5)}42%{opacity:.85}100%{opacity:0;filter:blur(14px) brightness(2.2)}}
+.locfs .scn.refocus{animation:refocus 1s ease-out}
+@keyframes refocus{0%{filter:none}22%{filter:blur(3px) brightness(1.18) saturate(.7)}55%{filter:blur(1px)}100%{filter:none}}
+/* pokalbis tame pačiame kambaryje */
+.locfs.talk .scn{filter:blur(2px) brightness(.6) saturate(.85);transform:scale(1.02)}
+.locfs.talk .fig.still{pointer-events:none;filter:brightness(.6) blur(1.5px)}
+.locfs.talk .tdim{position:absolute;inset:0;z-index:80;background:linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.1) 38%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.62) 100%),linear-gradient(0deg,rgba(0,0,0,.72) 0%,transparent 42%)}
+.pt2{position:absolute;left:120px;bottom:0;width:700px;height:938px;z-index:90;pointer-events:none;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 20%);mask-image:linear-gradient(0deg,transparent 0,#000 20%)}
+.pt2 .pc{width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;filter:drop-shadow(0 0 26px rgba(0,0,0,.7)) brightness(.97)}
+.pt2 svg{width:100%;height:100%}
+.pt2.enter{animation:ptIn 1s ease-out}
+@keyframes ptIn{0%{opacity:0;filter:blur(12px);transform:translateY(24px)}100%{opacity:1;filter:none;transform:none}}
+.nm2{position:absolute;left:150px;top:146px;z-index:95;text-shadow:0 2px 4px #000,0 0 16px #000;pointer-events:none}
+.nm2 b{display:block;font-family:var(--px);font-size:40px;color:#f4e2bc}
+.nm2 span{display:block;font-size:23px;color:#cfc8ba;margin-top:4px}
+.locfs.talk .tension{left:auto;right:40px;top:146px;background:rgba(0,0,0,.4);z-index:120}
+.say2{position:absolute;left:880px;right:70px;bottom:56px;z-index:110;color:#fff;font-size:36px;line-height:1.45;text-shadow:0 2px 3px #000,0 0 14px #000,0 0 30px rgba(0,0,0,.9);cursor:pointer}
+.say2 .who{color:#ffcf86;font-weight:700;margin-right:12px}
+.say2.you .who{color:#9cc8ff}
+.say2.narr .tx{font-style:italic;color:#d8dde0}
+.say2 .tx b{color:#ffe2a6}
+.say2 .cue{font-size:26px;color:#c6ccce;font-style:italic;margin-top:10px}
+.say2 .sayctl{display:flex;justify-content:flex-end;gap:14px;margin-top:14px}
+.say2 .sayctl:empty{display:none}
+.nx{background:none;border:0;color:#ffe3ad;font-size:26px;font-family:var(--px);padding:8px 16px;border-radius:8px;text-shadow:0 0 8px #000,0 2px 3px #000}
+.nx.sk{color:#aeb4b8}
+.nx.kf,.nx:hover,.nx:focus{background:rgba(0,0,0,.45);outline:2px solid rgba(255,227,173,.55)}
+.locfs.talk.choosing .say2{opacity:.78}
+.opts2{position:absolute;left:880px;right:70px;top:150px;max-height:610px;z-index:115;display:flex;flex-direction:column;gap:4px;padding:4px}
+.opts2.empty{display:none}
+.opt2{background:none;border:0;text-align:left;color:#f3eee4;font-size:30px;line-height:1.3;padding:10px 16px;border-radius:10px;display:flex;gap:14px;text-shadow:0 2px 4px #000,0 0 12px #000;font-family:inherit;width:100%}
+.opt2 .q{color:#ffcf86;width:26px;flex:none;text-align:center}
+.opt2.asked{color:#aaa59b}
+.opt2.asked .q{color:#7f8d82}
+.opt2.special .q{color:#9cc8ff}
+.opt2.end .q{color:#c9c2b4}
+.opt2:hover,.opt2:focus,.opt2.kf{background:rgba(0,0,0,.5);outline:2px solid rgba(255,207,134,.5)}
+/* skaitmeniniai įkalčiai: atsarginis peržiūros būdas televizoriuje */
+.qrtv{margin-top:22px;display:flex;align-items:center;gap:18px;font-size:25px;color:#d3cbbb}
+.qrtv.hidden{display:none}
+.qrtv.show{animation:qrIn .8s ease-out}
+@keyframes qrIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.mtv{width:1760px;height:960px;display:flex;gap:34px;padding:26px}
+.mtv iframe{width:1000px;height:100%;border:0;border-radius:16px;background:#0b0d10;flex:none}
+.mtvc{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mtvc h3{margin:0}
+.mtvb{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.locfs.s2{isolation:isolate}
+.mbox.mtv{flex-direction:row;align-items:stretch;max-height:none}

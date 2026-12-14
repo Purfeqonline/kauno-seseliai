@@ -2,6 +2,11 @@
 window.GAME = {
   config: { pin: null, url: 'https://d.pivor.lt' },
   cases: [],
+  // detektyvo rinkinys – duodamas kiekvienoje byloje (naudojamas iš juostos apačioje)
+  kit: {
+    prozektorius: { n: 'Prožektorius', i: 'torch', tool: true, light: true, d: 'Galingas kišeninis prožektorius. Pasirinkite jį juostoje apačioje ir šviesdami ieškokite tamsiose vietose.' },
+    uvlempa: { n: 'UV lempa', i: 'uv', tool: true, minCase: 2, hold: 'Įjungiu UV lempą. Ji parodo tai, ko akis nemato – išvalytas dėmes, pėdsakus. Kur pašviesti?', d: 'Ekspertės Linos UV lempa. Pasirinkite ją juostoje apačioje ir pašvieskite ten, kur kažkas galėjo būti nuvalyta.' },
+  },
   addCase(c) { this.cases.push(c); this.cases.sort((a, b) => a.num - b.num); },
   addEnc(s) { this.addCase(JSON.parse(decodeURIComponent(escape(atob(s))))); },
   cast: {

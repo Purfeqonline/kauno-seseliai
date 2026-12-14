@@ -10,10 +10,11 @@ for (const C of GAME.cases) {
   const F = {}; const items = new Set();
   const cond = (c) => { if (!c) return true; const a = Array.isArray(c) ? c : [c]; return a.every((t) => t.split('|').some((x) => (x[0] === '!' ? !F[x.slice(1)] : !!F[x]))); };
   const apply = (fx) => { if (!fx) return; (fx.set || []).forEach((f) => (F[f] = 1)); (fx.give || []).forEach((g) => { if (!C.items[g]) warn(C.id, `give unknown item ${g}`); items.add(g); F['i:' + g] = 1; }); };
+  for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && C.num < it.minCase) continue; if (!C.items[k]) C.items[k] = it; items.add(k); F['i:' + k] = 1; }
   const P = {}; C.people.forEach((p) => (P[p.id] = p));
   // static reference checks
   const knownFlags = new Set();
-  for (const l of C.locations) { knownFlags.add('v:' + l.id); for (const s of l.spots) knownFlags.add(`s:${l.id}.${s.id}`); }
+  for (const l of C.locations) { knownFlags.add('v:' + l.id); for (const s of l.spots) { knownFlags.add(`s:${l.id}.${s.id}`); knownFlags.add(`u:${l.id}.${s.id}`); if (s.need && !C.items[s.need] && !(GAME.kit || {})[s.need]) warn(C.id, `spot ${l.id}.${s.id}: need unknown item ${s.need}`); for (const k in s.uses || {}) if (!C.items[k] && !(GAME.kit || {})[k]) warn(C.id, `spot ${l.id}.${s.id}: uses unknown item ${k}`); if (s.zoom && !C.locations.some((x) => x.id === s.zoom)) warn(C.id, `spot ${l.id}.${s.id}: zoom to unknown ${s.zoom}`); } if (l.parent && !C.locations.some((x) => x.id === l.parent)) warn(C.id, `loc ${l.id}: unknown parent`); }
   for (const p of C.people) { knownFlags.add('m:' + p.id); for (const t of p.topics || []) knownFlags.add(`t:${p.id}.${t.id}`); for (const k in p.show || {}) { if (!C.items[k]) warn(C.id, `show key ${p.id}.${k} not an item`); knownFlags.add(`x:${p.id}.${k}`); } }
   for (const e of C.envelopes) knownFlags.add('e:' + e.id);
   for (const k in C.codes) knownFlags.add('c:' + k);
@@ -51,7 +52,15 @@ for (const C of GAME.cases) {
     C.people.forEach((p) => { if (cond(p.when)) { known.add(p.id); F['m:' + p.id] = 1; apply(p.introFx); } });
     // kas kur yra šio raundo pradžioje (žmogus be p.at – pasiekiamas visada)
     const present = {}; C.people.forEach((p) => { if (!p.at) { present[p.id] = true; return; } const r = p.at.find((x) => cond(x.when)); present[p.id] = !!(r && r.loc && cond((L[r.loc] || {}).when)); });
-    C.locations.forEach((l) => { if (cond(l.when)) { locs.add(l.id); F['v:' + l.id] = 1; apply(l.arrive); l.spots.forEach((s) => { if (cond(s.when) && cond(s.req)) { if (s.puzzle) { F['p:' + s.puzzle] = 1; apply((C.puzzles[s.puzzle] || {}).fx); } F[`s:${l.id}.${s.id}`] = 1; apply(s); } }); } });
+    const light = [...items].some((k) => (C.items[k] || {}).light);
+    const reach = (l) => cond(l.when) && (!l.parent || C.locations.some((pl) => pl.id === l.parent && pl.spots.some((s) => (s.zoom === l.id && F[`s:${pl.id}.${s.id}`]) || Object.entries(s.uses || {}).some(([k, u]) => u.zoom === l.id && F[`u:${pl.id}.${s.id}.${k}`]))));
+    C.locations.forEach((l) => { if (reach(l)) { locs.add(l.id); F['v:' + l.id] = 1; apply(l.arrive); l.spots.forEach((s) => {
+      if (!cond(s.when)) return;
+      if (l.dark && !s.lit && !light) return;
+      for (const [k, u] of Object.entries(s.uses || {})) if (items.has(k) && !F[`u:${l.id}.${s.id}.${k}`]) { F[`u:${l.id}.${s.id}.${k}`] = 1; apply(u); }
+      if (s.need) { if (!items.has(s.need)) return; F[`u:${l.id}.${s.id}`] = 1; }
+      if (cond(s.req)) { if (s.puzzle) { F['p:' + s.puzzle] = 1; apply((C.puzzles[s.puzzle] || {}).fx); } F[`s:${l.id}.${s.id}`] = 1; apply(s); }
+    }); } });
     Object.entries(C.items).forEach(([k, it]) => { if (it.puzzle && items.has(k)) { F['p:' + it.puzzle] = 1; apply((C.puzzles[it.puzzle] || {}).fx); } });
     (C.combos || []).forEach((r) => { if (items.has(r.a) && items.has(r.b)) { F[`k:${r.a}+${r.b}`] = 1; apply(r.fx || r); } });
     const seeMedia = (k) => { if (k && C.media && C.media[k]) { F['q:' + k] = 1; apply(C.media[k].fx); } };

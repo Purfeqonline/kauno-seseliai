@@ -13,6 +13,13 @@
     c3: { vila: ['c3_living_burnt', { living: [330, 470], fireplace: [150, 200], stairs: [790, 260] }], sodas: ['c3_garden', { canister: [310, 430], gate: [820, 420], shed: [720, 250] }], ona: ['c3_kitchen', { window: [820, 270], pot: [210, 310] }], kairys: ['c3_devoffice', { model: [440, 430], desk: [870, 370], parking: [300, 250] }], degaline: ['c3_gas', { cashier: [170, 330], cctv: [400, 110], shelf: [590, 330] }], darius: ['c3_dealer', { car: [380, 390], office: [790, 290] }] },
     c4: { biuras: ['c4_notary', { desk: [360, 370], pc: [450, 290], safe: [670, 330], drawer: [370, 450], jdesk: [880, 330] }], pastatas: ['c4_lobby', { security: [380, 320], ruler: [720, 300] }], namai: ['c4_home', { study: [700, 340], cabinet: [580, 210], sofa: [410, 360] }], agnesbutas: ['c4_flat', { boxes: [540, 450] }], hq: ['c4_hq', { boss: [480, 260], desk: [680, 340], car: [800, 260] }] },
   };
+  // taškų patikslinimai pagal tikrus daiktus paveikslėliuose: [x, y, spindulys]
+  const FIX = {
+    c1: { room3: { phone: [660, 488, 50], mess: [330, 505, 50] }, yard: { under: [565, 340, 55] } },
+    c2: { butas: { desk: [640, 380, 60] }, skydas: { van: [330, 390, 75] }, linkuvos: { basement: [720, 130, 55] } },
+    c3: { kairys: { desk: [790, 375, 55] }, degaline: { shelf: [95, 300, 40], cashier: [195, 335, 45] } },
+    c4: { biuras: { desk: [360, 370, 38], pc: [450, 290, 42], drawer: [370, 452, 38] }, pastatas: { ruler: [775, 300, 40] } },
+  };
   const INTRO = { c1: ['c1_street', 'c1_room2', 'c1_window', 'c1_corridor', 'hq_board'], c2: ['c2_lake', 'c2_pier', 'c2_city_hall', 'hq_board', 'c2_basement'], c3: ['c3_villa_fire', 'c3_living_burnt', 'c2_basement', 'hq_board'], c4: ['c4_notary', 'c4_monitor', 'hq_board', null] };
   const EPI = { c1: [null, 'c1_stage', 'c1_window', null, null], c2: ['c2_office', null, 'c2_lake', null, 'c3_villa_fire'], c3: ['c3_villa_living', null, 'c3_redcar', null, 'c3_villa_ext', null], c4: ['c4_notary', 'c4_cctv_hood', null, 'hq_board', null, 'c4_epi_street'] };
   // vokas -> dokumento indeksas -> nuotraukų sąrašas [vaizdas, nauja antraštė?]
@@ -32,6 +39,8 @@
         const m = L[l.id]; if (!m) continue;
         l.img = m[0];
         for (const s of l.spots) if (m[1][s.id]) { s.x = m[1][s.id][0]; s.y = m[1][s.id][1]; }
+        const fx = (FIX[c.id] || {})[l.id] || {};
+        for (const s of l.spots) if (fx[s.id]) { s.x = fx[s.id][0]; s.y = fx[s.id][1]; if (fx[s.id][2]) s.r = fx[s.id][2]; }
       }
       (INTRO[c.id] || []).forEach((k, i) => { if (k && c.intro[i]) c.intro[i].img = k; });
       (EPI[c.id] || []).forEach((k, i) => { if (k && c.epilogue[i]) c.epilogue[i].img = k; });

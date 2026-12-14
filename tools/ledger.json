@@ -1450,5 +1450,558 @@
   "model": "google:gemini@3.8-flash-tts",
   "cost": 0.012153,
   "uuid": "f4b28a5e-cd3b-48bc-b11f-d2fc2ab7f26e"
+ },
+ {
+  "out": "/tmp/gc/bria/elena_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/tmp/gc/bria/petras_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/tmp/gc/bria/darius_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/tmp/gc/bir/petras_happy.png",
+  "model": "runware:112@10",
+  "cost": 0.0006
+ },
+ {
+  "out": "/tmp/gc/bir/elena_sad.png",
+  "model": "runware:112@10",
+  "cost": 0.0006
+ },
+ {
+  "out": "/tmp/gc/bir/darius_nervous.png",
+  "model": "runware:112@10",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/agne_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/agne_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/agne_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/bronius_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/agne_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/agne_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/danute_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/danute_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/danute_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/danute_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/darius_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/darius_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/darius_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/darius_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/darius_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/elena_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/elena_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/elena_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/elena_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/elena_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/gintaras_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/elena_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/gintaras_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/gintaras_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ieva_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ieva_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/gintaras_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ieva_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ieva_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/jankauskas_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/jankauskas_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/jankauskas_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/justina_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/jankauskas_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/justina_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/justina_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/justina_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kairys_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kairys_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kairys_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kairys_smug.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kestas_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kestas_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kestas_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/kestas_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/lina_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/lukas_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/lukas_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/lukas_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/lukas_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/lukas_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/mantas_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/mantas_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/mantas_smug.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/mantas_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/norkus_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/norkus_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/norkus_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/norkus_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ona_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ona_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ona_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ona_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ona_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/paulius_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/paulius_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/paulius_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/paulius_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/paulius_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/paulius_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/petras_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/petras_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/petras_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/petras_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/petras_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ramune_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ramune_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ramune_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ramune_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ramune_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/ramune_smug.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/rasa_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/rasa_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/rasa_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/rasa_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/tomas_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/tomas_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/tomas_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/tomas_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/vaitkus_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/tomas_smug.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/vaitkus_sad.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/zita_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/vaitkus_smug.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "img/pc/zita_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "c2_van_uv.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274942.8516674
+ },
+ {
+  "out": "c0_cctv_empty.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274942.8954654
+ },
+ {
+  "out": "c0_under.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274943.024228
+ },
+ {
+  "out": "c3_shed_in.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274943.1396239
+ },
+ {
+  "out": "c1_yard_phone.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274943.2071655
+ },
+ {
+  "out": "c0_cam_post0.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274944.024748
+ },
+ {
+  "out": "c1_crate_close.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797274945.2403536
+ },
+ {
+  "out": "c0_cam_post1.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797274952.7176754
  }
 ]

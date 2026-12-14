@@ -53,6 +53,10 @@ button.on{border-color:var(--amber);color:var(--amber)}
 .memo b{display:block;font-size:14.5px}
 .memo small{color:var(--dim)}
 .err{color:#e06b5f;padding:30px 0}
+html.tv body{zoom:1.45;background:#0b0d10}
+html.tv header,html.tv .hint{display:none}
+html.tv main{max-width:640px;padding-top:8px}
+html.tv h1{font-size:20px}
 </style>
 </head>
 <body>
@@ -63,6 +67,8 @@ button.on{border-color:var(--amber);color:var(--amber)}
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   const key = new URLSearchParams(location.search).get('k') || '';
+  const TV = new URLSearchParams(location.search).get('tv') === '1';
+  if (TV) document.documentElement.classList.add('tv');
   const app = document.getElementById('app');
   const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
   // Sukurtame žaidime bylos yra data.js; kuriant – atskiruose failuose
@@ -103,6 +109,7 @@ button.on{border-color:var(--amber);color:var(--amber)}
       <div class="hint">${fmt(m.hint || 'Peržiūrėję grįžkite prie televizoriaus ir pažymėkite „Peržiūrėjome“.')}</div>`;
     const au = document.getElementById('au'), wv = document.getElementById('wv');
     if (au && wv) { au.addEventListener('play', () => wv.classList.add('play')); au.addEventListener('pause', () => wv.classList.remove('play')); }
+    if (TV) { const v = app.querySelector('video,audio'); if (v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
     const trb = document.getElementById('trb'); if (trb) trb.addEventListener('click', () => { const t = document.getElementById('tr'); t.classList.toggle('on'); trb.textContent = t.classList.contains('on') ? 'Slėpti tekstą' : 'Rodyti tekstą'; });
   }
 })();

@@ -11,6 +11,7 @@
   const DRY = { click: 1, tick: 1, beep: 1, phone: 1, solve: 1, reveal: 1, sting: 1, stamp: 0.9 }; // be patalpos aido (sąsajos garsai)
   const st = { ctx: null, on: false, vol: { music: 0.6, sfx: 0.85, amb: 0.55 }, want: { music: null, amb: [], room: 'none' }, buf: {}, loading: {}, amb: {}, mus: null, clock: null, roomK: 'none' };
   let master, sfxG, ambG, wet, conv, lp;
+  const AMBK = 0.75;
 
   function load(name) {
     if (st.buf[name]) return Promise.resolve(st.buf[name]);
@@ -38,7 +39,7 @@
     lp.type = 'lowpass'; lp.frequency.value = 9000;
     sfxG.connect(lp); lp.connect(master); sfxG.connect(conv); conv.connect(wet); wet.connect(master);
     ambG.connect(master);
-    sfxG.gain.value = st.vol.sfx; ambG.gain.value = st.vol.amb; wet.gain.value = 0;
+    sfxG.gain.value = st.vol.sfx; ambG.gain.value = st.vol.amb * AMBK; wet.gain.value = 0;
     setRoom(st.want.room, true);
     ['click', 'tick', 'paper', 'page', 'item', 'beep', 'wrong', 'steps', 'door', 'phone', 'reveal'].forEach(load);
     return true;
@@ -56,23 +57,25 @@
     const from = el.volume, t0 = Date.now();
     const id = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(id); if (done) done(); } }, 50);
   }
-  function music(name) {
-    st.want.music = name || null;
+  function music(name, rel) {
+    st.want.music = name || null; st.musRel = rel == null ? 1 : rel;
     if (!st.on) return;
     const file = name && MUS[name];
-    if (st.mus && st.mus.name === name) return;
+    if (st.mus && st.mus.name === name) { fade(st.mus.el, st.vol.music * st.musRel, 1500); return; }
     const old = st.mus; st.mus = null;
     if (old) fade(old.el, 0, 1500, () => { old.el.pause(); old.el.src = ''; });
     if (!file) return;
     const el = new Audio(`${base()}snd/${file}.mp3`); el.loop = true; el.volume = 0; el.preload = 'auto';
     const p = el.play(); if (p && p.catch) p.catch(() => {});
     st.mus = { name, el };
-    fade(el, st.vol.music, 2200);
+    fade(el, st.vol.music * st.musRel, 2200);
   }
   /* --- aplinka --- */
-  function amb(list) {
+  // swell: įėjus į naują vietą aplinkos garsas trumpam garsesnis, po kelių sekundžių nurimsta iki malonaus lygio
+  function amb(list, o) {
     st.want.amb = (list || []).slice();
     if (!st.on) return;
+    if (o && o.swell) { const t = st.ctx.currentTime; ambG.gain.cancelScheduledValues(t); ambG.gain.setValueAtTime(st.vol.amb * 1.35, t); ambG.gain.linearRampToValueAtTime(st.vol.amb * AMBK, t + 7); }
     const want = new Set(st.want.amb.filter((n) => n !== 'clock'));
     for (const n of Object.keys(st.amb)) if (!want.has(n)) { const a = st.amb[n]; delete st.amb[n]; a.g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.5); setTimeout(() => { try { a.src.stop(); } catch (e) { /* jau sustabdytas */ } }, 2500); }
     for (const n of want) if (!st.amb[n]) {
@@ -110,11 +113,11 @@
       s.start();
     });
   }
-  function applyWant() { music(st.want.music); amb(st.want.amb); setRoom(st.want.room, true); }
+  function applyWant() { music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); }
   function setVol(v) {
     Object.assign(st.vol, v || {});
-    if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.value = st.vol.amb; }
-    if (st.mus) st.mus.el.volume = st.vol.music;
+    if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK; }
+    if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel);
   }
   window.AUDIO = { music, amb, room: (k) => setRoom(k), sfx, setVol, unlock, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();

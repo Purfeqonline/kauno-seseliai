@@ -103,12 +103,16 @@ def job(f): JOBS[f.__name__] = f; return f
 
 @job
 def c0cam():
-    cctv(f'{OUT}/c0cam.mp4', [('c0_breakroom', 4.5, 0), ('c0_cctv_fridge', 5.0, 0), ('c0_breakroom', 3.5, 0)], 'KAM-1 POILSIO K.', '2026-12-07', 8 * 3600 + 6 * 60 + 37, amb='flat')
+    cctv(f'{OUT}/c0cam.mp4', [('c0_cctv_empty', 4.5, 0), ('c0_cctv_fridge', 5.0, 0), ('c0_cctv_empty', 3.5, 0)], 'KAM-1 POILSIO K.', '2026-12-07', 8 * 3600 + 6 * 60 + 37, amb='flat')
+
+@job
+def c0post():
+    cctv(f'{OUT}/c0post.mp4', [('c0_cam_post0', 3.0, 0), ('c0_cam_post1', 6.5, 0), ('c0_cam_post0', 3.0, 0)], 'KAM-4 POSTAS', '2026-12-07', 8 * 3600 + 7 * 60 + 18, amb='hq')
 
 @job
 def c1rasa():
     mix_rasa('/tmp/_rasa.m4a', 41.0, 72.0)
-    phonecam(f'{OUT}/c1rasa.mp4', 'c1_yard', 72.0, 18 * 3600 + 24 * 60 + 31, '2026-12-04', '/tmp/_rasa.m4a', crop=(130, 0, 344, 192))
+    phonecam(f'{OUT}/c1rasa.mp4', 'c1_yard_phone', 72.0, 18 * 3600 + 24 * 60 + 31, '2026-12-04', '/tmp/_rasa.m4a', crop=(70, 0, 284, 192))
 
 @job
 def c2van():
