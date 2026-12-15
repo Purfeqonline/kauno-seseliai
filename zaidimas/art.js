@@ -724,51 +724,24 @@
      ŽEMĖLAPIAI
      ========================================================= */
   ART.cityMap = function () {
-    const id = uid('mp');
-    let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><defs><pattern id="${id}p" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#24303a" stroke-width="1" opacity=".7"/></pattern></defs>`;
-    s += `<rect width="1600" height="900" fill="#121920"/><rect width="1600" height="900" fill="url(#${id}p)"/>`;
-    // miškai / parkai
-    s += `<path d="M820,250 C870,220 960,230 980,290 C990,340 920,370 870,350 C830,335 800,290 820,250 Z" fill="#1c2a22"/>`;
-    s += `<text x="900" y="300" font-family="'Playfair Display',serif" font-style="italic" font-size="22" fill="#5a7a5a" text-anchor="middle">Ąžuolynas</text>`;
-    s += `<path d="M1180,640 C1240,600 1330,620 1340,690 C1300,740 1200,730 1180,640 Z" fill="#1c2a22"/>`;
-    s += `<path d="M120,600 C200,560 300,600 300,680 C220,720 140,700 120,600 Z" fill="#1c2a22"/>`;
-    // upės
-    s += `<path d="M300,0 C330,120 380,220 420,300 C450,360 500,410 540,440" fill="none" stroke="#1d3a4c" stroke-width="44" stroke-linecap="round"/>`;
-    s += `<path d="M0,560 C140,540 280,520 400,490 C470,470 510,455 540,440 C600,470 660,520 760,560 C900,610 1040,600 1150,560 C1220,535 1260,520 1300,520" fill="none" stroke="#1d3a4c" stroke-width="62" stroke-linecap="round"/>`;
-    s += `<path d="M1280,470 C1360,420 1500,420 1600,450 L1600,720 C1500,740 1380,700 1320,640 C1280,600 1260,530 1280,470 Z" fill="#1d3a4c"/>`;
-    s += `<text x="1450" y="590" font-family="'Playfair Display',serif" font-style="italic" font-size="34" fill="#5a8aa2" text-anchor="middle">Kauno marios</text>`;
-    s += `<text x="250" y="525" font-family="'Playfair Display',serif" font-style="italic" font-size="26" fill="#5a8aa2" transform="rotate(-6 250 525)">Nemunas</text>`;
-    s += `<text x="370" y="190" font-family="'Playfair Display',serif" font-style="italic" font-size="26" fill="#5a8aa2" transform="rotate(62 370 190)">Neris</text>`;
+    // iliustruotas Kauno žemėlapis (img/s/map_kaunas.jpg) + švarūs užrašai virš jo
+    const T = (t, x, y, o) => { o = o || {}; return `<text x="${x}" y="${y}" text-anchor="middle" font-family="${o.f || "'Playfair Display',serif"}" font-size="${o.s || 22}" font-weight="${o.w || 700}" ${o.i ? 'font-style="italic"' : ''} letter-spacing="${o.ls || 0}" fill="${o.c || '#e8dcc0'}" opacity="${o.o || 1}" stroke="#0b0f13" stroke-width="${o.sw || 5}" stroke-linejoin="round" paint-order="stroke" ${o.r ? `transform="rotate(${o.r} ${x} ${y})"` : ''}>${t}</text>`; };
+    let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">`;
+    s += `<image href="${ART.base}img/s/map_kaunas.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>`;
+    s += `<rect width="1600" height="900" fill="url(#mapvig)"/><defs><radialGradient id="mapvig" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`;
+    // rajonai
+    const D = { o: 0.78, s: 21, ls: 4, c: '#cfd6dc' };
+    for (const [n, x, y] of [['Šilainiai', 390, 170], ['Vilijampolė', 400, 345], ['Senamiestis', 690, 318], ['Naujamiestis', 1010, 458], ['Žaliakalnis', 1090, 168], ['Dainava', 1310, 282], ['Petrašiūnai', 1330, 405], ['Aleksotas', 560, 760], ['Šančiai', 820, 640], ['Panemunė', 1080, 760]]) s += T(n.toUpperCase(), x, y, D);
+    // vandenys
+    s += T('Nemunas', 250, 535, { i: 1, s: 26, w: 400, c: '#9cc0d6' }) + T('Nemunas', 1020, 560, { i: 1, s: 24, w: 400, c: '#9cc0d6' }) + T('Neris', 668, 150, { i: 1, s: 26, w: 400, c: '#9cc0d6', r: -70 }) + T('Kauno marios', 1470, 640, { i: 1, s: 32, w: 400, c: '#9cc0d6' });
     // gatvės
-    const st = (d, w, c) => `<path d="${d}" fill="none" stroke="${c || '#fffaf0'}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const roads = [
-      ['M560,420 L780,400', 14], ['M780,400 C860,360 960,260 1060,160', 12], ['M780,400 C900,420 1040,420 1200,400 C1300,390 1420,330 1600,250', 10],
-      ['M560,420 C520,380 460,340 380,330 C260,320 140,280 0,250', 10], ['M700,410 C700,330 720,260 760,180 C780,140 790,80 800,0', 9], ['M600,470 C620,560 640,650 640,900', 9],
-      ['M780,400 C860,470 960,520 1080,520', 8], ['M380,330 C400,240 430,160 440,0', 8], ['M1060,160 C1200,150 1400,120 1600,80', 12],
-      ['M860,300 L1020,330', 6], ['M740,300 L900,240', 6], ['M640,360 L800,330', 6], ['M900,520 C960,600 1080,660 1200,700', 7],
-    ];
-    for (const [d, w] of roads) s += st(d, w + 6, '#0a0e12') + st(d, w, '#5a4a30');
-    s += `<text x="1500" y="72" font-family="'IBM Plex Sans',sans-serif" font-size="20" font-weight="700" fill="#c9a24a" text-anchor="end">A1 → Vilnius</text>`;
-    // tiltai
-    for (const [x, y, a] of [[585, 478, 72], [470, 492, 80], [752, 545, 64], [430, 330, -20]]) s += `<rect x="${x - 9}" y="${y - 40}" width="18" height="80" rx="3" fill="#6a5a40" stroke="#0a0e12" stroke-width="4" transform="rotate(${a - 90} ${x} ${y})"/>`;
-    // gatvių pavadinimai
-    const sl = (t, x, y, r) => `<text x="${x}" y="${y}" font-family="'Courier Prime',monospace" font-size="17" fill="#c9a24a" opacity=".85" transform="rotate(${r} ${x} ${y})" text-anchor="middle">${t}</text>`;
-    s += sl('Laisvės al.', 672, 398, -5) + sl('Savanorių pr.', 925, 268, -42) + sl('K. Mindaugo pr.', 860, 498, 18) + sl('Raudondvario pl.', 190, 290, 14) + sl('Pramonės pr.', 1150, 392, -8) + sl('Jonavos g.', 418, 120, -78);
+    const G = { f: "'Courier Prime',monospace", s: 16, w: 700, c: '#e3c349', o: 0.9, sw: 4 };
+    s += T('Laisvės al.', 930, 378, Object.assign({ r: -33 }, G)) + T('Savanorių pr.', 1290, 160, Object.assign({ r: -17 }, G)) + T('Raudondvario pl.', 170, 360, Object.assign({ r: 7 }, G)) + T('Pramonės pr.', 1150, 422, Object.assign({}, G));
     // orientyrai
-    const lm = (x, y, ic, t, dy) => `<g transform="translate(${x},${y})">${ic}</g><text x="${x}" y="${y + (dy || 30)}" font-family="'Courier Prime',monospace" font-size="15" font-weight="700" fill="#e8dcc0" text-anchor="middle" opacity=".9">${t}</text>`;
-    const tower = (c) => `<rect x="-5" y="-26" width="10" height="26" fill="${c}"/><path d="M-7,-26 L0,-38 L7,-26 Z" fill="${c}"/><rect x="-11" y="-6" width="22" height="8" fill="${c}"/>`;
-    const dome = (c) => `<rect x="-12" y="-12" width="24" height="14" fill="${c}"/><path d="M-9,-12 Q0,-30 9,-12 Z" fill="#8aa"/><rect x="-1" y="-34" width="2" height="6" fill="#ccc"/>`;
-    const castle = `<rect x="-13" y="-20" width="26" height="22" fill="#a0523a"/><rect x="-13" y="-25" width="6" height="6" fill="#a0523a"/><rect x="-3" y="-25" width="6" height="6" fill="#a0523a"/><rect x="7" y="-25" width="6" height="6" fill="#a0523a"/>`;
-    const arena = `<ellipse cx="0" cy="-8" rx="20" ry="10" fill="#2e6b4a" stroke="#cfe" stroke-width="2"/>`;
-    const tram = `<path d="M-14,4 L14,-14" stroke="#bbb" stroke-width="3"/><rect x="-6" y="-11" width="12" height="9" fill="#d8a23a" transform="rotate(-33)"/>`;
-    s += lm(528, 412, castle, 'Kauno pilis', -32) + lm(568, 448, tower('#e8e4d8'), 'Rotušė', 18) + lm(788, 386, dome('#e8e4d8'), 'Soboras', -40) + lm(770, 318, tower('#f2f0ea'), 'Prisikėlimo bažnyčia', 20)
-      + lm(690, 520, arena, 'Žalgirio arena', 22) + lm(548, 538, tram, 'Funikulierius', 26) + lm(1262, 646, dome('#e0d6c4'), 'Pažaislis', 22);
-    // troleibusų linija (punktyras)
-    s += `<path d="M300,250 C420,300 520,400 600,420 L780,400 C860,360 940,290 1010,220" fill="none" stroke="#d1493b" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".6"/>`;
-    const dist = [['Senamiestis', 520, 395], ['Naujamiestis', 690, 455], ['Žaliakalnis', 820, 200], ['Šilainiai', 270, 230], ['Vilijampolė', 440, 270], ['Dainava', 1060, 330], ['Aleksotas', 520, 620], ['Šančiai', 860, 640], ['Panemunė', 1000, 720], ['Petrašiūnai', 1180, 470], ['Eiguliai', 980, 110], ['Kalniečiai', 640, 160], ['Kleboniškis', 1130, 190]];
-    for (const [n, x, y] of dist) s += `<text x="${x}" y="${y}" font-family="'Playfair Display',serif" font-size="24" font-weight="700" fill="#8a96a0" text-anchor="middle" opacity=".55" letter-spacing="2">${n.toUpperCase()}</text>`;
-    s += `<g transform="translate(1500,820)"><circle r="40" fill="#1a232c" stroke="#5a6a76" stroke-width="3"/><path d="M0,-34 L10,0 L0,34 L-10,0 Z" fill="#c0392b"/><text y="-44" text-anchor="middle" font-size="18" font-weight="700" fill="#8a96a0">Š</text></g>`;
-    s += `<text x="40" y="860" font-family="'Playfair Display',serif" font-size="30" font-weight="900" fill="#8a96a0" letter-spacing="3">KAUNAS</text>`;
+    const L = (n, x, y, dy) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff4dc" stroke="#0b0f13" stroke-width="3"/>` + T(n, x, y + (dy || 24), { f: "'Courier Prime',monospace", s: 15, w: 700, c: '#fff4dc', sw: 4 });
+    s += L('Kauno pilis', 596, 440, -14) + L('Rotušė', 762, 392) + L('Soboras', 1005, 288, -14) + L('Žalgirio arena', 840, 525) + L('Funikulierius', 610, 590) + L('Pažaislis', 1300, 455, -14);
+    s += `<g transform="translate(1530,820)"><circle r="34" fill="#0d1216" fill-opacity=".8" stroke="#5a6a76" stroke-width="3"/><path d="M0,-28 L8,0 L0,28 L-8,0 Z" fill="#c0392b"/><text y="-38" text-anchor="middle" font-size="17" font-weight="700" fill="#cfd6dc" font-family="'Courier Prime',monospace">Š</text></g>`;
+    s += T('KAUNAS', 120, 865, { s: 34, w: 900, ls: 6, c: '#e8dcc0' });
     s += '</svg>';
     return s;
   };
