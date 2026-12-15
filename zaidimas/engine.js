@@ -375,7 +375,7 @@
   }
   // priekinio plano sluoksniai (pvz. stalas), kad žmogus stovėtų UŽ jo: tas pats vaizdas, apkarpytas daugiakampiu
   function fgHtml(l, img) {
-    return (l.fg || []).filter((f) => cond(f.when)).map((f) => `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)};clip-path:polygon(${f.p.map(([x, y]) => `${(x / 10).toFixed(2)}% ${(y / 5.6).toFixed(2)}%`).join(',')})"><div class="sv"><img src="${ART.base}img/s/${img}.png" alt=""></div></div>`).join('');
+    return (l.fg || []).filter((f) => cond(f.when)).map((f) => f.m ? `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)}"><div class="sv"><img src="${ART.base}img/fg/${f.m}.png" alt=""></div></div>` : `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)};clip-path:polygon(${f.p.map(([x, y]) => `${(x / 10).toFixed(2)}% ${(y / 5.6).toFixed(2)}%`).join(',')})"><div class="sv"><img src="${ART.base}img/s/${img}.png" alt=""></div></div>`).join('');
   }
   // scenos sluoksnis: žmonės (su atsiradimo / dingimo efektu), priekinis planas, nematomi daiktų taškai
   function sceneLayer(l) {
