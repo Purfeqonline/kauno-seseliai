@@ -19,14 +19,14 @@
   // Garsas: vietose – aplinka, patalpos akustika, retkarčiais atsitiktiniai garsai ir tyliai atsirandanti muzika;
   // komisariate – tyli muzika su pertraukomis ir šurmulys. Ilgai skaitant dokumentus garsas nesikartoja monotoniškai.
   const EVS = {
-    hq: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_cough', 'ev_door2', 'ev_trolley', 'ev_siren', 'ev_car'],
+    hq: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_cough', 'ev_door2', 'ev_trolley', 'ev_siren', 'ev_car', 'ev_trolley2', 'ev_soboras'],
     office: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_door2', 'ev_car', 'ev_trolley'],
-    notary: ['ev_radiator', 'ev_creak', 'ev_car', 'ev_bells', 'ev_trolley'],
-    flat: ['ev_radiator', 'ev_creak', 'ev_glass', 'ev_trolley', 'ev_car', 'ev_dog', 'ev_bells'],
-    hall: ['ev_door2', 'ev_creak', 'ev_cough', 'ev_radiator'], backstage: ['ev_door2', 'ev_creak', 'ev_cough'], lobby: ['ev_glass', 'ev_door2', 'ev_trolley', 'ev_car'], cafe: ['ev_glass', 'ev_trolley', 'ev_car'],
+    notary: ['ev_radiator', 'ev_creak', 'ev_car', 'ev_soboras', 'ev_trolley2', 'ev_busker', 'ev_pigeons'],
+    flat: ['ev_radiator', 'ev_creak', 'ev_glass', 'ev_trolley', 'ev_car', 'ev_dog', 'ev_bells', 'ev_neighbors', 'ev_tv', 'ev_lift'],
+    hall: ['ev_door2', 'ev_creak', 'ev_cough', 'ev_radiator'], backstage: ['ev_door2', 'ev_creak', 'ev_cough'], lobby: ['ev_glass', 'ev_door2', 'ev_trolley2', 'ev_car', 'ev_busker'], cafe: ['ev_glass', 'ev_trolley2', 'ev_car', 'ev_busker', 'ev_soboras'],
     archive: ['ev_creak', 'ev_radiator', 'ev_door2', 'ev_typing'], basement: ['ev_drip', 'ev_creak', 'ev_radiator'],
-    yard: ['ev_dog', 'ev_crow', 'ev_wind', 'ev_car', 'ev_siren', 'ev_bells'], garden: ['ev_crow', 'ev_dog', 'ev_wind', 'ev_bells'], ruins: ['ev_crow', 'ev_wind', 'ev_creak', 'ev_siren'],
-    lake: ['ev_ice', 'ev_crow', 'ev_wind'], gas: ['ev_car', 'ev_wind', 'ev_siren'], dealer: ['ev_car', 'ev_wind', 'ev_dog'], rain: ['ev_car', 'ev_siren'],
+    yard: ['ev_dog', 'ev_crow', 'ev_wind', 'ev_car', 'ev_siren', 'ev_soboras', 'ev_trolley2', 'ev_arena', 'ev_pigeons'], garden: ['ev_crow', 'ev_dog', 'ev_wind', 'ev_bells', 'ev_arena'], ruins: ['ev_crow', 'ev_wind', 'ev_creak', 'ev_siren', 'ev_bells'],
+    lake: ['ev_ice', 'ev_crow', 'ev_wind', 'ev_gulls', 'ev_bells'], gas: ['ev_car', 'ev_wind', 'ev_siren'], dealer: ['ev_car', 'ev_wind', 'ev_dog'], rain: ['ev_car', 'ev_siren', 'ev_trolley2'],
   };
   const evFor = (amb) => [...new Set((amb || []).flatMap((a) => EVS[a] || []))];
   let moodT = null;
@@ -68,6 +68,10 @@
     if (!S || !S.cases) S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: 1, pin: false };
     if (!S.unlocked.includes('c0')) S.unlocked.unshift('c0');
     if (!S.vol) S.vol = { music: 6, sfx: 8, amb: 6 };
+    if (S.vol.voice == null) S.vol.voice = 8;
+    if (S.travel == null) S.travel = true;
+    if (!S.players) S.players = 1;
+    if (!S.names) S.names = ['Benas', 'Partnerė'];
     try { if (window.AUDIO) window.AUDIO.setVol({ music: S.vol.music / 10, sfx: S.vol.sfx / 10, amb: S.vol.amb / 10 }); } catch (e) { /* be garso */ }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* TV be saugyklos */ } }
@@ -180,6 +184,10 @@
     <p><b>Apklausos.</b> Klauskite asmenų ir rodykite jiems įkalčius. Stebėkite veidą, kūno kalbą ir <b>įtampos skalę</b>. Bet atsiminkite: žmogus gali nervintis dėl visai kitos paslapties, o ramiausias – meluoti geriausiai.</p>
     <p><b>Vokai.</b> Kai žaidimas pasako „Atplėškite VOKĄ 2-B“, atplėškite tą fizinį voką su atspausdintais dokumentais. Juose – nuotraukos, išrašai, laiškai. Jei voko neturite po ranka, dokumentus galima peržiūrėti ir ekrane.</p>
     <p><b>Terminalas.</b> Dokumentuose rasite numerių: telefonų, automobilių, adresų, kodų. Įveskite juos policijos duomenų bazėje. Telefonams užtenka <b>paskutinių 5 skaitmenų</b>, automobiliams – <b>skaičių iš numerio</b>, adresams – <b>namo numerio</b>.</p>
+    <p><b>Tyrimo lenta.</b> Skiltyje „Lenta“ smeigtukais prisegti visi sutikti žmonės ir rasti daiktai. Pasirinkite dvi korteles – jas sujungs siūlas. Raudonas siūlas reiškia, kad ryšį patvirtina jūsų surinkti faktai, punktyras – kol kas tik nuojauta.</p>
+    <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
+    <p><b>Žaidžiant dviese</b> (Nustatymai → „Dviese“) prieš kiekvieną tokį pasirinkimą ir kaltinimo atsakymą abu renkatės paeiliui, nematydami vienas kito pasirinkimo. Jei nesutariate – aptarkite ir rinkitės dar kartą.</p>
+    <p><b>Kaunas.</b> Važiuojant į naują vietą trumpai parodoma kelionė troleibusu ar taksi ir pastatas iš lauko – bet kuriuo pulto mygtuku ją galima praleisti, o Nustatymuose – išjungti. Veikėjai kalba balsu; balsų garsumą galima keisti Nustatymuose.</p>
     <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau, tik įvertinimas bus mažesnis. Užuominos irgi mažina žvaigždutes.</p>
     <p><b>Bylos susijusios.</b> Pirmoji byla – atskira. Vėlesnės persipina: saugokite visų vokų dokumentus, jų gali prireikti vėliau.</p>
     <p><b>Pultelis:</b> Magic Remote rodykle spauskite tiesiai ant ekrano arba naudokite rodykles + OK. „Atgal“ – grįžti. Spalvoti mygtukai: raudonas – Žemėlapis, žalias – Asmenys, geltonas – Daiktai, mėlynas – Vokai.</p>
@@ -222,8 +230,10 @@
     const sp = ['Lėtas', 'Įprastas', 'Greitas', 'Iškart'];
     setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Atgal</button><h2>Nustatymai</h2></div>
     <div class="pad"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:40px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
-    <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
-    <div class="lbl" style="margin-top:40px">Progresas</div><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
+    <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka'], ['voice', 'Balsai']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
+    <div class="lbl" style="margin-top:34px">Žaidimas</div><div class="row" style="margin-bottom:14px"><button class="btn ${S.players === 1 ? 'pri' : ''}" data-a="players" data-v="1">Vienas detektyvas</button><button class="btn ${S.players === 2 ? 'pri' : ''}" data-a="players" data-v="2">Dviese (abu renkasi)</button></div>
+    <div class="row"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button></div>
+    <div class="lbl" style="margin-top:34px">Progresas</div><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
   }
 
   function archive() {
@@ -268,9 +278,9 @@
   function finishTyping() { if (!typing) return false; clearInterval(typing.t); typing.el.innerHTML = typing.full; const d = typing.done; typing = null; if (d) d(); return true; }
 
   /* ---------- centras ---------- */
-  const TABS = [['byla', 'Byla', 'folder'], ['map', 'Žemėlapis', 'map', '#d1493b'], ['people', 'Asmenys', 'badge', '#4caf7a'], ['items', 'Daiktai', 'wallet', '#e3c349'], ['envs', 'Vokai', 'envelope', '#5aa0d0'], ['notes', 'Užrašai', 'note'], ['term', 'Terminalas', 'laptop'], ['accuse', 'Kaltinimas', 'lock']];
+  const TABS = [['byla', 'Byla', 'folder'], ['map', 'Žemėlapis', 'map', '#d1493b'], ['people', 'Asmenys', 'badge', '#4caf7a'], ['items', 'Daiktai', 'wallet', '#e3c349'], ['envs', 'Vokai', 'envelope', '#5aa0d0'], ['notes', 'Užrašai', 'note'], ['board', 'Lenta', 'pin'], ['term', 'Terminalas', 'laptop'], ['accuse', 'Kaltinimas', 'lock']];
   function hub() {
-    setScreen(`<div class="hub" id="hub"><div class="deskbg"></div><div class="view" id="view"></div><div class="top hud"><button class="btn" data-a="archive" style="padding:0 22px">◂</button><h2>${esc(CUR.title)}<small>BYLA Nr. ${CUR.num} · ${esc(CUR.kind).toUpperCase()}</small></h2>
+    setScreen(`<div class="hub" id="hub"><div class="deskbg"></div><div class="view" id="view"></div><div class="top hud"><button class="btn" data-a="archive" style="padding:0 22px">◂</button><h2>${esc(CUR.title)}<small>BYLA Nr. ${CUR.num} · ${esc(CUR.kind).toUpperCase()}</small></h2><div class="wxh" id="wxh"></div>
       <div class="tabs">${TABS.map(([k, n, ic, col]) => `<button class="tabbtn ${view === k ? 'on' : ''}" data-a="tab" data-v="${k}">${ART.icon(ic)}${n}${col ? `<i class="ckey" style="background:${col}"></i>` : ''}<span class="dot hidden" id="dot-${k}"></span></button>`).join('')}</div></div></div>`);
     renderView();
   }
@@ -287,13 +297,13 @@
   function renderView() {
     const v = document.getElementById('view'); if (!v) return;
     CS.dots[view] = 0;
-    const f = { byla: vByla, map: vMap, people: vPeople, items: vItems, envs: vEnvs, notes: vNotes, term: vTerm, accuse: vAccuse }[view];
+    const f = { byla: vByla, map: vMap, people: vPeople, items: vItems, envs: vEnvs, notes: vNotes, board: vBoard, term: vTerm, accuse: vAccuse }[view];
     const hb = document.getElementById('hub');
     if (hb) hb.dataset.mode = sub ? 'scene' : view === 'map' ? 'map' : 'desk';
     if (sub && sub.type === 'loc') v.innerHTML = vLoc(sub.id);
     else if (sub && sub.type === 'talk') { v.innerHTML = vTalk(sub.id); talkRender(); }
     else v.innerHTML = f();
-    AUD.scene();
+    AUD.scene(); startWx(); wxHud();
     if (view === 'notes') CS.facts.forEach((x) => (x.n = 0));
     save(); refreshDots(); autoFocus();
   }
@@ -382,7 +392,7 @@
     const L = sceneLayer(l);
     const back = l.parent ? `<button class="btn sm" data-a="loc" data-v="${l.parent}">◂ Atgal</button>` : `<button class="btn sm" data-a="tab" data-v="map">◂ Žemėlapis</button>`;
     if (L.moved) setTimeout(() => { const sc = document.querySelector('.locfs .scn'); if (sc) { sc.classList.remove('refocus'); void sc.offsetWidth; sc.classList.add('refocus'); } SND.play('steps', { vol: 0.6 }); }, 60);
-    return `<div class="locfs s2 ${l.dark ? 'dark' : ''} ${isLight() ? 'lit' : ''} ${hold ? 'holding' : ''}" id="locfs"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}</div><div class="vig"></div>
+    return `<div class="locfs s2 ${l.dark ? 'dark' : ''} ${isLight() ? 'lit' : ''} ${hold ? 'holding' : ''}" id="locfs"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}</div><div class="vig"></div>${(() => { const w = wxOf(); return w && l.room === 'out' && !l.parent ? `<canvas class="wx" data-k="${w.k}" width="960" height="540"></canvas>` : ''; })()}
       <button class="look" data-a="look" tabindex="-1" aria-hidden="true"></button><div class="slayer" id="slayer">${L.h}</div><div class="darkov"></div>
       <div class="lctl">${back}<button class="btn sm" data-a="lookAround">Apsidairyti</button></div><div class="lname2">${esc(l.name)}</div>
       <div class="belt" id="belt">${beltHtml()}</div>
@@ -425,7 +435,43 @@
     mono(hs.length ? 'Apsidairau… kai kas patraukia akį.' : 'Atrodo, čia viską jau apžiūrėjau.');
   }
   function setLight(x, y) { const lf = document.getElementById('locfs'); if (lf) { lf.style.setProperty('--lx', x + 'px'); lf.style.setProperty('--ly', y + 'px'); } }
+  // kelionė tarp pastatų: vaizdas pro troleibuso / taksi langą, pirmą kartą – ir pastato išorė su rajonu
+  const extOf = (id) => { const E = ((GAME.assets || {}).ext || {})[CUR.id] || {}; const l = id && CUR._l[id]; return l ? E[l.parent || id] : null; };
+  const isNight = () => { const h = new Date().getHours(); return h < 8 || h >= 16; };
+  let trvT = null;
+  function travel(from, id, done) {
+    const e = extOf(id), f = extOf(from);
+    if (!S.travel || !e || window.__NOTRAVEL || (f && f[0] === e[0]) || CUR._l[id].parent) return done();
+    const firstExt = !has('ext:' + e[0]);
+    let tk = ((GAME.assets || {}).travel || {})[id] || 'tr_trolley';
+    if (tk === 'tr_trolley' && !isNight()) tk = 'tr_day';
+    const snd = tk === 'tr_day' ? 'tr_trolley' : tk;
+    const l = CUR._l[id];
+    const el = document.createElement('div'); el.className = 'trv'; el.dataset.a = 'trvSkip';
+    const frames = [[tk, '', '', 1500]];
+    if (firstExt) frames.push([e[0], l.name, e[1], 2600]);
+    CS.flags['ext:' + e[0]] = 1;
+    try { SND.play(snd, { vol: 0.8 }); } catch (er) { /* */ }
+    stage.appendChild(el);
+    let i = 0;
+    const cs0 = CS;
+    const fin = () => { clearTimeout(trvT); trvT = null; if (CS !== cs0) { el.remove(); return; } el.classList.add('out'); setTimeout(() => el.remove(), 380); A.trvSkip = () => {}; done(); };
+    const show = () => {
+      if (i >= frames.length) return fin();
+      const [img, nm, dist, ms] = frames[i++];
+      el.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.png" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
+      trvT = setTimeout(show, ms);
+    };
+    A.trvSkip = () => { if (i < frames.length) { clearTimeout(trvT); show(); } else fin(); };
+    show();
+  }
   function openLoc(id, quiet) {
+    const from = sub && sub.type === 'loc' ? sub.id : (sub && sub.type === 'talk' ? sub.loc : null);
+    if (!quiet && !trvT) { const go = () => openLoc2(id, quiet); const e = extOf(id); if (e && S.travel && !window.__NOTRAVEL && !(extOf(from) && extOf(from)[0] === e[0]) && !CUR._l[id].parent) { travel(from, id, go); return; } }
+    openLoc2(id, quiet);
+  }
+  function openLoc2(id, quiet) {
+    if (!CUR || !CUR._l[id]) return;
     if (!quiet && !(sub && sub.type === 'loc' && sub.id === id)) SND.play(CUR._l[id].sfx || 'steps');
     if (typing) finishTyping();
     sub = { type: 'loc', id }; view = 'map';
@@ -527,7 +573,8 @@
   }
   function endTalk() {
     const back = sub && sub.type === 'talk' && sub.loc;
-    dlg = null;
+    dlg = null; voiceStop(); clearTimeout(blinkT);
+    if (tenLvl) { tenLvl = 0; AUD.last = null; try { window.AUDIO.music(null); } catch (e) { /* */ } }
     if (back) openLoc(back, true); else tab('people');
   }
   function setPortrait(emo) {
@@ -537,12 +584,46 @@
     el.dataset.e = emo;
     el.className = 'pt2 a-' + ((ART.EMO[emo] || ART.EMO.calm).anim || 'none') + (firstShow ? ' enter' : '');
     const src = ART.faceSrc(p, emo);
-    el.innerHTML = src ? `<img class="pc" src="${src.replace('/p/', '/pc/')}" alt="" draggable="false">` : ART.face(p, emo);
+    const pc = src && src.replace('/p/', '/pc/');
+    el.innerHTML = src ? `<img class="pc" src="${pc}" alt="" draggable="false">${(GAME.assets || {}).blink ? `<img class="pc bl" src="${pc.replace('.png', '_b.png')}" alt="" draggable="false">` : ''}` : ART.face(p, emo);
+    startBlink();
+  }
+  // gyvas portretas: retkarčiais sumirksi (atskiras kadras), kvėpavimas – CSS
+  let blinkT = null;
+  function startBlink() {
+    clearTimeout(blinkT);
+    const tick = () => {
+      const b = document.querySelector('#pt .bl'); if (!b) { blinkT = null; return; }
+      b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 140);
+      if (Math.random() < 0.18) setTimeout(() => { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120); }, 320);
+      blinkT = setTimeout(tick, 2200 + Math.random() * 4200);
+    };
+    blinkT = setTimeout(tick, 1200 + Math.random() * 2500);
+  }
+  // įgarsinimas: snd/v_<raktas>.mp3, raktas – FNV-1a nuo „asmuo|tekstas“
+  const vkey = (s2) => { let x = 0x811c9dc5; for (let i = 0; i < s2.length; i++) { x ^= s2.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); };
+  let vEl = null;
+  function voiceStop() { if (vEl) { try { vEl.pause(); } catch (e) { /* */ } vEl = null; } }
+  function voice(pid, text) {
+    voiceStop();
+    const V = (GAME.assets || {}).vset; if (!V || !S.vol.voice) return;
+    const k = vkey(pid + '|' + text); if (!V.has(k)) return;
+    try { vEl = new Audio(`snd/v_${k}.mp3`); vEl.volume = Math.min(1, S.vol.voice / 10); const pr = vEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* */ }
+  }
+  // muzika pagal įtampą: 4 – pulsas, 5 – styginiai, pažymėta kulminacija – būgnai
+  let tenLvl = 0;
+  function tensionMusic(n, explicit) {
+    const lv = n >= 5 ? (explicit ? 3 : 2) : n >= 4 ? 1 : 0; // 3 – tik scenarijuje pažymėtoms kulminacijoms
+    if (lv === tenLvl) return;
+    if (lv < tenLvl && lv > 0) return; // nenuleidžiame iki pokalbio pabaigos (kitaip blaškosi)
+    tenLvl = lv; clearTimeout(moodT);
+    try { if (window.AUDIO) window.AUDIO.music(lv ? 'ten' + lv : null, 0.42); } catch (e) { /* */ }
   }
   function setTension(n) {
     const el = document.getElementById('ten'); if (!el) return;
     let h = 'ĮTAMPA '; for (let i = 1; i <= 5; i++) h += `<i class="${i <= n ? 'on' + n : ''}"></i>`;
     el.innerHTML = h;
+    if (dlg && !dlg.done) tensionMusic(n, !!(dlg.line && dlg.line[3] != null && dlg.line[3] >= 5));
   }
   function play(lines, fx) {
     dlg.q = lines.slice(); dlg.i = 0; dlg.done = false; dlg.fx = fx;
@@ -575,6 +656,7 @@
       if (k !== 'you' && k !== 'narr') { dlg.emo = k; dlg.ten = L[3] != null ? L[3] : (ART.EMO[k] || ART.EMO.calm).ten; }
       if (L[2] && k !== 'you') { cue.classList.remove('hidden'); cue.innerHTML = fmt(L[2]); } else cue.classList.add('hidden');
       if (!dlg.done) typeInto(stx, L[1]); else stx.innerHTML = fmt(L[1]);
+      if (!dlg.done && dlg.vl !== L) { dlg.vl = L; if (k !== 'you' && k !== 'narr') voice(p.id, L[1]); else voiceStop(); }
     } else { who.textContent = ''; stx.innerHTML = ''; cue.classList.add('hidden'); }
     setPortrait(dlg.emo); setTension(dlg.ten == null ? (ART.EMO[dlg.emo] || ART.EMO.calm).ten : dlg.ten);
     const o = document.getElementById('opts');
@@ -588,8 +670,12 @@
     h += `<button class="opt2 end" data-a="endTalk"><span class="q">◂</span>Baigti pokalbį</button>`;
     o.innerHTML = h; o.scrollTop = 0; autoFocus();
   }
-  function ask(tid) {
+  function ask(tid, agreed) {
     const p = CUR._p[dlg.pid]; const t = p.topics.find((x) => x.id === tid);
+    if (t.choice && !agreed && S.players === 2) {
+      const pair = p.topics.filter((x) => x.choice && cond(x.req) && !(x.unless && cond(x.unless)));
+      return vote('Kokiu tonu kalbėsime?', pair.map((x) => [x.id, x.choice, x.q]), (id) => ask(id, true));
+    }
     CS.flags[`t:${p.id}.${t.id}`] = 1;
     play([['you', t.q]].concat(t.a), t);
   }
@@ -704,7 +790,11 @@
     return `<div class="acc"><div class="stepper">${CUR.accuse.map((_, k) => `<i class="${k <= acc.i ? 'on' : ''}"></i>`).join('')}</div><div class="lbl">Klausimas ${acc.i + 1} iš ${CUR.accuse.length}</div><div class="q">${esc(Q.q)}</div>
       <div class="ops scroll" style="flex:1">${ops}</div><div class="row"><button class="btn" data-a="accBack">◂ ${acc.i ? 'Ankstesnis' : 'Atšaukti'}</button></div></div>`;
   }
-  function accPick(k) {
+  function accPick(k, agreed) {
+    if (S.players === 2 && !agreed) {
+      const Q = CUR.accuse[acc.i];
+      return vote(Q.q, Q.o.map((o, j) => [String(j), Q.type === 'person' ? person(o).name : o, '']), (v) => accPick(+v, true));
+    }
     acc.a[acc.i] = k;
     if (acc.i < CUR.accuse.length - 1) { acc.i++; renderView(); return; }
     const ok = CUR.accuse.map((q, i) => acc.a[i] === q.c);
@@ -744,6 +834,99 @@
   /* ---------- modalai ---------- */
   function stopMedia() { const f = document.getElementById('mtvf'); if (f) { try { f.contentDocument.querySelectorAll('video,audio').forEach((x) => x.pause()); } catch (e) { /* */ } f.src = 'about:blank'; } }
   function removeModals() { stage.querySelectorAll('.modal').forEach((m) => m.remove()); kf = null; }
+  // ---- žaidimas dviese: abu renkasi atskirai, tęsiame tik sutarus ----
+  let vt = null;
+  function vote(title, opts, cb) { vt = { title, opts, cb, who: 0, a: null }; voteRender(); }
+  function voteRender() {
+    const nm = ['Pirmas detektyvas', 'Antras detektyvas'];
+    if (vt.who < 2) {
+      modal(`<div class="mbox vote"><div class="lbl">${esc(vt.title)}</div><h3>${nm[vt.who]}, rinkis${vt.who ? '' : ' (kitas – nežiūri)'}</h3>
+        <div class="vops">${vt.opts.map(([id, label, sub2]) => `<button class="opt2 choice" data-a="votePick" data-v="${esc(id)}"><span class="q">◆</span><span>${sub2 ? `<small>${esc(label)}</small>${esc(sub2)}` : esc(label)}</span></button>`).join('')}</div></div>`, 'votem');
+      return;
+    }
+    const [a, b] = vt.a; const L = (id) => vt.opts.find((o) => o[0] === id)[1];
+    if (a === b) { const cb = vt.cb, v = a; vt = null; closeModal(); SND.play('solve'); cb(v); return; }
+    modal(`<div class="mbox vote"><h3>Nesutariate</h3><p>${nm[0]}: <b>${esc(L(a))}</b><br>${nm[1]}: <b>${esc(L(b))}</b></p><p class="dim">Aptarkite ir susitarkite.</p>
+      <div class="vops">${[a, b].map((id) => `<button class="opt2" data-a="voteAgree" data-v="${esc(id)}"><span class="q">✓</span>Susitarėme: ${esc(L(id))}</button>`).join('')}<button class="opt2" data-a="voteAgain"><span class="q">↺</span>Rinktis iš naujo</button></div></div>`, 'votem');
+  }
+  function votePick(id) { vt.a = vt.a || []; vt.a.push(id); vt.who++; SND.play('stamp'); if (vt.who === 1) { closeModal(); setTimeout(voteRender, 250); } else voteRender(); }
+
+  // ---- tyrimo lenta: kortelės ir raudoni siūlai ----
+  let bSel = null, bMsg = '';
+  const stems = (txt) => (txt || '').toLowerCase().replace(/[„“"().,:;!?«»]/g, ' ').split(/\s+/).filter((w) => w.length >= 4 && !/^(mėlyn|raudon|juod|balt|pilk|didel|mažas|senas|nauj)/.test(w)).map((w) => w.slice(0, Math.max(4, w.length - 2)));
+  function bCards() {
+    const c = [];
+    for (const id of CS.known) { const p = CUR._p[id]; if (p) c.push({ k: 'p:' + id, n: p.name, st: stems(p.name), p }); }
+    for (const id of CS.items) { const it = CUR.items[id]; if (it && !it.tool) c.push({ k: 'i:' + id, n: it.n, st: stems(it.n.replace(/\(.*?\)/g, '')), it }); }
+    return c;
+  }
+  function bRel(A1, B1) {
+    const [pa, ia] = A1.k[0] === 'p' ? [A1, B1] : [B1, A1];
+    if (pa.k[0] === 'p' && ia.k[0] === 'i') { const r = ((pa.p.show || {})[ia.k.slice(2)]); if (r && r.fact && has('x:' + pa.k.slice(2) + '.' + ia.k.slice(2))) return Array.isArray(r.fact) ? r.fact[0] : r.fact; }
+    for (const f of CS.facts) { const t = f.t.toLowerCase(); if (A1.st.some((x) => t.includes(x)) && B1.st.some((x) => t.includes(x))) return f.t; }
+    return null;
+  }
+  function vBoard() {
+    CS.board = CS.board || [];
+    const cards = bCards(); const pos = {};
+    const ppl = cards.filter((c) => c.k[0] === 'p'), its = cards.filter((c) => c.k[0] === 'i');
+    const place = (arr, y0, cols, w, h) => arr.forEach((c, i) => { pos[c.k] = [70 + (i % cols) * w + (Math.floor(i / cols) % 2) * 14, y0 + Math.floor(i / cols) * h]; });
+    place(ppl, 40, 7, 196, 226); place(its, 40 + Math.ceil(ppl.length / 7) * 226 + 20, 9, 152, 128);
+    const lines = CS.board.filter(([a, b]) => pos[a] && pos[b]).map(([a, b]) => {
+      const A1 = cards.find((c) => c.k === a), B1 = cards.find((c) => c.k === b); const ok = bRel(A1, B1);
+      const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      return `<path d="M${x1 + 60},${y1 + 18} Q${(x1 + x2) / 2 + 60},${Math.max(y1, y2) + 70} ${x2 + 60},${y2 + 18}" fill="none" stroke="${ok ? '#c62828' : '#c9a070'}" stroke-width="${ok ? 5 : 3}" ${ok ? '' : 'stroke-dasharray="10 8"'} opacity=".9"/>`;
+    }).join('');
+    const card = (c) => { const [x, y] = pos[c.k]; const lk = CS.board.some((l) => l.includes(c.k));
+      return `<button class="bcard ${c.k[0] === 'p' ? 'bp' : 'bi'} ${bSel === c.k ? 'sel' : ''} ${lk ? 'lk' : ''}" style="left:${x}px;top:${y}px" data-a="bPick" data-v="${c.k}"><i class="tack"></i>${c.p ? `<span class="bph">${ART.face(c.p, 'calm')}</span>` : `<span class="bic">${ART.icon(c.it.i)}</span>`}<span class="bn">${esc(c.n)}</span></button>`; };
+    return `<div class="board"><svg class="bthreads" viewBox="0 0 1500 960" width="1500" height="960">${lines}</svg>${cards.map(card).join('')}</div>
+      <div class="bside"><div class="lbl">Tyrimo lenta</div><p>Pasirinkite dvi korteles – jas sujungs siūlas. Raudonas siūlas – ryšį patvirtina jūsų surinkti faktai. Punktyras – kol kas tik nuojauta. Paspaudus tą pačią porą dar kartą, siūlas nuimamas.</p>${bMsg ? `<div class="bmsg">${bMsg}</div>` : ''}${CS.board.length ? `<button class="btn sm" data-a="bClear">Nuimti visus siūlus</button>` : ''}</div>`;
+  }
+  function bPick(k) {
+    if (!bSel) { bSel = k; bMsg = ''; SND.play('tick'); return renderView(); }
+    if (bSel === k) { bSel = null; return renderView(); }
+    const a = bSel, b = k; bSel = null;
+    const i = CS.board.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    if (i >= 0) { CS.board.splice(i, 1); bMsg = 'Siūlas nuimtas.'; SND.play('paper2'); return renderView(); }
+    CS.board.push([a, b]);
+    const cards = bCards(); const r = bRel(cards.find((c) => c.k === a), cards.find((c) => c.k === b));
+    bMsg = r ? `<b>Ryšys patvirtintas.</b> ${fmt(r)}` : 'Kol kas jų niekas nesieja – tik nuojauta. Gal ryšys paaiškės vėliau.';
+    SND.play(r ? 'solve' : 'paper2'); renderView();
+  }
+
+  // ---- oras lauko vietose: sniegas / šlapdriba ----
+  let wxRaf = null;
+  function startWx() {
+    cancelAnimationFrame(wxRaf);
+    const cv = document.querySelector('canvas.wx'); if (!cv) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const g = cv.getContext('2d'); const W = cv.width, H = cv.height; const sleet = cv.dataset.k === 'sleet';
+    const N = sleet ? 110 : 140; const P = [];
+    for (let i = 0; i < N; i++) P.push([Math.random() * W, Math.random() * H, 0.5 + Math.random() * 1.6, Math.random() * 6.28]);
+    let last = 0;
+    const fr = (t) => {
+      if (!cv.isConnected) return;
+      wxRaf = requestAnimationFrame(fr);
+      if (t - last < 33) return; last = t; // ~30 kadrų
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = sleet ? 'rgba(200,215,230,.55)' : 'rgba(240,244,250,.8)';
+      for (const q of P) {
+        q[3] += 0.03; q[1] += sleet ? q[2] * 3.2 : q[2] * 0.9; q[0] += sleet ? -q[2] * 0.6 : Math.sin(q[3]) * 0.5;
+        if (q[1] > H) { q[1] = -4; q[0] = Math.random() * W; }
+        const sz = q[2] > 1.4 ? 3 : 2;
+        if (sleet) g.fillRect(Math.round(q[0]), Math.round(q[1]), 1, sz + 3); else g.fillRect(Math.round(q[0]), Math.round(q[1]), sz, sz);
+      }
+    };
+    wxRaf = requestAnimationFrame(fr);
+  }
+  const wxOf = () => ((GAME.assets || {}).wx || {})[CUR && CUR.id];
+  function wxHud() {
+    const el = document.getElementById('wxh'); if (!el) return;
+    const w = wxOf(); const d = new Date();
+    el.textContent = `Kaunas · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${w ? ' · ' + w.n : ''}`;
+  }
+  setInterval(wxHud, 30000);
+
   function modal(html, cls) {
     removeModals();
     const m = document.createElement('div'); m.className = 'modal' + (cls ? ' ' + cls : ''); m.innerHTML = html; stage.appendChild(m);
@@ -1042,7 +1225,7 @@
     skipIntro: () => { cineState.onEnd(); },
     replayIntro: () => intro(0),
     tab,
-    loc: openLoc,
+    loc: (v) => openLoc(v),
     spot: (id) => doSpot(id),
     look: (v, el) => lookEmpty(window.__lastEv),
     lookAround: () => lookAround(),
@@ -1052,7 +1235,7 @@
     togglePanel: () => { S.panelHidden = !S.panelHidden; save(); const lf = stage.querySelector('.locfs'); if (lf) { lf.classList.toggle('nopanel', !!S.panelHidden); const b = lf.querySelector('[data-a="togglePanel"]'); if (b) b.textContent = S.panelHidden ? '☰' : 'Slėpti ▸'; } },
     next: () => { if (!dlg || dlg.done) return; if (!finishTyping()) step(); },
     skipTalk: () => { finishTyping(); dlg.i = dlg.q.length; const L = dlg.q[dlg.q.length - 1]; if (L && L[0] !== 'you' && L[0] !== 'narr') { dlg.emo = L[0]; dlg.ten = L[3] != null ? L[3] : null; } dlg.line = L; dlg.done = true; talkRender(); checkTriggers(); },
-    ask,
+    ask: (v) => ask(v),
     showPick: () => {
       if (!CS.items.length) { toast('bag', 'Įkalčių dar neturite.'); return; }
       modal(`<div class="mbox" style="width:1500px"><h3>Ką parodyti?</h3><div class="pick scroll">${CS.items.filter((id) => !(CUR.items[id] || {}).tool).map((id) => { const x = CUR.items[id]; const sh = has(`x:${dlg.pid}.${id}`); return `<button class="itm" data-a="showItem" data-v="${id}">${ART.icon(x.i)}<span>${sh ? '✓ ' : ''}${esc(x.n)}</span></button>`; }).join('')}</div><div class="row end"><button class="btn" data-a="closeModal">Atšaukti</button></div></div>`);
@@ -1072,6 +1255,11 @@
     hint: () => confirmBox('Užuomina sumažins bylos įvertinimą (nuo antros užuominos). Rodyti?', () => { CS.hints++; save(); closeModal(); renderView(); }),
     accStart: () => { acc = { i: 0, a: [] }; renderView(); },
     accPick: (k) => accPick(+k),
+    votePick: (v) => votePick(v), voteAgree: (v) => { vt.a = [v, v]; vt.who = 2; voteRender(); }, voteAgain: () => { vt.a = null; vt.who = 0; voteRender(); },
+    bPick: (k) => bPick(k), bClear: () => confirmBox('Nuimti visus siūlus nuo lentos?', () => { CS.board = []; bMsg = ''; closeModal(); renderView(); }),
+    trvSkip: () => {},
+    players: (v) => { S.players = +v; save(); settings(); },
+    travelT: () => { S.travel = !S.travel; save(); settings(); },
     accBack: () => { if (acc.i) acc.i--; else acc = null; renderView(); },
     accRetry: () => { CS.tries++; save(); acc = null; closeModal(); tab('byla'); },
     giveUp: () => { CS.tries++; save(); epilogue(); },
@@ -1142,6 +1330,7 @@
   document.addEventListener('keydown', (e) => {
     const k = e.keyCode;
     const dk = document.getElementById('dkey'); if (dk) dk.textContent = (KEYN[k] || (k >= 48 && k <= 57 ? 'Skaičius ' + (k - 48) : 'Kodas ' + k)) + '  (keyCode ' + k + ')';
+    if (stage.querySelector('.trv') && [13, 27, 8, 461, 10009, 37, 38, 39, 40].includes(k)) { e.preventDefault(); A.trvSkip(); return; }
     const map = { 37: 'L', 38: 'U', 39: 'R', 40: 'D' };
     if (map[k]) { e.preventDefault(); lastInput = 'key'; move(map[k]); return; }
     if (k === 13) { e.preventDefault(); lastInput = 'key'; if (kf && document.body.contains(kf)) kf.click(); else move('D'); return; }

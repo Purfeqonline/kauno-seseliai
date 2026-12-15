@@ -562,3 +562,49 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .opt2.choice{color:#cfe3ff}
 .opt2.choice .q{color:#9cc8ff}
 .opt2.choice small{display:block;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#8fb3d9;margin-bottom:2px}
+/* ---- gyvi portretai: mirksėjimas ir kvėpavimas ---- */
+.pt2 .pc{animation:breathe 4.6s ease-in-out infinite;transform-origin:50% 100%}
+.pt2 .pc.bl{position:absolute;left:0;top:0;opacity:0}
+.pt2 .pc.bl.on{opacity:1}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.004,1.009)}}
+/* ---- kelionė / atvykimas ---- */
+.trv{position:absolute;inset:0;z-index:200;background:#000;cursor:pointer;animation:trvIn .35s ease-out}
+.trv.out{opacity:0;transition:opacity .35s}
+.trvi{position:absolute;inset:0;overflow:hidden}
+.trvi .sv{position:absolute;inset:-4%;width:108%;height:108%}
+.trvi.pan .sv{animation:trvPan 1.6s linear forwards}
+.trvi.zoom .sv{animation:trvZoom 2.8s ease-out forwards}
+.trvc{position:absolute;left:90px;bottom:90px;display:flex;flex-direction:column;gap:6px;text-shadow:0 3px 0 #000,0 0 24px #000;animation:trvTxt .6s ease-out}
+.trvc b{font-family:var(--px);font-size:46px;color:#fff4dc}
+.trvc span{font-family:'Courier Prime',KSSym,monospace;font-size:28px;color:var(--amber);letter-spacing:3px}
+@keyframes trvIn{from{opacity:0}to{opacity:1}}
+@keyframes trvPan{from{transform:translateX(2%)}to{transform:translateX(-2%)}}
+@keyframes trvZoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+@keyframes trvTxt{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* ---- oras ---- */
+canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;image-rendering:pixelated}
+.wxh{font-family:'Courier Prime',KSSym,monospace;font-size:20px;color:var(--dim);white-space:nowrap;margin:0 10px}
+/* ---- tyrimo lenta ---- */
+.board{position:absolute;left:40px;top:120px;width:1500px;height:940px;border-radius:14px;overflow:hidden;background:#6b4a2e radial-gradient(circle at 30% 20%,#8a6440 0,#6b4a2e 55%,#4e3420 100%);box-shadow:inset 0 0 0 14px #3a2616,inset 0 0 60px rgba(0,0,0,.5),12px 12px 0 rgba(0,0,0,.45)}
+.bthreads{position:absolute;left:0;top:0;pointer-events:none;z-index:4}
+.bcard{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;background:#f1e8d2;color:#1b1b1b;border:0;padding:12px 10px 10px;box-shadow:4px 6px 0 rgba(0,0,0,.35);z-index:3;cursor:pointer}
+.bcard.bp{width:170px;height:206px}.bcard.bi{width:132px;height:112px}
+.bcard:nth-child(odd){transform:rotate(-1.4deg)}.bcard:nth-child(even){transform:rotate(1.1deg)}
+.bcard .tack{position:absolute;top:-8px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#c62828;box-shadow:2px 3px 0 rgba(0,0,0,.4);z-index:5}
+.bcard .bph{width:130px;height:150px;overflow:hidden;background:#c9ccd0;display:block}
+.bcard .bph img,.bcard .bph svg{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.bcard .bic{width:56px;height:56px;display:block}.bcard .bic svg{width:56px;height:56px}
+.bcard .bn{font-family:var(--px);font-size:15px;line-height:1.1;text-align:center;max-height:34px;overflow:hidden}
+.bcard.sel,.bcard:focus,.bcard.kf{outline:6px solid var(--amber);outline-offset:3px;z-index:6}
+.bcard.lk .tack{background:#e3c349}
+.bside{position:absolute;right:34px;top:120px;width:330px;display:flex;flex-direction:column;gap:16px;font-size:22px;line-height:1.4;color:var(--dim)}
+.bmsg{background:rgba(0,0,0,.45);border-left:5px solid #c62828;padding:14px 16px;color:#fff4dc;font-size:22px}
+/* ---- balsavimas dviese ---- */
+.votem .vote h3{font-size:42px}.votem .vote .vops{display:flex;flex-direction:column;gap:14px}
+.votem .vote .opt2{position:static;width:100%;font-size:28px}
+/* 9 skirtukai: kompaktiškiau */
+.hud .tabs{gap:5px}
+.hud .tabbtn{padding:0 10px;font-size:21px;gap:6px}
+.hud .tabbtn svg{width:32px;height:32px}
+.hub .top h2{flex:0 1 330px}
+.wxh{position:absolute;left:24px;top:106px;font-size:17px;opacity:.8;pointer-events:none}

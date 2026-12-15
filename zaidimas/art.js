@@ -704,6 +704,7 @@
     snow: '<path d="M32 6v52M9 19l46 26M9 45l46-26" stroke="#bfe0f5" stroke-width="5" stroke-linecap="round"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6" stroke="#bfe0f5" stroke-width="4" fill="none"/>',
     burn: '<path d="M32 6c4 12 16 16 16 30a16 16 0 01-32 0c0-8 6-12 8-18 2 6 4 8 6 8-2-8 0-14 2-20z" fill="#e67e22"/><path d="M32 30c2 6 8 8 8 14a8 8 0 01-16 0c0-4 4-6 4-10 2 2 3 3 4 3z" fill="#f9d36a"/>',
     magnifier: '<circle cx="27" cy="27" r="15" fill="#2f5d86" stroke="#c9c2b4" stroke-width="5"/><path d="M38 38l15 15" stroke="#c9c2b4" stroke-width="7" stroke-linecap="round"/>',
+    pin: '<path d="M6 46 Q32 34 58 48" fill="none" stroke="#d1493b" stroke-width="3"/><circle cx="22" cy="20" r="10" fill="#d1493b" stroke="#1b1b1b" stroke-width="3"/><path d="M22 30 L22 52" stroke="#1b1b1b" stroke-width="4"/><circle cx="46" cy="26" r="8" fill="#e3c349" stroke="#1b1b1b" stroke-width="3"/><path d="M46 34 L46 54" stroke="#1b1b1b" stroke-width="4"/>',
     torch: '<rect x="6" y="27" width="30" height="12" rx="3" fill="#3a3f44"/><rect x="9" y="30" width="8" height="6" rx="1" fill="#6b7177"/><path d="M36 23h8l6-6v32l-6-6h-8z" fill="#575d63"/><path d="M50 17l12-7v46l-12-7z" fill="#f7d774" opacity=".55"/><rect x="48" y="18" width="3" height="30" fill="#fff4c2"/>',
     uv: '<rect x="8" y="26" width="30" height="12" rx="3" fill="#333"/><path d="M38 22h8l8-8v36l-8-8h-8z" fill="#555"/><path d="M54 18l8-6M56 32h8M54 46l8 6" stroke="#b48cff" stroke-width="4" stroke-linecap="round"/><rect x="14" y="29" width="6" height="6" fill="#b48cff"/>',
     pencil: '<path d="M12 52l6-16 28-28 10 10-28 28z" fill="#e8b84a"/><path d="M12 52l6-16 10 10z" fill="#f2dcb0"/><path d="M12 52l3-8 5 5z" fill="#333"/><path d="M46 8l10 10 4-4-10-10z" fill="#d98a8a"/>',
@@ -748,7 +749,23 @@
     ];
     for (const [d, w] of roads) s += st(d, w + 6, '#0a0e12') + st(d, w, '#5a4a30');
     s += `<text x="1500" y="72" font-family="'IBM Plex Sans',sans-serif" font-size="20" font-weight="700" fill="#c9a24a" text-anchor="end">A1 → Vilnius</text>`;
-    const dist = [['Senamiestis', 520, 395], ['Naujamiestis', 690, 455], ['Žaliakalnis', 820, 200], ['Šilainiai', 270, 230], ['Vilijampolė', 440, 270], ['Dainava', 1060, 330], ['Aleksotas', 520, 620], ['Panemunė', 960, 680], ['Petrašiūnai', 1180, 470], ['Pažaislis', 1250, 720], ['Eiguliai', 980, 110]];
+    // tiltai
+    for (const [x, y, a] of [[585, 478, 72], [470, 492, 80], [752, 545, 64], [430, 330, -20]]) s += `<rect x="${x - 9}" y="${y - 40}" width="18" height="80" rx="3" fill="#6a5a40" stroke="#0a0e12" stroke-width="4" transform="rotate(${a - 90} ${x} ${y})"/>`;
+    // gatvių pavadinimai
+    const sl = (t, x, y, r) => `<text x="${x}" y="${y}" font-family="'Courier Prime',monospace" font-size="17" fill="#c9a24a" opacity=".85" transform="rotate(${r} ${x} ${y})" text-anchor="middle">${t}</text>`;
+    s += sl('Laisvės al.', 672, 398, -5) + sl('Savanorių pr.', 925, 268, -42) + sl('K. Mindaugo pr.', 860, 498, 18) + sl('Raudondvario pl.', 190, 290, 14) + sl('Pramonės pr.', 1150, 392, -8) + sl('Jonavos g.', 418, 120, -78);
+    // orientyrai
+    const lm = (x, y, ic, t, dy) => `<g transform="translate(${x},${y})">${ic}</g><text x="${x}" y="${y + (dy || 30)}" font-family="'Courier Prime',monospace" font-size="15" font-weight="700" fill="#e8dcc0" text-anchor="middle" opacity=".9">${t}</text>`;
+    const tower = (c) => `<rect x="-5" y="-26" width="10" height="26" fill="${c}"/><path d="M-7,-26 L0,-38 L7,-26 Z" fill="${c}"/><rect x="-11" y="-6" width="22" height="8" fill="${c}"/>`;
+    const dome = (c) => `<rect x="-12" y="-12" width="24" height="14" fill="${c}"/><path d="M-9,-12 Q0,-30 9,-12 Z" fill="#8aa"/><rect x="-1" y="-34" width="2" height="6" fill="#ccc"/>`;
+    const castle = `<rect x="-13" y="-20" width="26" height="22" fill="#a0523a"/><rect x="-13" y="-25" width="6" height="6" fill="#a0523a"/><rect x="-3" y="-25" width="6" height="6" fill="#a0523a"/><rect x="7" y="-25" width="6" height="6" fill="#a0523a"/>`;
+    const arena = `<ellipse cx="0" cy="-8" rx="20" ry="10" fill="#2e6b4a" stroke="#cfe" stroke-width="2"/>`;
+    const tram = `<path d="M-14,4 L14,-14" stroke="#bbb" stroke-width="3"/><rect x="-6" y="-11" width="12" height="9" fill="#d8a23a" transform="rotate(-33)"/>`;
+    s += lm(528, 412, castle, 'Kauno pilis', -32) + lm(568, 448, tower('#e8e4d8'), 'Rotušė', 18) + lm(788, 386, dome('#e8e4d8'), 'Soboras', -40) + lm(770, 318, tower('#f2f0ea'), 'Prisikėlimo bažnyčia', 20)
+      + lm(690, 520, arena, 'Žalgirio arena', 22) + lm(548, 538, tram, 'Funikulierius', 26) + lm(1262, 646, dome('#e0d6c4'), 'Pažaislis', 22);
+    // troleibusų linija (punktyras)
+    s += `<path d="M300,250 C420,300 520,400 600,420 L780,400 C860,360 940,290 1010,220" fill="none" stroke="#d1493b" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".6"/>`;
+    const dist = [['Senamiestis', 520, 395], ['Naujamiestis', 690, 455], ['Žaliakalnis', 820, 200], ['Šilainiai', 270, 230], ['Vilijampolė', 440, 270], ['Dainava', 1060, 330], ['Aleksotas', 520, 620], ['Šančiai', 860, 640], ['Panemunė', 1000, 720], ['Petrašiūnai', 1180, 470], ['Eiguliai', 980, 110], ['Kalniečiai', 640, 160], ['Kleboniškis', 1130, 190]];
     for (const [n, x, y] of dist) s += `<text x="${x}" y="${y}" font-family="'Playfair Display',serif" font-size="24" font-weight="700" fill="#8a96a0" text-anchor="middle" opacity=".55" letter-spacing="2">${n.toUpperCase()}</text>`;
     s += `<g transform="translate(1500,820)"><circle r="40" fill="#1a232c" stroke="#5a6a76" stroke-width="3"/><path d="M0,-34 L10,0 L0,34 L-10,0 Z" fill="#c0392b"/><text y="-44" text-anchor="middle" font-size="18" font-weight="700" fill="#8a96a0">Š</text></g>`;
     s += `<text x="40" y="860" font-family="'Playfair Display',serif" font-size="30" font-weight="900" fill="#8a96a0" letter-spacing="3">KAUNAS</text>`;

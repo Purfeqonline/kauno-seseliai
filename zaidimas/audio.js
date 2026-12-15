@@ -3,7 +3,7 @@
    Naršyklės garsą leidžia tik po pirmo paspaudimo – iki tol norimi takeliai įsimenami. */
 (function () {
   const base = () => (window.ART && window.ART.base) || '';
-  const MUS = { title: 'm_title', hub: 'm_hub', investigate: 'm_investigate', interrogate: 'm_interrogate', accuse: 'm_accuse', ending: 'm_ending' };
+  const MUS = { ten1: 'm_ten1', ten2: 'm_ten2', ten3: 'm_ten3', title: 'm_title', hub: 'm_hub', investigate: 'm_investigate', interrogate: 'm_interrogate', accuse: 'm_accuse', ending: 'm_ending' };
   // Patalpų akustika: [aido trukmė s, aido kiekis, tamsumas 0..1]
   const ROOMS = { none: [0.3, 0, 0], room: [0.5, 0.14, 0.4], office: [0.6, 0.16, 0.35], small: [0.35, 0.1, 0.5], hall: [2.4, 0.32, 0.3], corridor: [1.3, 0.25, 0.4], stair: [1.8, 0.3, 0.35], basement: [1.6, 0.3, 0.7], out: [0.4, 0.06, 0.2], car: [0.2, 0.08, 0.7], church: [3.2, 0.38, 0.3] };
   // Efektų garsumas (santykinis)

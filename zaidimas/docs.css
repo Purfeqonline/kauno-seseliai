@@ -133,8 +133,8 @@
 .page .news h2{font-family:'Playfair Display',KSSym,serif;font-style:italic;font-weight:400;font-size:18px;margin:0 0 12px}
 .page .news figure{margin:0 0 12px}.page .news figure .img{height:290px;overflow:hidden;filter:grayscale(1) contrast(1.05)}
 .page .news figure .img svg{width:100%;height:100%}
-.page .news figcaption{font-size:11px;font-style:italic;margin-top:4px;font-family:Georgia,KSSym,serif}
-.page .news .cols{columns:2;column-gap:22px;font-family:Georgia,KSSym,serif;font-size:13.5px;line-height:1.5;text-align:justify}
+.page .news figcaption{font-size:11px;font-style:italic;margin-top:4px;font-family:'Playfair Display',KSSym,serif}
+.page .news .cols{columns:2;column-gap:22px;font-family:'Playfair Display',KSSym,serif;font-size:13.5px;line-height:1.5;text-align:justify}
 .page .news .cols p{margin:0 0 8px}
 
 /* užrašų knygelė */
