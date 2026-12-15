@@ -330,7 +330,6 @@
     const m = CUR.map; const secs = mapSecs();
     if (!CS.msec || !secs.includes(CS.msec)) CS.msec = secs[0];
     const sec = CS.msec;
-    const base = sec === 'P' ? ART.planMap(m) : ART.cityMap(sec);
     const open = CUR.locations.filter((l) => !l.parent && CS.locs.includes(l.id));
     // žymės ir jų pavadinimai be persidengimų: pavadinimas po žyme, dešinėje, kairėje arba virš jos
     const list = open.filter((l) => secOf(l) === sec && (geoOf(l) || l.pin)).map((l) => { const g = geoOf(l); const xy = g ? [g[1], g[2]] : l.pin; return { l, X: xy[0] * 1.2, Y: xy[1] * 1.2 }; }).sort((a, b) => a.Y - b.Y);
@@ -344,8 +343,9 @@
       boxes.push([pos[0], pos[1], w, h]);
       return `<button class="pin ${vis ? 'visited' : ''}" style="left:${X}px;top:${Y}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm" style="left:${Math.round(pos[0] - (X - 38))}px;top:${Math.round(pos[1] - (Y - 84))}px;width:${w}px">${esc(l.name)}</span></button>`;
     }).join('');
+    const base = sec === 'P' ? ART.planMap(m) : ART.cityMap(sec, boxes);
     const sw = secs.length > 1 ? `<div class="msecs">${secs.map((k) => { const nw = open.some((l) => secOf(l) === k && !has('v:' + l.id)); return `<button class="btn sm ${k === sec ? 'pri' : ''}" data-a="msec" data-v="${k}">${k === sec ? '' : (secs.indexOf(k) < secs.indexOf(sec) ? '◂ ' : '')}${esc(k === 'P' ? (m.title ? 'Pastatas' : SECN.P) : SECN[k])}${k !== sec && secs.indexOf(k) > secs.indexOf(sec) ? ' ▸' : ''}${nw && k !== sec ? '<i class="mdot"></i>' : ''}</button>`; }).join('')}</div>` : '';
-    return `<div class="mapwrap">${base}${pins}</div>${sw}<div class="mapside"><div class="lbl">Vietos</div>${open.length} atrakinta · pilka žymė – jau aplankyta. Naujos vietos atsiranda tiriant.${secs.length > 1 ? ' Kitos miesto dalys – mygtukais viršuje.' : ''}</div>`;
+    return `<div class="mapwrap">${base}${pins}</div>${sw}<div class="mapside"><div class="lbl">Vietos</div>${open.length} atrakinta · pilka žymė – jau aplankyta. Naujos vietos atsiranda tiriant.${secs.length > 1 ? ' Kitos miesto dalys – mygtukais kairėje apačioje.' : ''}</div>`;
   }
 
   function spotsOf(l) { return (l.spots || []).filter((s) => cond(s.when)); }
