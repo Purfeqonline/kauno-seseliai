@@ -12,3 +12,5 @@ out/
 __pycache__/
 .env*
 .vercel
+tools/ledger.json.lock
+tools/ledger.json.tmp

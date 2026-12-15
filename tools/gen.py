@@ -7,10 +7,16 @@ KEY = os.environ.get('RUNWARE_API_KEY', '')  # raktas tik aplinkos kintamajame, 
 def spent():
     try: return sum(x['cost'] for x in json.load(open(LEDGER)))
     except Exception: return 0.0
+import fcntl, threading
+_LK = threading.Lock()
 def log(entry):
-    try: L = json.load(open(LEDGER))
-    except Exception: L = []
-    L.append(entry); json.dump(L, open(LEDGER, 'w'), indent=1)
+    # užrakinta ir atominė: lygiagretūs procesai / gijos nebeištrina istorijos
+    with _LK, open(LEDGER + '.lock', 'w') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try: L = json.load(open(LEDGER))
+        except FileNotFoundError: L = []
+        L.append(entry)
+        tmp = LEDGER + '.tmp'; json.dump(L, open(tmp, 'w'), indent=1); os.replace(tmp, LEDGER)
 def gen(out, model, size, prompt, refs=(), retries=2):
     if spent() > CAP: sys.exit(f'CAP reached: {spent():.3f} > {CAP}')
     w, h = map(int, size.split('x'))
