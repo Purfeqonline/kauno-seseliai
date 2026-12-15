@@ -16,16 +16,42 @@
   const SND = { play(n, o) { try { if (window.AUDIO) window.AUDIO.sfx(n, o); } catch (e) { /* be garso */ } } };
   // Muzika ir aplinkos garsai pagal tai, kas rodoma ekrane
   // Garsas: vietose – tik aplinka ir patalpos akustika (be pastovios muzikos), komisariate – labai tyli muzika ir šurmulys.
+  // Garsas: vietose – aplinka, patalpos akustika, retkarčiais atsitiktiniai garsai ir tyliai atsirandanti muzika;
+  // komisariate – tyli muzika su pertraukomis ir šurmulys. Ilgai skaitant dokumentus garsas nesikartoja monotoniškai.
+  const EVS = {
+    hq: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_cough', 'ev_door2', 'ev_trolley', 'ev_siren', 'ev_car'],
+    office: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_door2', 'ev_car', 'ev_trolley'],
+    notary: ['ev_radiator', 'ev_creak', 'ev_car', 'ev_bells', 'ev_trolley'],
+    flat: ['ev_radiator', 'ev_creak', 'ev_glass', 'ev_trolley', 'ev_car', 'ev_dog', 'ev_bells'],
+    hall: ['ev_door2', 'ev_creak', 'ev_cough', 'ev_radiator'], backstage: ['ev_door2', 'ev_creak', 'ev_cough'], lobby: ['ev_glass', 'ev_door2', 'ev_trolley', 'ev_car'], cafe: ['ev_glass', 'ev_trolley', 'ev_car'],
+    archive: ['ev_creak', 'ev_radiator', 'ev_door2', 'ev_typing'], basement: ['ev_drip', 'ev_creak', 'ev_radiator'],
+    yard: ['ev_dog', 'ev_crow', 'ev_wind', 'ev_car', 'ev_siren', 'ev_bells'], garden: ['ev_crow', 'ev_dog', 'ev_wind', 'ev_bells'], ruins: ['ev_crow', 'ev_wind', 'ev_creak', 'ev_siren'],
+    lake: ['ev_ice', 'ev_crow', 'ev_wind'], gas: ['ev_car', 'ev_wind', 'ev_siren'], dealer: ['ev_car', 'ev_wind', 'ev_dog'], rain: ['ev_car', 'ev_siren'],
+  };
+  const evFor = (amb) => [...new Set((amb || []).flatMap((a) => EVS[a] || []))];
+  let moodT = null;
+  // muzika ne visą laiką: groja, nutyla, po kurio laiko grįžta (kitas kūrinys)
+  function mood(pool, rel, on0) {
+    clearTimeout(moodT);
+    let on = on0;
+    const step = () => {
+      on = !on;
+      try { window.AUDIO.music(on ? pick(pool) : null, rel); } catch (e) { /* */ }
+      moodT = setTimeout(step, on ? 70000 + Math.random() * 60000 : 45000 + Math.random() * 75000);
+    };
+    if (on0) { try { window.AUDIO.music(pick(pool), rel); } catch (e) { /* */ } } else { try { window.AUDIO.music(null); } catch (e) { /* */ } }
+    moodT = setTimeout(step, on0 ? 80000 + Math.random() * 40000 : 50000 + Math.random() * 60000);
+  }
   const AUD = {
     last: null,
-    set(music, amb, room, o) { o = o || {}; try { if (window.AUDIO) { window.AUDIO.music(music, o.rel); window.AUDIO.amb(amb || [], { swell: o.swell }); window.AUDIO.room(room || 'none'); } } catch (e) { /* be garso */ } },
+    set(music, amb, room, o) { o = o || {}; if (music !== undefined && !o.mood) { clearTimeout(moodT); AUD.last = null; } try { if (window.AUDIO) { if (music !== undefined) window.AUDIO.music(music, o.rel); window.AUDIO.amb(amb || [], { swell: o.swell }); window.AUDIO.room(room || 'none'); if (window.AUDIO.events) window.AUDIO.events(o.ev || evFor(amb)); } } catch (e) { /* be garso */ } },
     scene() {
       if (!CUR) return;
       const where = (k) => { const sw = AUD.last !== k; AUD.last = k; return sw; };
-      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); return AUD.set(null, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
-      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; return AUD.set(l.music || null, l.amb || [], l.room || 'room', { rel: 0.5, swell: where('l:' + l.id) }); }
-      if (view === 'accuse') { where('acc'); return AUD.set('accuse', [], 'none'); }
-      AUD.set('hub', ['hq'], 'office', { rel: 0.3, swell: where('hub') });
+      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
+      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
+      if (view === 'accuse') { const r = AUD.set('accuse', [], 'none', { ev: [] }); AUD.last = 'acc'; return r; }
+      const sw = where('hub'); AUD.set(undefined, ['hq'], 'office', { swell: sw }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true);
     },
   };
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -557,7 +583,7 @@
     if (!dlg.done) { o.innerHTML = ''; o.classList.add('empty'); if (ctl) ctl.innerHTML = `<button class="nx sk" data-a="skipTalk">Praleisti</button><button class="nx" data-a="next" data-first="1">Toliau ▸</button>`; autoFocus(); return; }
     o.classList.remove('empty'); if (ctl) ctl.innerHTML = '';
     const tops = (p.topics || []).filter((t) => cond(t.req) && !(t.unless && cond(t.unless)));
-    let h = tops.map((t) => { const asked = has(`t:${p.id}.${t.id}`); return `<button class="opt2 ${asked ? 'asked' : 'new'}" data-a="ask" data-v="${t.id}"><span class="q">${asked ? '✓' : '›'}</span>${esc(t.q)}</button>`; }).join('');
+    let h = tops.map((t) => { const asked = has(`t:${p.id}.${t.id}`); return t.choice && !asked ? `<button class="opt2 choice" data-a="ask" data-v="${t.id}"><span class="q">◆</span><span><small>${esc(t.choice)}</small>${esc(t.q)}</span></button>` : `<button class="opt2 ${asked ? 'asked' : 'new'}" data-a="ask" data-v="${t.id}"><span class="q">${asked ? '✓' : '›'}</span>${esc(t.q)}</button>`; }).join('');
     h += `<button class="opt2 special" data-a="showPick"><span class="q">◆</span>Parodyti įkaltį…</button>`;
     h += `<button class="opt2 end" data-a="endTalk"><span class="q">◂</span>Baigti pokalbį</button>`;
     o.innerHTML = h; o.scrollTop = 0; autoFocus();
@@ -703,7 +729,7 @@
     S.solved[CUR.id] = { stars: Math.max(st, prev ? prev.stars : 0) };
     if (CUR.next && !S.unlocked.includes(CUR.next)) S.unlocked.push(CUR.next);
     save(); AUD.set('ending', [], 'none'); SND.play('reveal');
-    cine(CUR.epilogue, 0, () => threads(), 'epi');
+    cine(CUR.epilogue.filter((f) => cond(f.when)), 0, () => threads(), 'epi');
   }
   function threads() {
     const t = CUR.threads || [];

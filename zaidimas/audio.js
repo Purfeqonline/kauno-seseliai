@@ -113,11 +113,33 @@
       s.start();
     });
   }
-  function applyWant() { music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); }
+  /* --- atsitiktiniai aplinkos garsai: retkarčiais, iš skirtingų pusių, su patalpos aidu --- */
+  let evT = null;
+  function events(list) {
+    st.want.ev = (list || []).slice();
+    clearTimeout(evT);
+    if (!st.want.ev.length) return;
+    const tick = () => {
+      if (st.on && st.want.ev.length && !document.hidden) {
+        const name = st.want.ev[Math.floor(Math.random() * st.want.ev.length)];
+        load(name).then((b) => {
+          if (!b) return;
+          const x = st.ctx, s = x.createBufferSource(); s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12;
+          const g = x.createGain(); g.gain.value = 0.35 + Math.random() * 0.4;
+          const pn = x.createStereoPanner ? x.createStereoPanner() : null;
+          s.connect(g); if (pn) { pn.pan.value = Math.random() * 1.6 - 0.8; g.connect(pn); pn.connect(ambG); pn.connect(conv); } else { g.connect(ambG); g.connect(conv); }
+          s.start();
+        });
+      }
+      evT = setTimeout(tick, 16000 + Math.random() * 30000);
+    };
+    evT = setTimeout(tick, 6000 + Math.random() * 12000);
+  }
+  function applyWant() { music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); if (st.want.ev) events(st.want.ev); }
   function setVol(v) {
     Object.assign(st.vol, v || {});
     if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK; }
     if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel);
   }
-  window.AUDIO = { music, amb, room: (k) => setRoom(k), sfx, setVol, unlock, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+  window.AUDIO = { music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();

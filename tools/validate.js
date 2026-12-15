@@ -9,7 +9,8 @@ const warn = (c, m) => { problems++; console.log(`[${c}] ${m}`); };
 for (const C of GAME.cases) {
   const F = {}; const items = new Set();
   const cond = (c) => { if (!c) return true; const a = Array.isArray(c) ? c : [c]; return a.every((t) => t.split('|').some((x) => (x[0] === '!' ? !F[x.slice(1)] : !!F[x]))); };
-  const apply = (fx) => { if (!fx) return; (fx.set || []).forEach((f) => (F[f] = 1)); (fx.give || []).forEach((g) => { if (!C.items[g]) warn(C.id, `give unknown item ${g}`); items.add(g); F['i:' + g] = 1; }); };
+  let ROUND = 0; const DUMP = process.env.DUMP === C.id;
+  const apply = (fx) => { if (!fx) return; if (DUMP && fx.fact) [].concat(fx.fact).forEach((t) => console.log(`  r${ROUND}: ${t}`)); (fx.set || []).forEach((f) => (F[f] = 1)); (fx.give || []).forEach((g) => { if (!C.items[g]) warn(C.id, `give unknown item ${g}`); items.add(g); F['i:' + g] = 1; }); };
   for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && C.num < it.minCase) continue; if (!C.items[k]) C.items[k] = it; items.add(k); F['i:' + k] = 1; }
   const P = {}; C.people.forEach((p) => (P[p.id] = p));
   // static reference checks
@@ -47,6 +48,7 @@ for (const C of GAME.cases) {
   // fixpoint simulation (players do everything possible)
   let changed = true, rounds = 0; const known = new Set(), locs = new Set(), envs = new Set();
   while (changed && rounds++ < 60) {
+    ROUND = rounds;
     changed = false; const before = JSON.stringify(F) + items.size;
     C.messages.forEach((m) => { if (cond(m.when)) apply(m.fx); });
     C.people.forEach((p) => { if (cond(p.when)) { known.add(p.id); F['m:' + p.id] = 1; apply(p.introFx); } });
@@ -79,7 +81,8 @@ for (const C of GAME.cases) {
   miss('envelopes', C.envelopes.map((e) => e.id), envs);
   const spots = []; C.locations.forEach((l) => l.spots.forEach((s) => spots.push(`s:${l.id}.${s.id}`)));
   miss('spots', spots, new Set(Object.keys(F)));
-  const topics = []; C.people.forEach((p) => (p.topics || []).forEach((t) => topics.push(`t:${p.id}.${t.id}`)));
+  // pasirinkimų (choice) temos – užtenka, kad pasiekiama būtų bent viena iš poros
+  const topics = []; C.people.forEach((p) => (p.topics || []).forEach((t) => { if (t.choice && (t.unless || []).some((u) => u.split('|').some((x) => F[x]))) return; topics.push(`t:${p.id}.${t.id}`); }));
   miss('topics', topics, new Set(Object.keys(F)));
   const msgs = C.messages.filter((m) => !cond(m.when)).map((m) => m.id); if (msgs.length) warn(C.id, 'unreachable messages: ' + msgs);
   // senders exist

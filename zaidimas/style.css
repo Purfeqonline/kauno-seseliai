@@ -546,3 +546,19 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .say2 .sayctl{position:absolute;right:0;top:100%;margin-top:6px}
 .say2{bottom:100px}
 .btn>svg{width:36px;height:36px;flex:none;vertical-align:middle}
+/* pikselinis blizgesys (kaip daiktų blyksnis senuose nuotykių žaidimuose) */
+.hot2 .gl{width:6px;height:6px;margin:-3px 0 0 -3px;background:none;-webkit-mask-image:none;mask-image:none;opacity:0;image-rendering:pixelated}
+.hot2.glint .gl{animation:pxglint 1.3s steps(1) 1}
+@keyframes pxglint{
+  0%{opacity:1;background:#fff8dc;box-shadow:none}
+  12%{opacity:1;background:#fff;box-shadow:6px 0 #ffe9a8,-6px 0 #ffe9a8,0 6px #ffe9a8,0 -6px #ffe9a8}
+  25%{opacity:1;background:#fff;box-shadow:6px 0 #fff,-6px 0 #fff,0 6px #fff,0 -6px #fff,12px 0 #ffd36b,-12px 0 #ffd36b,0 12px #ffd36b,0 -12px #ffd36b,6px 6px rgba(255,233,168,.6),-6px -6px rgba(255,233,168,.6),6px -6px rgba(255,233,168,.6),-6px 6px rgba(255,233,168,.6)}
+  40%{opacity:1;background:#fff;box-shadow:6px 0 #ffe9a8,-6px 0 #ffe9a8,0 6px #ffe9a8,0 -6px #ffe9a8,12px 0 #fff,-12px 0 #fff,0 12px #fff,0 -12px #fff,18px 0 #ffd36b,-18px 0 #ffd36b,0 18px #ffd36b,0 -18px #ffd36b}
+  55%{opacity:1;background:#ffe9a8;box-shadow:12px 0 #ffd36b,-12px 0 #ffd36b,0 12px #ffd36b,0 -12px #ffd36b,24px 0 rgba(255,211,107,.7),-24px 0 rgba(255,211,107,.7),0 24px rgba(255,211,107,.7),0 -24px rgba(255,211,107,.7)}
+  70%{opacity:1;background:#ffd36b;box-shadow:6px 0 rgba(255,211,107,.6),-6px 0 rgba(255,211,107,.6),0 6px rgba(255,211,107,.6),0 -6px rgba(255,211,107,.6)}
+  85%{opacity:.6;background:#ffd36b;box-shadow:none}
+  100%{opacity:0}
+}
+.opt2.choice{color:#cfe3ff}
+.opt2.choice .q{color:#9cc8ff}
+.opt2.choice small{display:block;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#8fb3d9;margin-bottom:2px}

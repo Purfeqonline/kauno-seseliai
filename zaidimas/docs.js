@@ -46,6 +46,22 @@
     const sd = (d.title || '').length;
     return `${d.plain ? '' : head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="ph ${cls} ${d.cctv ? 'cctv' : ''}">${d.items.map((it, i) => `<figure class="pf" style="transform:rotate(${tilt(i, sd)}deg)">${pin(i, sd)}<div class="img">${ART.view(Object.assign({}, it.sc, it.img ? { img: it.img } : {}), { photo: !d.cctv, print: G.PRINT })}</div>${it.n ? `<span class="evn"><small>ĮKALTIS</small>Nr. ${esc(it.n)}</span>` : ''}<div class="cap">${it.n && d.cctv ? `<b>Nr. ${esc(it.n)}</b>` : ''}${fmt(it.cap)}</div></figure>`).join('')}</div>${d.note ? `<div class="pnote">${fmt(d.note)}</div>` : ''}`;
   };
+  // Lavono schema: priekis / nugara su pažymėtais sužalojimais + iki 2 nuotraukų
+  const BODY = (ox, lbl) => `<g transform="translate(${ox},0)" fill="none" stroke="#2a2622" stroke-width="2.2" stroke-linejoin="round">
+    <circle cx="100" cy="44" r="27"/><path d="M90 70 L90 82 M110 70 L110 82"/>
+    <path d="M62 86 Q100 76 138 86 L146 200 Q100 212 54 200 Z"/>
+    <path d="M62 88 Q40 96 36 150 L30 236 M138 88 Q160 96 164 150 L170 236"/>
+    <path d="M56 200 L58 236 Q100 250 142 236 L144 200"/>
+    <path d="M62 236 L70 392 L92 394 L98 246 M138 236 L130 392 L108 394 L102 246"/>
+    <text x="100" y="420" text-anchor="middle" stroke="none" fill="#4a443c" font-family="'Courier Prime',monospace" font-size="13" letter-spacing="2">${lbl}</text></g>`;
+  T.bodymap = (d, c) => {
+    const mk = (d.marks || []).map(([v, x, y, n]) => { const ox = v === 'b' ? 230 : 0; const R = v === 'b' || x > 100; return `<g><circle cx="${ox + x}" cy="${y}" r="11" fill="rgba(170,30,30,.16)" stroke="#a51e1e" stroke-width="2"/><circle cx="${ox + x}" cy="${y}" r="2.5" fill="#a51e1e"/><text x="${ox + x + (R ? 16 : -16)}" y="${y + 5}" text-anchor="${R ? 'start' : 'end'}" font-family="'Caveat',cursive" font-size="22" fill="#a51e1e">${n}</text></g>`; }).join('');
+    const sd = (d.title || '').length;
+    const ph = (d.photos || []).map((it, i) => `<figure class="pf" style="transform:rotate(${tilt(i + 1, sd)}deg)">${pin(i, sd)}<div class="img">${ART.view({ img: it.img }, { photo: true, print: G.PRINT })}</div>${it.cap ? `<div class="cap">${it.n ? `<b>${esc(String(it.n))}</b>` : ''}${fmt(it.cap)}</div>` : ''}</figure>`).join('');
+    return `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
+    <div class="bm${ph ? '' : ' solo'}"><div class="bmf"><svg viewBox="0 0 430 430">${BODY(0, 'PRIEKIS')}${BODY(230, 'NUGARA')}${mk}</svg></div>${ph ? `<div class="bmp">${ph}</div>` : ''}</div>
+    <ol class="bml">${(d.legend || []).map((t) => `<li>${fmt(t)}</li>`).join('')}</ol>${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}${d.sign ? `<div class="sign"><span>${esc(d.sign)}</span><i class="hand">${esc(d.sig || '')}</i></div>` : ''}`;
+  };
   T.profiles = (d, c) => `${head(c, d)}<h1>${esc(d.title || 'Asmenų kortelės')}</h1><div class="profs">${d.ids.map((id) => {
     const p = (c._p && c._p[id]) || c.people.find((x) => x.id === id) || G.GAME.cast[id];
     return `<div class="prof"><div class="top"><div class="pp">${ART.face(p, 'calm', { bg: '#c9ccd0' })}</div><div class="pi"><div class="pn">${esc(p.name)}</div>

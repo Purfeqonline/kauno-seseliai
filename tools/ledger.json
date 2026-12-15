@@ -2003,5 +2003,301 @@
   "model": "google:4@3",
   "cost": 0.04713,
   "t": 1797274952.7176754
+ },
+ {
+  "out": "p/minde_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317827.3775234
+ },
+ {
+  "out": "p/karina_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317827.4311519
+ },
+ {
+  "out": "s/c3_body1.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317827.7729502
+ },
+ {
+  "out": "s/k_c1_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317827.8241782
+ },
+ {
+  "out": "s/k_c3_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317828.6534176
+ },
+ {
+  "out": "s/k_c4_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317828.8652973
+ },
+ {
+  "out": "s/k_c2_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317829.1222398
+ },
+ {
+  "out": "s/c3_body2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317829.2530403
+ },
+ {
+  "out": "s/c4_body1.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317834.4211102
+ },
+ {
+  "out": "s/c4_body2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317835.465787
+ },
+ {
+  "out": "s/c4_body3.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317836.1942346
+ },
+ {
+  "file": "raw/ev_trolley.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "6d4abd96-f9dc-46f7-8d5b-eb7ccc1533c1"
+ },
+ {
+  "file": "raw/ev_typing.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "942c8eca-b51e-4318-8b51-303b96c3cbaa"
+ },
+ {
+  "out": "p/minde_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317842.3499079
+ },
+ {
+  "file": "raw/ev_radiator.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "0e03acde-d5e4-4a98-b4f1-f636494c11ca"
+ },
+ {
+  "out": "p/karina_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317842.8627682
+ },
+ {
+  "out": "p/minde_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317842.9235911
+ },
+ {
+  "out": "p/karina_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317843.146577
+ },
+ {
+  "out": "p/karina_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317843.338039
+ },
+ {
+  "file": "raw/ev_bells.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.06,
+  "uuid": "abd9ade5-193c-4dd3-8767-b1f2e4c12732"
+ },
+ {
+  "out": "p/minde_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317843.908253
+ },
+ {
+  "file": "raw/ev_cough.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "def5b5e1-f088-4490-afa0-bbade2090fa3"
+ },
+ {
+  "out": "p/karina_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317845.1399128
+ },
+ {
+  "out": "p/minde_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317845.1980119
+ },
+ {
+  "file": "raw/ev_siren.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.06,
+  "uuid": "65817a74-e94a-4dee-9f3e-15be68ceebba"
+ },
+ {
+  "file": "raw/ev_dog.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "ec6634b1-01b7-4115-878a-8bf25e05dbb9"
+ },
+ {
+  "file": "raw/ev_crow.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "2c7d35ee-5535-4536-9b61-a7b0be64e0d2"
+ },
+ {
+  "file": "raw/ev_creak.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "e124d3bb-6229-4475-80a0-3a42fcca19c6"
+ },
+ {
+  "file": "raw/ev_ice.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "f405b415-2ac8-4172-ad2c-3a0a777e9137"
+ },
+ {
+  "out": "f/minde.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317849.4222867
+ },
+ {
+  "file": "raw/ev_phone.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "959618c1-338a-4298-bb4b-1bc4f5cac5e2"
+ },
+ {
+  "out": "f/karina.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317851.0514882
+ },
+ {
+  "file": "raw/ev_door2.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "a73b7577-8302-4af2-836d-d720f91caaf7"
+ },
+ {
+  "file": "raw/ev_wind.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "9a5f2fd0-fd08-4ea1-a954-819a6d495a78"
+ },
+ {
+  "file": "raw/ev_drip.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "9645fbde-2ffa-44c2-9edf-0b6ed6324c46"
+ },
+ {
+  "file": "raw/ev_glass.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "1adea9c6-9cc3-4e41-a969-af8c44557b42"
+ },
+ {
+  "file": "raw/ev_car.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "ecc05291-deef-4d7e-a3a1-6a991f32f894"
+ },
+ {
+  "out": "s/k_c2_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317942.7059836
+ },
+ {
+  "out": "s/k_c4_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317943.2298915
+ },
+ {
+  "out": "s/k_c3_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317944.876326
+ },
+ {
+  "out": "s/k_c1_intro.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797317944.9370894
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/karina_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/karina_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/karina_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/karina_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/minde_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/karina_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/minde_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/minde_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/minde_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/zaidimas/img/pc/minde_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
  }
 ]

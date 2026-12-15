@@ -237,3 +237,13 @@
 .page .dt-cover .cvst,.page .cvst{position:static;display:inline-block;transform:rotate(-4deg);font-size:12px;padding:6px 16px;margin-bottom:30px}
 .page .cvst b{font-size:20px;letter-spacing:4px}
 .page .cvs{font-size:13px;line-height:1.55;color:var(--ink2)}
+
+.page .bm{display:grid;grid-template-columns:0.8fr 1.2fr;gap:18px;align-items:start;margin:8px 0 6px}
+.page .bm.solo{grid-template-columns:1fr}.page .bm.solo .bmf{max-width:430px}
+.page .bmf{background:#f7f3ea;border:1px solid rgba(0,0,0,.12);padding:10px 6px 4px}
+.page .bmf svg{width:100%;height:auto;display:block}
+.page .bmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.page .bmp .pf .img{height:auto;aspect-ratio:3/4}.page .bmp .pf .img .sv img{object-fit:cover;object-position:center}
+.page .bml{margin:6px 0 0 0;padding-left:22px;font-size:12.5px;line-height:1.45}
+.page .bml li{margin:2px 0}
+.page .bml li::marker{font-family:'Caveat',cursive;color:#a51e1e;font-size:17px}

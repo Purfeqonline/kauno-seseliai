@@ -8,6 +8,23 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import gen
 
 SFX = {  # vardas: (trukmė s, aprašymas)
+    # atsitiktiniai aplinkos garsai (vietose groja retkarčiais)
+    'ev_trolley': (5, 'a Kaunas trolleybus passing on a snowy street outside, electric motor whine and overhead wire hum, tyres on slush, heard from inside a building through a window, distant'),
+    'ev_bells': (6, 'distant church bells ringing over a city in winter evening, heard from far away, soft and reverberant'),
+    'ev_phone': (4, 'an old office desk telephone ringing twice in a distant room down a corridor, muffled'),
+    'ev_typing': (4, 'someone typing on a keyboard in the next room, short burst, muffled through a wall'),
+    'ev_radiator': (3, 'an old cast-iron radiator clanking and ticking as hot water flows, single clank, indoor'),
+    'ev_cough': (2, 'a man coughing in a distant room, muffled, single short cough'),
+    'ev_siren': (6, 'a distant police siren passing far away across a city at night, fading'),
+    'ev_dog': (3, 'a dog barking twice far away in a snowy suburban night'),
+    'ev_crow': (3, 'two crows cawing in bare winter trees, outdoors, slightly distant'),
+    'ev_ice': (4, 'frozen lake ice cracking and booming deeply far away, winter night, eerie'),
+    'ev_car': (5, 'a car passing slowly on a wet snowy street outside at night, tyre hiss, from inside a building'),
+    'ev_creak': (3, 'old wooden floorboard creaking under a slow step in the next room, quiet'),
+    'ev_door2': (3, 'a heavy door closing far away down a corridor, muffled thud and latch'),
+    'ev_wind': (5, 'a gust of cold winter wind whistling around a building corner and rattling a window'),
+    'ev_drip': (4, 'slow water drips falling into a puddle in a cold cellar, echoing'),
+    'ev_glass': (3, 'a cup being placed on a saucer and a spoon clinking in a distant kitchen, quiet'),
     'click': (1, 'single soft tactile UI click, muted wooden button press, very short, close-miked, no reverb'),
     'tick': (1, 'tiny subtle mechanical tick, like a pocket watch click, very short and quiet'),
     'paper': (2, 'handling a sheet of paper, gentle paper rustle, picking up a document from a desk, close and crisp'),
