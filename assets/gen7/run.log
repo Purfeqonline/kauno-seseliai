@@ -1,0 +1,17 @@
+OK p/algis_calm.png cost=0.0469 total=21.784
+OK p/sharas_calm.png cost=0.0469 total=21.830
+OK p/jurga_calm.png cost=0.0469 total=21.877
+OK p/ramas_calm.png cost=0.0469 total=21.924
+OK p/erna_calm.png cost=0.0469 total=21.971
+OK p/algirdas_calm.png cost=0.0469 total=22.018
+OK p/danguole_calm.png cost=0.0469 total=22.065
+OK p/vilma_calm.png cost=0.0469 total=22.112
+OK s/c2_ratas.png cost=0.0469 total=22.158
+OK s/c3_plovykla.png cost=0.0469 total=22.205
+OK s/c4_restoranas.png cost=0.0469 total=22.252
+OK s/c1_sanciai.png cost=0.0469 total=22.299
+OK s/ext_plovykla.png cost=0.0469 total=22.346
+OK s/ext_sanciai.png cost=0.0469 total=22.393
+OK s/ext_restoranas.png cost=0.0469 total=22.440
+OK s/ext_ratas.png cost=0.0469 total=22.486
+[('sharas', True), ('erna', True), ('algis', True), ('danguole', True), ('ramas', True), ('vilma', True), ('algirdas', True), ('jurga', True), True, True, True, True, True, True, True, True]

@@ -1,0 +1,938 @@
+[
+ {
+  "out": "elena_calm_lite.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0336525,
+  "t": 1797251301.3341632
+ },
+ {
+  "out": "elena_calm_nb2.png",
+  "model": "google:4@3",
+  "cost": 0.06895,
+  "t": 1797251303.9881718
+ },
+ {
+  "out": "elena_happy.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339561,
+  "t": 1797251324.5322068
+ },
+ {
+  "out": "elena_scared.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339618,
+  "t": 1797251324.8712304
+ },
+ {
+  "out": "elena_angry.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339597,
+  "t": 1797251326.027655
+ },
+ {
+  "out": "nb_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251501.020811
+ },
+ {
+  "out": "nb_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251502.5136306
+ },
+ {
+  "out": "p/norkus_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251798.0767488
+ },
+ {
+  "out": "p/mantas_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251798.9561052
+ },
+ {
+  "out": "p/paulius_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251816.2189167
+ },
+ {
+  "out": "p/tomas_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251816.6137223
+ },
+ {
+  "out": "p/ieva_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251817.2219443
+ },
+ {
+  "out": "p/jankauskas_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251818.2869847
+ },
+ {
+  "out": "p/lukas_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251819.2831757
+ },
+ {
+  "out": "p/rasa_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251820.1176207
+ },
+ {
+  "out": "p/bronius_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251824.3910968
+ },
+ {
+  "out": "p/danute_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251824.4956028
+ },
+ {
+  "out": "p/darius_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251824.974622
+ },
+ {
+  "out": "p/ona_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251826.474606
+ },
+ {
+  "out": "p/agne_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251826.476333
+ },
+ {
+  "out": "p/kestas_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251826.7863123
+ },
+ {
+  "out": "p/gintaras_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251831.8857903
+ },
+ {
+  "out": "p/kairys_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251832.101413
+ },
+ {
+  "out": "p/ramune_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251832.9260669
+ },
+ {
+  "out": "p/lina_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251833.95156
+ },
+ {
+  "out": "p/justina_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251834.0780537
+ },
+ {
+  "out": "p/vaitkus_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251834.6050596
+ },
+ {
+  "out": "p/paulius_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251855.519039
+ },
+ {
+  "out": "p/paulius_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251855.671021
+ },
+ {
+  "out": "p/elena_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251855.7395601
+ },
+ {
+  "out": "p/paulius_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251855.950521
+ },
+ {
+  "out": "p/elena_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251857.9536788
+ },
+ {
+  "out": "p/elena_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251857.9723058
+ },
+ {
+  "out": "p/paulius_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251861.9104335
+ },
+ {
+  "out": "p/paulius_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251862.157027
+ },
+ {
+  "out": "p/rasa_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251862.4349663
+ },
+ {
+  "out": "p/rasa_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251863.3504233
+ },
+ {
+  "out": "p/rasa_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251864.7095811
+ },
+ {
+  "out": "p/tomas_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251864.844252
+ },
+ {
+  "out": "p/tomas_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251868.0897303
+ },
+ {
+  "out": "p/tomas_smug.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251868.751391
+ },
+ {
+  "out": "p/vaitkus_smug.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251870.1853604
+ },
+ {
+  "out": "p/tomas_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251870.248185
+ },
+ {
+  "out": "p/lukas_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251871.511953
+ },
+ {
+  "out": "p/vaitkus_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251872.5342686
+ },
+ {
+  "out": "p/lukas_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251874.69139
+ },
+ {
+  "out": "p/lukas_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251875.5150902
+ },
+ {
+  "out": "p/lukas_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251877.8497741
+ },
+ {
+  "out": "p/ieva_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251878.8053107
+ },
+ {
+  "out": "p/ieva_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251879.6116557
+ },
+ {
+  "out": "p/ieva_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251880.6255503
+ },
+ {
+  "out": "p/jankauskas_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251881.8372123
+ },
+ {
+  "out": "p/jankauskas_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251882.6142676
+ },
+ {
+  "out": "p/jankauskas_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251884.4869258
+ },
+ {
+  "out": "p/danute_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251885.1513262
+ },
+ {
+  "out": "p/danute_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251886.4725313
+ },
+ {
+  "out": "p/danute_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251886.8969748
+ },
+ {
+  "out": "p/mantas_smug.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251888.6780498
+ },
+ {
+  "out": "p/mantas_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251890.2564542
+ },
+ {
+  "out": "p/mantas_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251891.3758223
+ },
+ {
+  "out": "p/agne_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251892.113578
+ },
+ {
+  "out": "p/agne_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251893.2774465
+ },
+ {
+  "out": "p/agne_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251893.7510731
+ },
+ {
+  "out": "p/agne_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251894.8253012
+ },
+ {
+  "out": "p/norkus_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251897.409091
+ },
+ {
+  "out": "p/norkus_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251898.1297936
+ },
+ {
+  "out": "p/norkus_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251898.2072923
+ },
+ {
+  "out": "p/darius_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251900.02743
+ },
+ {
+  "out": "p/darius_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251900.6624596
+ },
+ {
+  "out": "p/darius_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251901.8199322
+ },
+ {
+  "out": "p/darius_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251904.0043015
+ },
+ {
+  "out": "p/ona_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251905.0813532
+ },
+ {
+  "out": "p/ona_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251905.3192072
+ },
+ {
+  "out": "p/ona_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251906.7256637
+ },
+ {
+  "out": "p/ona_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251907.633488
+ },
+ {
+  "out": "p/kestas_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251908.4441996
+ },
+ {
+  "out": "p/kestas_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251911.4639583
+ },
+ {
+  "out": "p/kairys_smug.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251911.7811675
+ },
+ {
+  "out": "p/kestas_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251912.6083262
+ },
+ {
+  "out": "p/kairys_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251913.8358264
+ },
+ {
+  "out": "p/kairys_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251914.0083842
+ },
+ {
+  "out": "p/gintaras_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251915.1112306
+ },
+ {
+  "out": "p/gintaras_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251917.8824062
+ },
+ {
+  "out": "p/gintaras_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251918.3030832
+ },
+ {
+  "out": "p/ramune_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251919.2917893
+ },
+ {
+  "out": "p/ramune_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251920.2674196
+ },
+ {
+  "out": "p/ramune_smug.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251920.3095891
+ },
+ {
+  "out": "p/ramune_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251922.0608203
+ },
+ {
+  "out": "p/ramune_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251924.7785788
+ },
+ {
+  "out": "p/justina_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251925.562783
+ },
+ {
+  "out": "p/justina_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251925.5991986
+ },
+ {
+  "out": "p/justina_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797251926.8701086
+ },
+ {
+  "out": "s/c1_street.png",
+  "model": "google:4@3",
+  "cost": 0.06895,
+  "t": 1797252030.3438063
+ },
+ {
+  "out": "s/c1_corridor.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252046.5927405
+ },
+ {
+  "out": "s/c1_room3.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252047.3012893
+ },
+ {
+  "out": "s/c1_window.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252047.676938
+ },
+ {
+  "out": "s/hq_board.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252047.7979627
+ },
+ {
+  "out": "s/c1_stage.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252047.9605465
+ },
+ {
+  "out": "s/c1_room2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252050.0698214
+ },
+ {
+  "out": "s/c1_admin.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252056.0209484
+ },
+ {
+  "out": "s/c1_note.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252056.1491394
+ },
+ {
+  "out": "s/c1_lobby.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252056.8009787
+ },
+ {
+  "out": "s/c1_yard.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252057.2102673
+ },
+ {
+  "out": "s/c1_rosin.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252057.7897632
+ },
+ {
+  "out": "s/c1_cctv_t1.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252058.104578
+ },
+ {
+  "out": "s/c1_cctv_t2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252064.2838404
+ },
+ {
+  "out": "s/c1_cctv_r1.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252064.4920893
+ },
+ {
+  "out": "s/c1_cctv_r2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252065.858765
+ },
+ {
+  "out": "s/c1_foyer1.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252065.9556499
+ },
+ {
+  "out": "s/c2_lake.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252067.8520725
+ },
+ {
+  "out": "s/c1_foyer2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252068.5913103
+ },
+ {
+  "out": "s/c2_pier.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252072.2099073
+ },
+ {
+  "out": "s/c2_city_hall.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252072.5643961
+ },
+ {
+  "out": "s/c2_basement.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252074.1774192
+ },
+ {
+  "out": "s/c2_flat.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252074.7522092
+ },
+ {
+  "out": "s/c2_office.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252076.9416142
+ },
+ {
+  "out": "s/c2_archive.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252077.5853536
+ },
+ {
+  "out": "s/c3_villa_fire.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252080.694464
+ },
+ {
+  "out": "s/c2_skydas.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252081.875281
+ },
+ {
+  "out": "s/c3_living_burnt.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252082.055726
+ },
+ {
+  "out": "s/c3_garden.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252083.5891776
+ },
+ {
+  "out": "s/c3_devoffice.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252085.8774037
+ },
+ {
+  "out": "s/c3_kitchen.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252087.0004277
+ },
+ {
+  "out": "s/c3_gas.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252088.965942
+ },
+ {
+  "out": "s/c3_dealer.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252090.0624943
+ },
+ {
+  "out": "s/c3_villa_ext.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252090.9259582
+ },
+ {
+  "out": "s/c3_news.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252093.069019
+ },
+ {
+  "out": "s/c3_cctv_cashier.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252094.201594
+ },
+ {
+  "out": "s/c3_cctv_pump.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252095.0065966
+ },
+ {
+  "out": "s/c3_villa_living.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252096.765561
+ },
+ {
+  "out": "s/c3_redcar.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252098.6937764
+ },
+ {
+  "out": "s/c4_notary.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252100.0370016
+ },
+ {
+  "out": "s/c4_monitor.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252101.174756
+ },
+ {
+  "out": "s/c4_lobby.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252102.6688266
+ },
+ {
+  "out": "s/c4_home.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252103.9245825
+ },
+ {
+  "out": "s/c4_flat.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252105.8205414
+ },
+ {
+  "out": "s/c4_hq.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252107.341307
+ },
+ {
+  "out": "s/c4_safe.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252108.5897338
+ },
+ {
+  "out": "s/c4_cctv_agne.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252110.9645636
+ },
+ {
+  "out": "s/c4_cctv_hood.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252111.685505
+ },
+ {
+  "out": "s/c4_cctv_justina.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252112.6762245
+ },
+ {
+  "out": "s/c4_cctv_hood_out.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252114.5487506
+ },
+ {
+  "out": "s/c4_epi_street.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252115.4526906
+ },
+ {
+  "out": "s/title_bg.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252116.5032768
+ },
+ {
+  "out": "s/c4_flat.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252144.4525838
+ },
+ {
+  "out": "s/c3_living_burnt.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252144.6025922
+ },
+ {
+  "out": "s/c4_cctv_hood_out.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252145.9372525
+ },
+ {
+  "out": "p/zita_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252573.8087254
+ },
+ {
+  "out": "p/petras_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252574.1783867
+ },
+ {
+  "out": "p/zita_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252581.3047671
+ },
+ {
+  "out": "p/petras_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252581.3235898
+ },
+ {
+  "out": "p/petras_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252581.3823442
+ },
+ {
+  "out": "p/petras_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252581.4201157
+ },
+ {
+  "out": "p/petras_sad.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252581.4883354
+ },
+ {
+  "out": "s/c0_breakroom.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252583.5351057
+ },
+ {
+  "out": "s/c0_desk.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797252589.426553
+ }
+]

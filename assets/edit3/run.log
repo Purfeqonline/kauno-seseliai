@@ -1,0 +1,10 @@
+OK c2_van_uv.png cost=0.0469 total=12.363
+OK c0_cctv_empty.png cost=0.0469 total=12.410
+OK c0_under.png cost=0.0469 total=12.456
+OK c3_shed_in.png cost=0.0469 total=12.503
+OK c1_yard_phone.png cost=0.0469 total=12.550
+OK c0_cam_post0.png cost=0.0469 total=12.597
+OK c1_crate_close.png cost=0.0469 total=12.644
+[True, True, True, True, True, True, True]
+OK c0_cam_post1.png cost=0.0471 total=12.691
+done

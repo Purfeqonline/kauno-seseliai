@@ -1,0 +1,24 @@
+OK p/minde_calm.png cost=0.0469 total=12.738
+OK p/karina_calm.png cost=0.0469 total=12.785
+OK s/c3_body1.png cost=0.0469 total=12.832
+OK s/k_c1_intro.png cost=0.0469 total=12.878
+OK s/k_c3_intro.png cost=0.0469 total=12.925
+OK s/k_c4_intro.png cost=0.0469 total=12.972
+OK s/k_c2_intro.png cost=0.0469 total=13.019
+OK s/c3_body2.png cost=0.0469 total=13.066
+OK s/c4_body1.png cost=0.0469 total=13.113
+OK s/c4_body2.png cost=0.0469 total=13.160
+OK s/c4_body3.png cost=0.0469 total=13.206
+[True, True, True, True, True, True, True, True, True, True, True]
+OK p/minde_happy.png cost=0.0469 total=13.343
+OK p/karina_happy.png cost=0.0469 total=13.420
+OK p/minde_scared.png cost=0.0469 total=13.467
+OK p/karina_scared.png cost=0.0469 total=13.514
+OK p/karina_nervous.png cost=0.0469 total=13.561
+OK p/minde_nervous.png cost=0.0469 total=13.667
+OK p/karina_angry.png cost=0.0469 total=13.734
+OK p/minde_angry.png cost=0.0469 total=13.781
+OK f/minde.png cost=0.0469 total=14.018
+OK f/karina.png cost=0.0469 total=14.105
+[True, True, True, True, True, True, True, True, True, True]
+done

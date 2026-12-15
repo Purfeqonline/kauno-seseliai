@@ -1,0 +1,46 @@
+OK rasa.png cost=0.0469 total=9.019
+OK tomas.png cost=0.0469 total=9.066
+OK paulius.png cost=0.0469 total=9.113
+OK lukas.png cost=0.0469 total=9.159
+OK danute.png cost=0.0469 total=9.206
+OK jankauskas.png cost=0.0469 total=9.253
+OK ieva.png cost=0.0469 total=9.300
+OK mantas.png cost=0.0469 total=9.347
+OK agne.png cost=0.0469 total=9.394
+OK darius.png cost=0.0469 total=9.441
+OK bronius.png cost=0.0469 total=9.487
+OK ona.png cost=0.0469 total=9.534
+OK kestas.png cost=0.0469 total=9.581
+OK kairys.png cost=0.0469 total=9.628
+OK ramune.png cost=0.0469 total=9.675
+OK gintaras.png cost=0.0469 total=9.722
+OK justina.png cost=0.0469 total=9.768
+OK vaitkus.png cost=0.0469 total=9.815
+OK petras.png cost=0.0469 total=9.862
+OK lina.png cost=0.0469 total=9.909
+OK zita.png cost=0.0469 total=9.956
+[True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+agne (30, 118)
+bronius (37, 118)
+danute (33, 118)
+darius (38, 118)
+elena (43, 118)
+gintaras (39, 118)
+ieva (32, 118)
+jankauskas (88, 118)
+justina (28, 118)
+kairys (37, 118)
+kestas (40, 118)
+lina (30, 118)
+lukas (37, 118)
+mantas (41, 118)
+norkus (37, 118)
+ona (34, 118)
+paulius (34, 118)
+petras (40, 118)
+ramune (31, 118)
+rasa (31, 118)
+tomas (38, 118)
+vaitkus (36, 118)
+zita (33, 118)
+done
