@@ -70,7 +70,7 @@
     if (!S.vol) S.vol = { music: 6, sfx: 8, amb: 6 };
     if (S.vol.voice == null) S.vol.voice = 8;
     if (S.travel == null) S.travel = true;
-    if (!S.players) S.players = 1;
+    S.players = 1; // žaidimas dviese pašalintas – tariamės patys
     if (!S.names) S.names = ['Benas', 'Partnerė'];
     try { if (window.AUDIO) window.AUDIO.setVol({ music: S.vol.music / 10, sfx: S.vol.sfx / 10, amb: S.vol.amb / 10 }); } catch (e) { /* be garso */ }
   }
@@ -186,7 +186,7 @@
     <p><b>Terminalas.</b> Dokumentuose rasite numerių: telefonų, automobilių, adresų, kodų. Įveskite juos policijos duomenų bazėje. Telefonams užtenka <b>paskutinių 5 skaitmenų</b>, automobiliams – <b>skaičių iš numerio</b>, adresams – <b>namo numerio</b>.</p>
     <p><b>Tyrimo lenta.</b> Skiltyje „Lenta“ smeigtukais prisegti visi sutikti žmonės ir rasti daiktai. Pasirinkite dvi korteles – jas sujungs siūlas. Raudonas siūlas reiškia, kad ryšį patvirtina jūsų surinkti faktai, punktyras – kol kas tik nuojauta.</p>
     <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
-    <p><b>Žaidžiant dviese</b> (Nustatymai → „Dviese“) prieš kiekvieną tokį pasirinkimą ir kaltinimo atsakymą abu renkatės paeiliui, nematydami vienas kito pasirinkimo. Jei nesutariate – aptarkite ir rinkitės dar kartą.</p>
+    <p><b>Žemėlapis.</b> Kaunas padalytas į dvi dalis: centrą ir Šančius su Panemune bei Petrašiūnais. Perjungiama mygtukais žemėlapio apačioje kairėje; raudonas taškelis rodo, kad kitoje dalyje atsirado nauja vieta. Rajonų ribos ir upės – pagal tikrus duomenis.</p>
     <p><b>Kaunas.</b> Važiuojant į naują vietą trumpai parodoma kelionė troleibusu ar taksi ir pastatas iš lauko – bet kuriuo pulto mygtuku ją galima praleisti, o Nustatymuose – išjungti. Veikėjai kalba balsu; balsų garsumą galima keisti Nustatymuose.</p>
     <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau, tik įvertinimas bus mažesnis. Užuominos irgi mažina žvaigždutes.</p>
     <p><b>Bylos susijusios.</b> Pirmoji byla – atskira. Vėlesnės persipina: saugokite visų vokų dokumentus, jų gali prireikti vėliau.</p>
@@ -231,7 +231,7 @@
     setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Atgal</button><h2>Nustatymai</h2></div>
     <div class="pad"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:40px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
     <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka'], ['voice', 'Balsai']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
-    <div class="lbl" style="margin-top:34px">Žaidimas</div><div class="row" style="margin-bottom:14px"><button class="btn ${S.players === 1 ? 'pri' : ''}" data-a="players" data-v="1">Vienas detektyvas</button><button class="btn ${S.players === 2 ? 'pri' : ''}" data-a="players" data-v="2">Dviese (abu renkasi)</button></div>
+    <div class="lbl" style="margin-top:34px">Žaidimas</div>
     <div class="row"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button></div>
     <div class="lbl" style="margin-top:34px">Progresas</div><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
   }
@@ -321,14 +321,31 @@
       <div class="row"><button class="btn" data-a="hint" ${left ? '' : 'disabled'}>${ART.icon('lighter')} Užuomina (${left})</button><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button></div></div></div>`;
   }
 
+  // žemėlapio dalys: P – pastato planas, A – Kauno centras, B – Šančiai, Panemunė, Petrašiūnai
+  const SECN = { P: 'Pastato planas', A: 'Kaunas: centras', B: 'Šančiai · Panemunė · Petrašiūnai' };
+  const geoOf = (l) => (((GAME.assets || {}).geo || {})[CUR.id] || {})[l.id];
+  const secOf = (l) => { const g = geoOf(l); return g ? g[0] : (CUR.map.kind === 'plan' ? 'P' : 'A'); };
+  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } return ['P', 'A', 'B'].filter((k) => o.includes(k)); }
   function vMap() {
-    const m = CUR.map;
-    const base = m.kind === 'plan' ? ART.planMap(m) : ART.cityMap();
-    const pins = CUR.locations.filter((l) => !l.parent && l.pin && CS.locs.includes(l.id)).map((l) => {
-      const vis = has('v:' + l.id);
-      return `<button class="pin ${vis ? 'visited' : ''}" style="left:${l.pin[0] * 1.2}px;top:${l.pin[1] * 1.2}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm">${esc(l.name)}</span></button>`;
+    const m = CUR.map; const secs = mapSecs();
+    if (!CS.msec || !secs.includes(CS.msec)) CS.msec = secs[0];
+    const sec = CS.msec;
+    const base = sec === 'P' ? ART.planMap(m) : ART.cityMap(sec);
+    const open = CUR.locations.filter((l) => !l.parent && CS.locs.includes(l.id));
+    // žymės ir jų pavadinimai be persidengimų: pavadinimas po žyme, dešinėje, kairėje arba virš jos
+    const list = open.filter((l) => secOf(l) === sec && (geoOf(l) || l.pin)).map((l) => { const g = geoOf(l); const xy = g ? [g[1], g[2]] : l.pin; return { l, X: xy[0] * 1.2, Y: xy[1] * 1.2 }; }).sort((a, b) => a.Y - b.Y);
+    const boxes = list.map((q) => [q.X - 42, q.Y - 90, 84, 90]);
+    const hit = (r) => r[0] < 8 || r[1] < 150 || r[0] + r[2] > 1912 || r[1] + r[3] > 1070 || boxes.some((b) => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
+    const pins = list.map((q) => {
+      const { l, X, Y } = q; const vis = has('v:' + l.id);
+      const w = Math.round(l.name.length * 12.2 + 30), h = 36;
+      const opts = [[X - w / 2, Y + 4], [X + 46, Y - 62], [X - 46 - w, Y - 62], [X - w / 2, Y - 132], [X - w / 2, Y + 44], [X + 46, Y - 20], [X - 46 - w, Y - 20]];
+      let pos = opts.find(([x, y]) => !hit([x, y, w, h])) || opts[0];
+      boxes.push([pos[0], pos[1], w, h]);
+      return `<button class="pin ${vis ? 'visited' : ''}" style="left:${X}px;top:${Y}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm" style="left:${Math.round(pos[0] - (X - 38))}px;top:${Math.round(pos[1] - (Y - 84))}px;width:${w}px">${esc(l.name)}</span></button>`;
     }).join('');
-    return `<div class="mapwrap">${base}${pins}</div><div class="mapside"><div class="lbl">Vietos</div>${CS.locs.length} atrakinta · pilka žymė – jau aplankyta. Naujos vietos atsiranda tiriant.</div>`;
+    const sw = secs.length > 1 ? `<div class="msecs">${secs.map((k) => { const nw = open.some((l) => secOf(l) === k && !has('v:' + l.id)); return `<button class="btn sm ${k === sec ? 'pri' : ''}" data-a="msec" data-v="${k}">${k === sec ? '' : (secs.indexOf(k) < secs.indexOf(sec) ? '◂ ' : '')}${esc(k === 'P' ? (m.title ? 'Pastatas' : SECN.P) : SECN[k])}${k !== sec && secs.indexOf(k) > secs.indexOf(sec) ? ' ▸' : ''}${nw && k !== sec ? '<i class="mdot"></i>' : ''}</button>`; }).join('')}</div>` : '';
+    return `<div class="mapwrap">${base}${pins}</div>${sw}<div class="mapside"><div class="lbl">Vietos</div>${open.length} atrakinta · pilka žymė – jau aplankyta. Naujos vietos atsiranda tiriant.${secs.length > 1 ? ' Kitos miesto dalys – mygtukais viršuje.' : ''}</div>`;
   }
 
   function spotsOf(l) { return (l.spots || []).filter((s) => cond(s.when)); }
@@ -1258,7 +1275,7 @@
     votePick: (v) => votePick(v), voteAgree: (v) => { vt.a = [v, v]; vt.who = 2; voteRender(); }, voteAgain: () => { vt.a = null; vt.who = 0; voteRender(); },
     bPick: (k) => bPick(k), bClear: () => confirmBox('Nuimti visus siūlus nuo lentos?', () => { CS.board = []; bMsg = ''; closeModal(); renderView(); }),
     trvSkip: () => {},
-    players: (v) => { S.players = +v; save(); settings(); },
+    msec: (v) => { CS.msec = v; SND.play('paper2'); renderView(); },
     travelT: () => { S.travel = !S.travel; save(); settings(); },
     accBack: () => { if (acc.i) acc.i--; else acc = null; renderView(); },
     accRetry: () => { CS.tries++; save(); acc = null; closeModal(); tab('byla'); },

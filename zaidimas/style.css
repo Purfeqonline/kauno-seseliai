@@ -608,3 +608,16 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .hud .tabbtn svg{width:32px;height:32px}
 .hub .top h2{flex:0 1 330px}
 .wxh{position:absolute;left:24px;top:106px;font-size:17px;opacity:.8;pointer-events:none}
+/* žemėlapio dalys */
+.msecs{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;z-index:6;display:flex;gap:12px}
+.msecs .btn{position:relative;font-size:22px;padding:0 22px;height:62px;background:rgba(10,14,18,.88)}
+.msecs .btn.pri{background:var(--amber)}
+.msecs .mdot{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff4dc}
+
+/* žymės: galvutė tiksliai vietoje, pavadinimas – ten, kur netrukdo */
+.pin{width:76px;height:84px;display:block;gap:0}
+.pin .hd{position:absolute;left:0;top:0}
+.pin .ring{left:-10px;top:-10px}
+.pin .nm{position:absolute;margin:0;text-align:center;white-space:nowrap;padding:4px 0;font-size:21px;box-sizing:border-box;z-index:2}
+.msecs{top:auto;bottom:92px;left:24px;transform:none}
+.msecs .btn{font-size:19px;height:54px;padding:0 18px}

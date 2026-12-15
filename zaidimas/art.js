@@ -723,26 +723,21 @@
   /* =========================================================
      ŽEMĖLAPIAI
      ========================================================= */
-  ART.cityMap = function () {
-    // iliustruotas Kauno žemėlapis (img/s/map_kaunas.jpg) + švarūs užrašai virš jo
+  ART.MAPLAB = {"A": [["d", "Šilainiai", 373, 36], ["d", "Eiguliai", 1156, 20], ["d", "Vilijampolė", 498, 381], ["d", "Žaliakalnis", 871, 373], ["d", "Senamiestis", 604, 596], ["x", "Naujamiestis", 756, 519], ["d", "Dainava", 1333, 250], ["d", "Gričiupis", 1262, 458], ["d", "Aleksotas", 444, 772], ["d", "Šančiai", 1084, 803], ["d", "Petrašiūnai", 1529, 435], ["l", "Kauno pilis", 580, 545], ["l", "Rotušė", 585, 576], ["l", "Soboras", 830, 556], ["l", "Prisikėlimo bažnyčia", 908, 481], ["l", "Žalgirio arena", 843, 674], ["l", "Ąžuolynas", 1053, 473], ["w", "Nemunas", 249, 673], ["w", "Neris", 676, 250], ["w", "Nemunas", 738, 703]], "B": [["d", "Šančiai", 436, 258], ["d", "Žemieji Šančiai", 280, 419], ["d", "Panemunė", 560, 596], ["d", "Petrašiūnai", 1200, 59], ["d", "Aleksotas", 89, 504], ["l", "Pažaislis", 1120, 376], ["l", "Petrašiūnų kapinės", 773, 174], ["l", "Elektrinė", 871, 281], ["l", "Panemunės šilas", 827, 611], ["l", "Žalgirio arena", 176, 160], ["w", "Nemunas", 227, 312], ["w", "Nemunas", 671, 473], ["w", "Kauno marios", 1422, 619]]};
+  // tikras Kauno žemėlapis (seniūnijų ribos ir upės – OpenStreetMap duomenys), dvi dalys: A – centras, B – Šančiai, Panemunė, Petrašiūnai
+  ART.cityMap = function (sec) {
+    sec = sec === 'B' ? 'B' : 'A';
     const T = (t, x, y, o) => { o = o || {}; return `<text x="${x}" y="${y}" text-anchor="middle" font-family="${o.f || "'Playfair Display',serif"}" font-size="${o.s || 22}" font-weight="${o.w || 700}" ${o.i ? 'font-style="italic"' : ''} letter-spacing="${o.ls || 0}" fill="${o.c || '#e8dcc0'}" opacity="${o.o || 1}" stroke="#0b0f13" stroke-width="${o.sw || 5}" stroke-linejoin="round" paint-order="stroke" ${o.r ? `transform="rotate(${o.r} ${x} ${y})"` : ''}>${t}</text>`; };
-    let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">`;
-    s += `<image href="${ART.base}img/s/map_kaunas.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>`;
-    s += `<rect width="1600" height="900" fill="url(#mapvig)"/><defs><radialGradient id="mapvig" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`;
-    // rajonai
-    const D = { o: 0.78, s: 21, ls: 4, c: '#cfd6dc' };
-    for (const [n, x, y] of [['Šilainiai', 390, 170], ['Vilijampolė', 400, 345], ['Senamiestis', 690, 318], ['Naujamiestis', 1010, 458], ['Žaliakalnis', 1090, 168], ['Dainava', 1310, 282], ['Petrašiūnai', 1330, 405], ['Aleksotas', 560, 760], ['Šančiai', 820, 640], ['Panemunė', 1080, 760]]) s += T(n.toUpperCase(), x, y, D);
-    // vandenys
-    s += T('Nemunas', 250, 535, { i: 1, s: 26, w: 400, c: '#9cc0d6' }) + T('Nemunas', 1020, 560, { i: 1, s: 24, w: 400, c: '#9cc0d6' }) + T('Neris', 668, 150, { i: 1, s: 26, w: 400, c: '#9cc0d6', r: -70 }) + T('Kauno marios', 1470, 640, { i: 1, s: 32, w: 400, c: '#9cc0d6' });
-    // gatvės
-    const G = { f: "'Courier Prime',monospace", s: 16, w: 700, c: '#e3c349', o: 0.9, sw: 4 };
-    s += T('Laisvės al.', 930, 378, Object.assign({ r: -33 }, G)) + T('Savanorių pr.', 1290, 160, Object.assign({ r: -17 }, G)) + T('Raudondvario pl.', 170, 360, Object.assign({ r: 7 }, G)) + T('Pramonės pr.', 1150, 422, Object.assign({}, G));
-    // orientyrai
-    const L = (n, x, y, dy) => `<circle cx="${x}" cy="${y}" r="6" fill="#fff4dc" stroke="#0b0f13" stroke-width="3"/>` + T(n, x, y + (dy || 24), { f: "'Courier Prime',monospace", s: 15, w: 700, c: '#fff4dc', sw: 4 });
-    s += L('Kauno pilis', 596, 440, -14) + L('Rotušė', 762, 392) + L('Soboras', 1005, 288, -14) + L('Žalgirio arena', 840, 525) + L('Funikulierius', 610, 590) + L('Pažaislis', 1300, 455, -14);
+    let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="mapvig" cx="50%" cy="50%" r="75%"><stop offset="62%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>`;
+    s += `<image href="${ART.base}img/s/map_${sec}.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/><rect width="1600" height="900" fill="url(#mapvig)"/>`;
+    for (const [k, n, x, y] of ART.MAPLAB[sec]) {
+      if (k === 'd') s += T(n.toUpperCase(), x, y, { o: 0.85, s: 21, ls: 4, c: '#dfe4e8' });
+      else if (k === 'w') s += T(n, x, y, { i: 1, s: n.length > 8 ? 30 : 26, w: 400, c: '#a9cbe0' });
+      else s += `<circle cx="${x}" cy="${y}" r="6" fill="#fff4dc" stroke="#0b0f13" stroke-width="3"/>` + T(n, x, y + 24, { f: "'Courier Prime',monospace", s: 15, w: 700, c: '#fff4dc', sw: 4 });
+    }
     s += `<g transform="translate(1530,820)"><circle r="34" fill="#0d1216" fill-opacity=".8" stroke="#5a6a76" stroke-width="3"/><path d="M0,-28 L8,0 L0,28 L-8,0 Z" fill="#c0392b"/><text y="-38" text-anchor="middle" font-size="17" font-weight="700" fill="#cfd6dc" font-family="'Courier Prime',monospace">Š</text></g>`;
-    s += T('KAUNAS', 120, 865, { s: 34, w: 900, ls: 6, c: '#e8dcc0' });
-    s += '</svg>';
+    s += T('KAUNAS', 40, 870, { s: 30, w: 900, ls: 4, c: '#e8dcc0' }).replace('text-anchor="middle"', 'text-anchor="start"');
+    s += `<text x="1590" y="895" text-anchor="end" font-size="11" fill="#9aa" font-family="'Courier Prime',monospace">Ribos ir upės © OpenStreetMap</text></svg>`;
     return s;
   };
 
