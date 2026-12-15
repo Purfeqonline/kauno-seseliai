@@ -77,7 +77,7 @@
       if (CS.items.includes(id)) continue;
       const it = CUR.items[id]; if (!it) { console.warn('nėra daikto', id); continue; }
       CS.items.push(id); CS.flags['i:' + id] = 1; CS.dots.items = 1; SND.play('item');
-      toast(it.i, '<b>Naujas įkaltis:</b> ' + esc(it.n));
+      if (!(sub && sub.type === 'loc' && document.getElementById('mono'))) toast(it.i, '<b>Naujas įkaltis:</b> ' + esc(it.n));
     }
   }
   function apply(fx) {
@@ -174,6 +174,8 @@
           <div class="lbl" style="margin-top:18px">Pultelis</div>Paspauskite bet kurį mygtuką: <b id="dkey" class="amber">—</b>
           <div class="lbl" style="margin-top:18px">Lietuviškos raidės</div>
           <div style="font-family:var(--px)">${L}</div><div>${L}</div><div class="mono">${L}</div><div class="hand" style="font-size:34px">${L}</div>
+          <div class="lbl" style="margin-top:18px">Ženkliukai (turi būti ne kvadratėliai)</div>
+          <div style="font-family:var(--px);font-size:30px">◂ ▸ ✓ ▶ ▲ ▼ ★ ☆ ● ◆ › ⌫ ✕</div><div style="font-size:30px">◂ ▸ ✓ ▶ ▲ ▼ ★ ☆ ● ◆ › ⌫ ✕</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:20px">
           <div class="panel" style="padding:20px;display:flex;gap:20px;align-items:center">
@@ -410,7 +412,7 @@
     checkTriggers();
   }
   function gainHtml(ids) {
-    return (ids || []).map((g) => { const it = CUR.items[g]; return it ? `<div class="gain">${ART.icon(it.i)}＋ ${esc(it.n)}${it.tool ? ' <small>(naudokite iš juostos apačioje)</small>' : ''}</div>` : ''; }).join('');
+    return (ids || []).map((g) => { const it = CUR.items[g]; return it ? `<div class="gain">${ART.icon(it.i)}+ ${esc(it.n)}${it.tool ? ' <small>(naudokite iš juostos apačioje)</small>' : ''}</div>` : ''; }).join('');
   }
   function doSpot(sid, codeOk, askCode) {
     if (typing) finishTyping();
@@ -423,7 +425,7 @@
     if (hold) {
       const alt = s.uses && s.uses[hold];
       if (s.need === hold && !has(ukey)) { CS.flags[ukey] = 1; used = true; SND.play(s.useSfx || (it.light ? 'click' : 'item')); if (!it.light) hold = null; }
-      else if (alt) { const k2 = `${ukey}.${hold}`; const f = !has(k2); CS.flags[k2] = 1; if (f) { apply(alt); SND.play(alt.sfx || 'reveal', { vol: 0.6 }); } if (!it.light) hold = null; refreshScene(); mono(alt.text, gainHtml(f ? alt.give : null) + (alt.zoom ? `<div class="row"><button class="btn sm ghost" data-a="loc" data-v="${alt.zoom}">🔍 Apžiūrėti iš arčiau</button></div>` : '')); checkTriggers(); save(); return; }
+      else if (alt) { const k2 = `${ukey}.${hold}`; const f = !has(k2); CS.flags[k2] = 1; if (f) { apply(alt); SND.play(alt.sfx || 'reveal', { vol: 0.6 }); } if (!it.light) hold = null; refreshScene(); mono(alt.text, gainHtml(f ? alt.give : null) + (alt.zoom ? `<div class="row"><button class="btn sm ghost" data-a="loc" data-v="${alt.zoom}">${ART.icon('magnifier')} Apžiūrėti iš arčiau</button></div>` : '')); checkTriggers(); save(); return; }
       else if (!it.light) { SND.play('wrong'); mono(pick(WRONG)); return; }
     }
     if (l.dark && !isLight() && !s.lit) { SND.play('click'); mono(s.darkText || pick(DARKL)); return; }
@@ -439,7 +441,7 @@
     CS.flags[key] = 1;
     if (first) apply(s);
     refreshScene();
-    const acts = gainHtml(first ? s.give : null) + `<div class="row">${s.media ? mediaBtn(s.media) : ''}${s.zoom ? `<button class="btn sm ghost" data-a="loc" data-v="${s.zoom}">🔍 Apžiūrėti iš arčiau</button>` : ''}</div>`;
+    const acts = gainHtml(first ? s.give : null) + `<div class="row">${s.media ? mediaBtn(s.media) : ''}${s.zoom ? `<button class="btn sm ghost" data-a="loc" data-v="${s.zoom}">${ART.icon('magnifier')} Apžiūrėti iš arčiau</button>` : ''}</div>`;
     mono((used && s.useText ? s.useText + ' ' : '') + s.text, acts);
     if (first) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'paper2'));
     if (btn && lastInput === 'key') { const b2 = document.querySelector(`.hot2[data-v="${sid}"]`); if (b2) setKF(b2); }
@@ -461,7 +463,7 @@
 
   function vPeople() {
     const ps = CUR.people.filter((p) => CS.known.includes(p.id));
-    const where = (p) => { if (!p.at) return ''; const r = whereIs(p); if (r) { const l = CUR._l[r.loc]; return `<div class="wh">📍 ${esc(l ? l.name : '')}</div>`; } return `<div class="wh gone">${esc(goneText(p))}</div>`; };
+    const where = (p) => { if (!p.at) return ''; const r = whereIs(p); if (r) { const l = CUR._l[r.loc]; return `<div class="wh">${esc(l ? l.name : '')}</div>`; } return `<div class="wh gone">${esc(goneText(p))}</div>`; };
     return `<div class="people scroll">${ps.map((p) => `<button class="pcard" data-a="person" data-v="${p.id}">${has('m:' + p.id) ? '' : '<span class="badge">NAUJAS</span>'}<div class="ph">${ART.face(p, p.base || 'calm')}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)}</div>${where(p)}</button>`).join('')}</div>`;
   }
 
@@ -635,7 +637,7 @@
       return ta - tb;
     });
     const other = CS.facts.filter((f) => !/^\d{1,2}:\d{2}/.test(f.t));
-    const row = (f) => { const m = f.t.match(/^(\d{1,2}:\d{2})\s*[–-]?\s*(.*)$/); return `<div class="note ${f.n ? 'new' : ''}"><span class="tm">${m ? m[1] : '•'}</span><span>${fmt(m ? m[2] : f.t)}</span></div>`; };
+    const row = (f) => { const m = f.t.match(/^(\d{1,2}:\d{2})\s*[–-]?\s*(.*)$/); return `<div class="note ${f.n ? 'new' : ''} ${m ? '' : 'nt'}"><span class="tm">${m ? m[1] : '•'}</span><span>${fmt(m ? m[2] : f.t)}</span></div>`; };
     return `<div class="notes"><div class="panel scroll" style="padding:20px 28px"><div class="lbl">Laiko juosta</div>${tl.map(row).join('') || '<div class="dim">Kol kas tuščia.</div>'}</div>
       <div class="panel scroll" style="padding:20px 28px"><div class="lbl">Faktai ir pastebėjimai</div>${other.map(row).join('') || '<div class="dim">Kol kas tuščia.</div>'}</div></div>`;
   }
@@ -959,7 +961,7 @@
 
   /* ---------- telefonas: skaitmeniniai įkalčiai per QR ---------- */
   function mediaUrl(k) { const o = /^https?:/.test(location.protocol) && !/localhost|127\.0/.test(location.host) ? location.origin : ((GAME.config && GAME.config.url) || 'https://d.pivor.lt'); return `${o}/m?k=${encodeURIComponent(k)}`; }
-  function mediaBtn(k) { const m = CUR.media && CUR.media[k]; if (!m) return ''; const seen = has('q:' + k); return `<button class="btn ${seen ? '' : 'pri'} mbtn" data-a="media" data-v="${k}">📱 ${seen ? 'Vėl atidaryti telefone' : esc(m.btn || 'Peržiūrėti telefonu')}</button>`; }
+  function mediaBtn(k) { const m = CUR.media && CUR.media[k]; if (!m) return ''; const seen = has('q:' + k); return `<button class="btn ${seen ? '' : 'pri'} mbtn" data-a="media" data-v="${k}">${ART.icon('phone')} ${seen ? 'Vėl atidaryti telefone' : esc(m.btn || 'Peržiūrėti telefonu')}</button>`; }
   let mediaT = null;
   // Pirmiausia – telefonas (QR). Jei per 10 s nepavyksta, atsiranda galimybė peržiūrėti televizoriuje.
   function mediaModal(k) {
@@ -967,7 +969,7 @@
     const qr = window.QR ? QR.svg(mediaUrl(k), 430) : '';
     const seen = has('q:' + k);
     modal(`<div class="mbox qrm" style="width:1300px"><div class="qrw">${qr}</div><div class="qrt"><div class="lbl">Skaitmeninis įkaltis</div><h3>${esc(m.title)}</h3><p>${fmt(m.tv || 'Nuskenuokite kodą telefono kamera – įkaltis atsidarys telefone. Pirmą kartą telefonas paprašys to paties PIN.')}</p><div class="dim sm">${esc(mediaUrl(k).replace(/^https?:\/\//, ''))}</div>
-      <div class="qrtv ${seen ? '' : 'hidden'}" id="qrtv"><span>Nepavyksta su telefonu?</span><button class="btn sm" data-a="mediaTv" data-v="${k}">📺 Rodyti ekrane</button></div>
+      <div class="qrtv ${seen ? '' : 'hidden'}" id="qrtv"><span>Nepavyksta su telefonu?</span><button class="btn sm" data-a="mediaTv" data-v="${k}">Rodyti ekrane</button></div>
       <div class="row end" style="margin-top:auto">${seen ? '' : `<button class="btn pri" data-a="mediaDone" data-v="${k}" data-first="1">Peržiūrėjome ✓</button>`}<button class="btn" data-a="closeModal">Uždaryti</button></div></div></div>`);
     clearTimeout(mediaT);
     if (!seen) mediaT = setTimeout(() => { const e = document.getElementById('qrtv'); if (e) { e.classList.remove('hidden'); e.classList.add('show'); } }, 10000);
@@ -1027,7 +1029,7 @@
     ask,
     showPick: () => {
       if (!CS.items.length) { toast('bag', 'Įkalčių dar neturite.'); return; }
-      modal(`<div class="mbox" style="width:1500px"><h3>Ką parodyti?</h3><div class="pick scroll">${CS.items.map((id) => { const x = CUR.items[id]; const sh = has(`x:${dlg.pid}.${id}`); return `<button class="itm" data-a="showItem" data-v="${id}">${ART.icon(x.i)}<span>${sh ? '✓ ' : ''}${esc(x.n)}</span></button>`; }).join('')}</div><div class="row end"><button class="btn" data-a="closeModal">Atšaukti</button></div></div>`);
+      modal(`<div class="mbox" style="width:1500px"><h3>Ką parodyti?</h3><div class="pick scroll">${CS.items.filter((id) => !(CUR.items[id] || {}).tool).map((id) => { const x = CUR.items[id]; const sh = has(`x:${dlg.pid}.${id}`); return `<button class="itm" data-a="showItem" data-v="${id}">${ART.icon(x.i)}<span>${sh ? '✓ ' : ''}${esc(x.n)}</span></button>`; }).join('')}</div><div class="row end"><button class="btn" data-a="closeModal">Atšaukti</button></div></div>`);
     },
     showItem,
     item: (id) => { selItem = id; renderView(); const b = stage.querySelector(`.itm[data-v="${id}"]`); if (b && lastInput === 'key') setKF(b); },

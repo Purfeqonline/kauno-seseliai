@@ -1,9 +1,10 @@
+@font-face{font-family:KSSym;src:url(fonts/ks-symbols.woff) format('woff');unicode-range:U+2022,U+2039,U+203A,U+2190-21FF,U+2212,U+2300-23FF,U+25A0-25FF,U+2600-26FF,U+2700-27BF,U+27F2-27F3;font-display:block}
 /* KAUNO ŠEŠĖLIAI — bylos dokumentai. A4 = 794×1123 px @96dpi.
    Stilius: šiuolaikinė kriminalinė policija × vintažinis detektyvų archyvas.
    Spausdinama ant kreminio popieriaus, todėl spausdinant (.pr) lapas be fono – dažomos tik linijos, tekstas ir nuotraukos. */
 .page{--ink:#1f1b16;--ink2:#4a4237;--red:#8b1e1e;--rule:#b6a888;--hand:#253457;--paper:#efe5cf;
   width:794px;height:1123px;color:var(--ink);position:relative;overflow:hidden;padding:46px 56px 62px;box-sizing:border-box;
-  font-family:'Courier Prime','Courier New',monospace;font-size:14px;line-height:1.45;text-align:left;user-select:text;
+  font-family:'Courier Prime','Courier New',KSSym,monospace;font-size:14px;line-height:1.45;text-align:left;user-select:text;
   background:var(--paper);
   background-image:radial-gradient(ellipse at 50% 45%,rgba(255,250,235,.55),rgba(255,250,235,0) 62%),radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 70%,rgba(110,80,40,.18) 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='240' height='240' filter='url(%23f)'/></svg>");
@@ -11,7 +12,7 @@
 .page.pr{background:none;box-shadow:none}
 .page *{box-sizing:border-box}
 .page b{font-weight:700}
-.page .hand{font-family:'Caveat',cursive;color:var(--hand)}
+.page .hand{font-family:'Caveat',KSSym,cursive;color:var(--hand)}
 
 /* antraštė su ženklu */
 .page .dh{display:flex;align-items:center;gap:14px;padding-bottom:9px;margin-bottom:14px;border-bottom:1px solid var(--ink);box-shadow:0 3px 0 -2px var(--ink)}
@@ -23,7 +24,7 @@
 .page .dh .org i{font-style:normal;font-size:10px;letter-spacing:1.5px;color:var(--ink2)}
 .page .dh .no{font-size:11.5px;line-height:1.35;text-align:right;border:1.5px solid var(--ink);padding:4px 9px;letter-spacing:.5px}
 .page .dh .no b{display:block;font-size:13px;letter-spacing:1px}
-.page h1{font-family:'Courier Prime',monospace;font-weight:700;font-size:21px;line-height:1.2;letter-spacing:1.6px;text-transform:uppercase;margin:2px 0 4px}
+.page h1{font-family:'Courier Prime',KSSym,monospace;font-weight:700;font-size:21px;line-height:1.2;letter-spacing:1.6px;text-transform:uppercase;margin:2px 0 4px}
 .page .sub{font-size:12.5px;color:var(--red);margin-bottom:12px;letter-spacing:.4px}
 .page .df{position:absolute;left:56px;right:56px;bottom:24px;display:flex;justify-content:space-between;gap:20px;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#6d6252;border-top:1px solid var(--rule);padding-top:5px}
 
@@ -35,7 +36,7 @@
 .page .body h3{font-size:12px;text-transform:uppercase;letter-spacing:2px;margin:12px 0 3px;color:var(--red)}
 .page .concl{margin-top:12px;padding:9px 12px;border:1.5px solid var(--ink);border-left-width:5px}
 .page .sign{margin-top:20px;display:flex;align-items:flex-end;gap:18px;font-size:12px;color:var(--ink2);position:relative}
-.page .sign i{font-family:'Caveat',cursive;font-style:normal;font-size:30px;color:var(--hand);border-bottom:1px solid var(--ink2);padding:0 22px;line-height:1}
+.page .sign i{font-family:'Caveat',KSSym,cursive;font-style:normal;font-size:30px;color:var(--hand);border-bottom:1px solid var(--ink2);padding:0 22px;line-height:1}
 .page .seal{position:absolute;left:250px;top:-36px;width:92px;height:92px;color:var(--red);opacity:.72;transform:rotate(-14deg)}
 .page .seal svg{width:92px;height:92px}
 
@@ -55,10 +56,10 @@
 .page .pf .img{width:100%;overflow:hidden;background:#111;position:relative}
 .page .pf .img::after{content:'';position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%);pointer-events:none}
 .page .pf .img svg{width:100%;height:100%;display:block}
-.page .pf .cap{font-family:'Caveat',cursive;color:var(--hand);font-size:18.5px;line-height:1.08;margin-top:7px;padding:0 2px}
-.page .pf .cap b{font-family:'Courier Prime',monospace;font-size:11px;color:var(--ink);letter-spacing:1px;margin-right:4px}
+.page .pf .cap{font-family:'Caveat',KSSym,cursive;color:var(--hand);font-size:18.5px;line-height:1.08;margin-top:7px;padding:0 2px}
+.page .pf .cap b{font-family:'Courier Prime',KSSym,monospace;font-size:11px;color:var(--ink);letter-spacing:1px;margin-right:4px}
 .page .ph.cctv .pf{background:#f4f2ec}
-.page .ph.cctv .pf .cap{font-family:'Courier Prime',monospace;color:var(--ink);font-size:11.5px;line-height:1.35}
+.page .ph.cctv .pf .cap{font-family:'Courier Prime',KSSym,monospace;color:var(--ink);font-size:11.5px;line-height:1.35}
 /* sąvaržėlė */
 .page .clip{position:absolute;top:-22px;width:26px;height:64px;z-index:5;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35))}
 .page .clip svg{width:26px;height:64px;display:block}
@@ -72,7 +73,7 @@
 /* įkalčio numerio kortelė */
 .page .evn{position:absolute;right:-12px;bottom:34px;z-index:6;background:#f3c234;color:#111;font-weight:700;font-size:12px;letter-spacing:1px;padding:2px 7px 1px;border:1px solid rgba(0,0,0,.35);transform:rotate(5deg);box-shadow:1px 2px 2px rgba(0,0,0,.25)}
 .page .evn small{display:block;font-size:7px;letter-spacing:1.5px;font-weight:400}
-.page .pnote{margin-top:12px;font-family:'Caveat',cursive;font-size:22px;color:var(--hand);line-height:1.15}
+.page .pnote{margin-top:12px;font-family:'Caveat',KSSym,cursive;font-size:22px;color:var(--hand);line-height:1.15}
 
 /* asmenų kortelės */
 .page .profs{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
@@ -97,9 +98,9 @@
 
 /* telefono ekrano kopija */
 .page .phone{width:400px;margin:4px auto 0;border:9px solid #24211d;border-radius:26px;background:#fbfaf6;padding:12px 12px 16px}
-.page .phone .ptop{text-align:center;font-weight:700;font-size:13px;padding-bottom:6px;border-bottom:1px solid #d6d0c2;margin-bottom:8px;font-family:'IBM Plex Sans',sans-serif}
-.page .phone .day{text-align:center;font-size:11px;color:#777;margin:8px 0;font-family:'IBM Plex Sans',sans-serif}
-.page .bub{max-width:78%;padding:6px 10px;border-radius:12px;margin:5px 0;font-size:12.8px;line-height:1.32;position:relative;clear:both;font-family:'IBM Plex Sans',sans-serif}
+.page .phone .ptop{text-align:center;font-weight:700;font-size:13px;padding-bottom:6px;border-bottom:1px solid #d6d0c2;margin-bottom:8px;font-family:'IBM Plex Sans',KSSym,sans-serif}
+.page .phone .day{text-align:center;font-size:11px;color:#777;margin:8px 0;font-family:'IBM Plex Sans',KSSym,sans-serif}
+.page .bub{max-width:78%;padding:6px 10px;border-radius:12px;margin:5px 0;font-size:12.8px;line-height:1.32;position:relative;clear:both;font-family:'IBM Plex Sans',KSSym,sans-serif}
 .page .bub.in{background:#ece8de;float:left;border-bottom-left-radius:3px}
 .page .bub.out{background:#d9e3ee;float:right;border-bottom-right-radius:3px}
 .page .bub span{display:block;font-size:9.5px;opacity:.65;text-align:right;margin-top:2px}
@@ -111,29 +112,29 @@
 .page .letter.lined{background:#fbf8ef repeating-linear-gradient(transparent 0 33px,#c4d2df 33px 34px);background-position:0 18px}
 .page .letter.plain{background:#fbf8ef}
 .page .letter.kraft{background:#e2d2ae}
-.page .letter.hand .lb{font-family:'Caveat',cursive;font-size:26px;line-height:34px;color:var(--hand)}
+.page .letter.hand .lb{font-family:'Caveat',KSSym,cursive;font-size:26px;line-height:34px;color:var(--hand)}
 .page .letter.typed .lb{font-size:14.5px;line-height:1.55}
 .page .letter .lh{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:14px}
 .page .letter .ld{text-align:right;font-size:13px;margin-bottom:10px}
-.page .letter.hand .ld{font-family:'Caveat',cursive;font-size:25px;color:var(--hand)}
+.page .letter.hand .ld{font-family:'Caveat',KSSym,cursive;font-size:25px;color:var(--hand)}
 .page .letter .lt{font-weight:700;font-size:16px;margin-bottom:12px;text-align:center;letter-spacing:1px}
-.page .letter.hand .lt{font-family:'Caveat',cursive;font-size:30px;color:var(--hand)}
+.page .letter.hand .lt{font-family:'Caveat',KSSym,cursive;font-size:30px;color:var(--hand)}
 .page .letter .ls{margin-top:22px;text-align:right}
-.page .letter.hand .ls{font-family:'Caveat',cursive;font-size:30px;color:var(--hand)}
+.page .letter.hand .ls{font-family:'Caveat',KSSym,cursive;font-size:30px;color:var(--hand)}
 .page .letter .lp{margin-top:18px;font-size:13px}
-.page .letter.hand .lp{font-family:'Caveat',cursive;font-size:24px;color:var(--hand)}
+.page .letter.hand .lp{font-family:'Caveat',KSSym,cursive;font-size:24px;color:var(--hand)}
 .page .evtag{position:absolute;right:46px;top:18px;z-index:6;background:#f3c234;color:#111;font-weight:700;font-size:12px;letter-spacing:1px;padding:3px 9px;transform:rotate(3deg);box-shadow:1px 2px 3px rgba(0,0,0,.25)}
 
 /* laikraštis */
 .page .news{position:absolute;inset:40px 50px 64px;background:#f4efe1;padding:24px 28px;box-shadow:2px 4px 14px rgba(40,25,5,.22);transform:rotate(.5deg)}
-.page .news .mast{font-family:'Playfair Display',serif;font-weight:900;font-size:42px;text-align:center;border-bottom:4px double #222;letter-spacing:2px}
-.page .news .nd{text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:4px 0;border-bottom:1px solid #222;margin-bottom:12px;font-family:'IBM Plex Sans',sans-serif}
-.page .news h1{font-family:'Playfair Display',serif;font-size:32px;text-transform:none;letter-spacing:0}
-.page .news h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:400;font-size:18px;margin:0 0 12px}
+.page .news .mast{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:42px;text-align:center;border-bottom:4px double #222;letter-spacing:2px}
+.page .news .nd{text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:4px 0;border-bottom:1px solid #222;margin-bottom:12px;font-family:'IBM Plex Sans',KSSym,sans-serif}
+.page .news h1{font-family:'Playfair Display',KSSym,serif;font-size:32px;text-transform:none;letter-spacing:0}
+.page .news h2{font-family:'Playfair Display',KSSym,serif;font-style:italic;font-weight:400;font-size:18px;margin:0 0 12px}
 .page .news figure{margin:0 0 12px}.page .news figure .img{height:290px;overflow:hidden;filter:grayscale(1) contrast(1.05)}
 .page .news figure .img svg{width:100%;height:100%}
-.page .news figcaption{font-size:11px;font-style:italic;margin-top:4px;font-family:Georgia,serif}
-.page .news .cols{columns:2;column-gap:22px;font-family:Georgia,serif;font-size:13.5px;line-height:1.5;text-align:justify}
+.page .news figcaption{font-size:11px;font-style:italic;margin-top:4px;font-family:Georgia,KSSym,serif}
+.page .news .cols{columns:2;column-gap:22px;font-family:Georgia,KSSym,serif;font-size:13.5px;line-height:1.5;text-align:justify}
 .page .news .cols p{margin:0 0 8px}
 
 /* užrašų knygelė */
@@ -157,8 +158,8 @@
 .page .rcpt .rf{text-align:center;border-top:1px dashed #777;margin-top:10px;padding-top:8px;font-size:12px}
 .page .cardsx{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;padding-top:22px}
 .page .biz{width:340px;height:196px;background:#fdfcf8;box-shadow:2px 4px 10px rgba(40,25,5,.22);padding:20px 22px;position:relative;transform:rotate(-1deg)}
-.page .biz .bzn{font-family:'Playfair Display',serif;font-weight:900;font-size:21px}
-.page .biz .bzr{font-size:12px;color:#666;margin-bottom:14px;font-family:'IBM Plex Sans',sans-serif}
+.page .biz .bzn{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:21px}
+.page .biz .bzr{font-size:12px;color:#666;margin-bottom:14px;font-family:'IBM Plex Sans',KSSym,sans-serif}
 .page .biz .bzc{font-size:12.5px}
 .page .biz .bzb{position:absolute;right:16px;bottom:10px;font-size:24px;transform:rotate(-4deg)}
 .page .sticky{width:270px;min-height:230px;background:#f2df86;padding:22px;font-size:27px;line-height:1.15;color:#222;box-shadow:2px 5px 10px rgba(40,25,5,.25);transform:rotate(-2deg)}
@@ -169,10 +170,10 @@
 
 /* paieškos plakatas */
 .page .poster{position:absolute;inset:40px 50px 64px;border:6px solid var(--red);display:flex;flex-direction:column;align-items:center;padding:22px 30px;text-align:center;background:rgba(255,253,246,.0)}
-.page .pst{font-family:'Playfair Display',serif;font-weight:900;font-size:62px;color:var(--red);letter-spacing:4px;line-height:1}
+.page .pst{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:62px;color:var(--red);letter-spacing:4px;line-height:1}
 .page .psp{width:300px;height:360px;margin:18px 0 12px;border:3px solid #222;overflow:hidden}
 .page .psp svg,.page .psp img{width:300px;height:360px}
-.page .psn{font-family:'Playfair Display',serif;font-weight:900;font-size:38px}
+.page .psn{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:38px}
 .page .psl{font-size:17px;line-height:1.5;margin-top:10px}
 .page .psf{margin-top:auto;font-size:21px;font-weight:700;color:var(--red)}
 
@@ -210,7 +211,7 @@
 .page .jt{position:relative;overflow:hidden;outline:0.4mm dashed #555;outline-offset:2.5mm;background:#ddd}
 .page .jf{position:absolute}
 .page .jf img{width:100%;height:100%;display:block;image-rendering:pixelated}
-.page .jm{position:absolute;font-family:'IBM Plex Sans',sans-serif;font-weight:700;padding:0 1mm;white-space:nowrap;line-height:1.1}
+.page .jm{position:absolute;font-family:'IBM Plex Sans',KSSym,sans-serif;font-weight:700;padding:0 1mm;white-space:nowrap;line-height:1.1}
 .page .evtag{top:40px}
 .page.pr .planbox{background:none}
 .page.pr .planbox svg{filter:invert(.93) hue-rotate(180deg) saturate(.35) sepia(.25) contrast(1.1)}

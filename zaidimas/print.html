@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="docs.css">
 <style>
+@font-face{font-family:KSSym;src:url(fonts/ks-symbols.woff) format('woff');unicode-range:U+2022,U+2039,U+203A,U+2190-21FF,U+2212,U+2300-23FF,U+25A0-25FF,U+2600-26FF,U+2700-27BF,U+27F2-27F3;font-display:block}
+
 @page{size:A4;margin:0}
 html,body{margin:0;padding:0;background:#777}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -18,7 +20,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page.setup table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .page.setup td,.page.setup th{border:1px solid #bbb;padding:5px 8px;text-align:left}
 .labels{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-top:10px}
-.lab{border:3px dashed #555;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'Courier Prime',monospace}
+.lab{border:3px dashed #555;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'Courier Prime',KSSym,monospace}
 .lab b{font-size:44px;line-height:1}
 .lab span{font-size:13px;letter-spacing:1px}
 .lab i{font-size:10px;text-align:center;color:#8a1f1f;font-style:normal;font-weight:700}

@@ -8,6 +8,8 @@
 <title>Skaitmeninis įkaltis</title>
 <link rel="stylesheet" href="/fonts.css">
 <style>
+@font-face{font-family:KSSym;src:url(/fonts/ks-symbols.woff) format('woff');unicode-range:U+2022,U+2039,U+203A,U+2190-21FF,U+2212,U+2300-23FF,U+25A0-25FF,U+2600-26FF,U+2700-27BF,U+27F2-27F3;font-display:block}
+
 :root{--bg:#0b0d10;--card:#14181c;--ink:#e9e3d3;--dim:#9a9488;--amber:#e3a849;--red:#b3362e;--line:#262c31}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -22,11 +24,11 @@ h1{font:700 22px/1.25 'Courier Prime',monospace;letter-spacing:1px;text-transfor
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 video,img.ph{width:100%;display:block;border-radius:8px;background:#000;image-rendering:pixelated}
 audio{width:100%;margin-top:8px}
-.note{font-family:'Caveat',cursive;font-size:22px;line-height:1.2;color:#c8d3e8;margin:10px 2px 0}
+.note{font-family:'Caveat',KSSym,cursive;font-size:22px;line-height:1.2;color:#c8d3e8;margin:10px 2px 0}
 .hint{font-size:13px;color:var(--dim);margin-top:18px;border-top:1px dashed var(--line);padding-top:12px}
 button{font:inherit;color:var(--ink);background:#1e252b;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
 button.on{border-color:var(--amber);color:var(--amber)}
-.tr{display:none;margin-top:10px;font-family:'Courier Prime',monospace;font-size:14px;white-space:pre-wrap;color:#cfc8b8}
+.tr{display:none;margin-top:10px;font-family:'Courier Prime',KSSym,monospace;font-size:14px;white-space:pre-wrap;color:#cfc8b8}
 .tr.on{display:block}
 .wave{display:flex;align-items:center;gap:3px;height:56px;margin:6px 0}
 .wave i{flex:1;background:#3a4650;border-radius:2px}
