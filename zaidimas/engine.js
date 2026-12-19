@@ -150,7 +150,15 @@
     // tardytojo užrašinė: teiginiai (melagiai juos prisimena), pagauti melai, sezono keistenybės
     for (const c of [].concat(fx.claim || [])) { if (!CS.claims) CS.claims = []; if (!CS.claims.some((x) => x.p === c.p && x.id === c.id)) { CS.claims.push({ p: c.p, id: c.id, t: c.t, n: 1 }); CS.flags[`claim:${c.p}.${c.id}`] = 1; CS.dots.notes = 1; } }
     for (const k of [].concat(fx.catch || [])) { CS.flags['caught:' + k] = 1; const c = (CS.claims || []).find((x) => x.p + '.' + x.id === k); if (c && !c.lie) { c.lie = 1; c.n = 1; CS.dots.notes = 1; toast('note', '<b>Prieštaravimas užrašinėje:</b> ' + esc((person(c.p) || {}).name || c.p)); } }
+    for (const m of [].concat(fx.push || [])) phonePush(m);
     for (const k of [].concat(fx.sym || [])) { if (!S.syms) S.syms = {}; if (!S.syms[k]) { S.syms[k] = { c: CUR.id, n: 1 }; CS.dots.notes = 1; toast('note', '<b>Keistenybė:</b> ' + esc(((GAME.symbols || {})[k] || {}).n || 'pažymėta užrašinėje')); } }
+  }
+  // Telefono pranešimas (iPhone programėlė /telefonas). m = { id, title, body, k } – k: skaitmeninio įkalčio raktas (/m?k=…)
+  function phonePush(m) {
+    if (!m || !CS) return; const f = 'push:' + (m.id || m.k || m.body); if (CS.flags[f]) return; CS.flags[f] = 1;
+    if (location.protocol !== 'https:') return;
+    const url = m.url || (m.k ? '/m?k=' + encodeURIComponent(m.k) : '/telefonas');
+    try { fetch('api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ send: { title: m.title || 'Kauno šešėliai', body: m.body || '', url, tag: m.id || 'ks' } }), keepalive: true }).then((r) => { if (!r.ok && r.status !== 503) logErr('Telefono pranešimas: HTTP ' + r.status); }, () => {}); } catch (e) { /* */ }
   }
   function checkTriggers(silent) {
     let loop = 0, changed = true;
@@ -160,7 +168,7 @@
         if (!CS.envAvail.includes(e.id) && cond(e.when)) { CS.envAvail.push(e.id); CS.dots.envs = 1; pendingEnv.push(e.id); changed = true; }
       }
       for (const m of (CUR.messages || [])) {
-        if (!CS.msgs.includes(m.id) && cond(m.when)) { CS.msgs.push(m.id); CS.dots.byla = 1; const p = person(m.from); if (!silent) { toast(null, '<b>Žinutė:</b> ' + esc(p ? p.name : m.from), p); SND.play('phone'); } changed = true; if (m.fx) apply(m.fx); }
+        if (!CS.msgs.includes(m.id) && cond(m.when)) { CS.msgs.push(m.id); if (m.push) phonePush(Object.assign({ id: 'msg_' + m.id }, m.push)); CS.dots.byla = 1; const p = person(m.from); if (!silent) { toast(null, '<b>Žinutė:</b> ' + esc(p ? p.name : m.from), p); SND.play('phone'); } changed = true; if (m.fx) apply(m.fx); }
       }
       for (const p of (CUR.people || [])) {
         if (!CS.known.includes(p.id) && cond(p.when)) { CS.known.push(p.id); CS.dots.people = 1; if (!silent && p.when) toast(null, '<b>Naujas asmuo:</b> ' + esc(p.name), p); changed = true; }

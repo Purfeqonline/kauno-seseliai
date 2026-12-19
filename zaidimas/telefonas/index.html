@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Šešėliai">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/app/icon180.png">
+<title>Kauno šešėliai · telefonas</title>
+<link rel="stylesheet" href="/fonts.css">
+<style>
+:root{--bg:#0b0d10;--card:#14181c;--ink:#e9e3d3;--dim:#9a9488;--amber:#e3a849;--line:#262c31;--ok:#7fb069;--bad:#e06b5f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1a2026 0,var(--bg) 70%)}
+main{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+h1{font:700 22px/1.25 'Courier Prime',monospace;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px}
+.sub{font:13px 'Courier Prime',monospace;color:var(--amber);margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card b{display:block;margin-bottom:4px}
+ol{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+button{font:inherit;font-weight:600;color:#14181c;background:var(--amber);border:0;border-radius:12px;padding:14px 16px;min-height:50px;width:100%;margin-top:10px}
+button.sec{background:#1e252b;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.st{margin-top:10px;font-size:14px;color:var(--dim)}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.ico{width:64px;height:64px;border-radius:14px;image-rendering:pixelated;float:right;margin-left:12px}
+</style>
+</head>
+<body>
+<main>
+  <img class="ico" src="/img/app/icon192.png" alt="">
+  <h1>Kauno šešėliai</h1>
+  <div class="sub">Detektyvo telefonas</div>
+
+  <div class="card" id="install">
+    <b>1. Įsidėkite į pradžios ekraną</b>
+    iPhone pranešimus rodo tik iš programėlės pradžios ekrane:
+    <ol><li>Safari apačioje paspauskite <b style="display:inline">Bendrinti</b> (kvadratas su rodykle).</li>
+    <li>Pasirinkite <b style="display:inline">„Į pradžios ekraną“</b> („Add to Home Screen“).</li>
+    <li>Atidarykite „Šešėliai“ iš pradžios ekrano ir vieną kartą įveskite PIN.</li></ol>
+  </div>
+
+  <div class="card">
+    <b>2. Įjunkite pranešimus</b>
+    Kai žaidime paskambins ar parašys veikėjas, telefonas suskambės. Paspaudus pranešimą atsidarys įrašas.
+    <button id="on">Įjungti pranešimus</button>
+    <button id="test" class="sec" disabled>Bandomasis pranešimas</button>
+    <div class="st" id="st"></div>
+  </div>
+
+  <div class="card"><b>Pastaba</b>Telefonas nieko nesako apie bylų sprendimus – tik praneša, kad žaidime atsirado naujas įkaltis.</div>
+</main>
+<script>
+(function () {
+  var st = document.getElementById('st'), on = document.getElementById('on'), test = document.getElementById('test');
+  var say = function (t, k) { st.textContent = t; st.className = 'st ' + (k || ''); };
+  var standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var iOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+  if (standalone) document.getElementById('install').style.display = 'none';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    on.disabled = true;
+    say(iOS && !standalone ? 'Pirmiausia įsidėkite puslapį į pradžios ekraną (1 žingsnis) ir atidarykite iš ten.' : 'Ši naršyklė pranešimų nepalaiko (iPhone reikia iOS 16.4 ar naujesnės).', 'bad');
+    return;
+  }
+  var b64 = function (s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; };
+  var reg = navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  reg.then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { if (s) { say('Pranešimai įjungti ✓', 'ok'); test.disabled = false; on.textContent = 'Įjungti iš naujo'; } });
+  on.onclick = function () {
+    on.disabled = true; say('Jungiama…');
+    var key;
+    fetch('/api/push', { cache: 'no-store' }).then(function (r) { if (r.status === 401) throw new Error('Įveskite PIN: atidarykite pagrindinį puslapį ir grįžkite.'); return r.json(); })
+      .then(function (j) { if (!j.ready) throw new Error('Serveryje dar neparuošta pranešimų saugykla.'); key = j.key; return Notification.requestPermission(); })
+      .then(function (p) { if (p !== 'granted') throw new Error('Pranešimai neleisti. Įjunkite: Nustatymai → Pranešimai → Šešėliai.'); return reg; })
+      .then(function (r) { return r.pushManager.getSubscription().then(function (old) { return old ? old.unsubscribe().then(function () { return r; }) : r; }); })
+      .then(function (r) { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }); })
+      .then(function (s) { return fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: s.toJSON() }) }); })
+      .then(function (r) { if (!r.ok) throw new Error('Nepavyko užregistruoti (HTTP ' + r.status + ').'); say('Pranešimai įjungti ✓', 'ok'); test.disabled = false; })
+      .catch(function (e) { say(e.message || String(e), 'bad'); })
+      .then(function () { on.disabled = false; });
+  };
+  test.onclick = function () {
+    test.disabled = true;
+    fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ send: { title: 'Kauno šešėliai', body: 'Bandymas: telefonas paruoštas tyrimui.', url: '/telefonas', tag: 'test' } }) })
+      .then(function (r) { return r.json(); }).then(function (j) { say(j.sent ? 'Išsiųsta ✓ – pranešimas turėtų atsirasti po kelių sekundžių.' : 'Neišsiųsta: ' + (j.reason || 'telefonų nerasta'), j.sent ? 'ok' : 'bad'); })
+      .catch(function (e) { say(e.message, 'bad'); }).then(function () { test.disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>

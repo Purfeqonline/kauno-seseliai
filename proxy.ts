@@ -8,7 +8,8 @@ import { pinPage } from "./lib/pin-page";
  * nuorodos į paveikslėlius ar data.js be PIN taip pat neveikia.
  */
 const OPEN = (p: string) =>
-  p === "/api/pin" || p === "/robots.txt" || p.startsWith("/fonts/pixelify-sans-");
+  p === "/api/pin" || p === "/robots.txt" || p.startsWith("/fonts/pixelify-sans-") ||
+  p === "/sw.js" || p === "/manifest.webmanifest" || p.startsWith("/img/app/");
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -24,5 +24,7 @@ const html = fs.readFileSync(SRC + '/index.html', 'utf8')
 fs.writeFileSync(OUT + '/index.html', html);
 const cp = (a, b) => { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) { const s = path.join(a, f); if (fs.statSync(s).isDirectory()) continue; fs.copyFileSync(s, path.join(b, f)); } };
 cp(SRC + '/fonts', OUT + '/fonts'); cp(SRC + '/img/p', OUT + '/img/p'); cp(SRC + '/img/pc', OUT + '/img/pc'); cp(SRC + '/img/s', OUT + '/img/s'); cp(SRC + '/img/f', OUT + '/img/f'); if (fs.existsSync(SRC + '/img/fg')) cp(SRC + '/img/fg', OUT + '/img/fg'); cp(SRC + '/snd', OUT + '/snd'); cp(SRC + '/m', OUT + '/m'); if (fs.existsSync(SRC + '/media')) cp(SRC + '/media', OUT + '/media');
+for (const f of ['sw.js', 'manifest.webmanifest']) fs.copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
+cp(SRC + '/img/app', OUT + '/img/app'); cp(SRC + '/telefonas', OUT + '/telefonas');
 fs.writeFileSync(OUT + '/robots.txt', 'User-agent: *\nDisallow: /\n');
 console.log('žaidimas sudėtas į', path.relative(ROOT, OUT) || '.');
