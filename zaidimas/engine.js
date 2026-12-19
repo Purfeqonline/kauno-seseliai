@@ -303,15 +303,24 @@
   /* ---------- įvadas / epilogas ---------- */
   function cine(slides, i, onEnd, label) {
     const s = slides[i];
-    const art = (s.img || s.scene) ? ART.view(Object.assign({}, s.scene || {}, s.img ? { img: s.img } : {})) : (s.who ? `<div class="cinewho">${ART.face(person(s.who), s.emo || 'calm')}</div>` : '');
+    const vid = s.vid && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? `<video class="cvid" src="media/${esc(s.vid)}.mp4" ${s.img ? `poster="img/s/${esc(s.img)}.png"` : ''} autoplay muted playsinline ${s.loop ? 'loop' : ''} preload="auto"></video>` : '';
+    const art = s.card ? `<div class="chcard"><small>${esc(s.card[0])}</small><b>${esc(s.card[1])}</b>${s.card[2] ? `<span>${esc(s.card[2])}</span>` : ''}</div>` : vid || ((s.img || s.scene) ? ART.view(Object.assign({}, s.scene || {}, s.img ? { img: s.img } : {})) : (s.who ? `<div class="cinewho">${ART.face(person(s.who), s.emo || 'calm')}</div>` : ''));
     setScreen(`<div class="cine"><div class="art">${art}</div><div class="grad"></div>${s.stamp ? `<div class="stamp">${esc(s.stamp)}</div>` : ''}
       <div class="txt" id="ctx"></div><div class="prog">${slides.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="nav">${label === 'intro' ? '<button class="btn" data-a="skipIntro">Praleisti įvadą</button>' : ''}<button class="btn pri" data-a="cineNext" data-first="1">${i === slides.length - 1 ? (label === 'intro' ? 'Pradėti tyrimą ▸' : 'Toliau ▸') : 'Toliau ▸'}</button></div></div>`);
+      <div class="nav">${label === 'intro' ? '<button class="btn" data-a="skipIntro">Praleisti įvadą</button>' : (slides.length > 1 ? '<button class="btn" data-a="skipIntro">Praleisti</button>' : '')}<button class="btn pri" data-a="cineNext" data-first="1">${i === slides.length - 1 ? (label === 'intro' ? 'Pradėti tyrimą ▸' : 'Toliau ▸') : 'Toliau ▸'}</button></div></div>`);
     typeInto(document.getElementById('ctx'), s.text);
     cineState = { slides, i, onEnd, label };
   }
   let cineState = null;
-  function intro(i) { if (!i) AUD.set('hub', ['rain'], 'none'); cine(CUR.intro, i, () => { CS.intro = true; save(); hub(); checkTriggers(true); }, 'intro'); }
+  // Įvadas: „Anksčiau…“ (ankstesnių skyrių santrauka, tik jei jie žaisti) → skyriaus kortelė → pats įvadas
+  function introSlides() {
+    const out = [];
+    const rec = (CUR.recap || []).filter((r) => !r.when || cond(r.when));
+    if (rec.length && GAME.cases.some((c) => c.num < CUR.num && !c.test && S.cases[c.id])) rec.forEach((r, k) => out.push(Object.assign({ stamp: k ? '' : 'Anksčiau…' }, r)));
+    if (CUR.chapter) out.push({ card: [CUR.chapter.n || (CUR.test ? 'Bandomoji byla' : CUR.num + ' skyrius'), CUR.chapter.t || CUR.title, CUR.chapter.d || ''], text: CUR.chapter.text || '' });
+    return out.concat(CUR.intro || []);
+  }
+  function intro(i) { if (!i) AUD.set('hub', ['rain'], 'none'); cine(introSlides(), i, () => { CS.intro = true; save(); hub(); checkTriggers(true); resumeLoc(); }, 'intro'); }
 
   function typeInto(el, text, done) {
     if (typing) { clearInterval(typing.t); typing = null; }

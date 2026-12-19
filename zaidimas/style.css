@@ -639,3 +639,8 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .note.lie>span:last-child{text-decoration:line-through;text-decoration-color:rgba(200,80,60,.7)}
 .note .liemark{display:inline-block;text-decoration:none;margin-left:8px;padding:0 8px;border:2px solid #b8503c;color:#e07a62;font-size:.8em}
 .note .tm.sym{font-size:1.2em;color:#d8b45a}
+.cine .art .cvid{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;background:#000}
+.cine .art .chcard{z-index:3;position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding:0 180px;background:radial-gradient(ellipse at 30% 40%,#1b2229,#07090b 75%)}
+.chcard small{font:700 30px 'Courier Prime',monospace;letter-spacing:8px;text-transform:uppercase;color:var(--amber)}
+.chcard b{font-family:'Pixelify Sans',KSSym,sans-serif;font-size:120px;line-height:1.05;margin:18px 0 22px;color:#efe7d4}
+.chcard span{font:30px 'Courier Prime',monospace;color:#9a9488;letter-spacing:2px}
