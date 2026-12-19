@@ -61,7 +61,11 @@
   function cond(c) {
     if (!c) return true;
     const arr = Array.isArray(c) ? c : [c];
-    return arr.every((t) => t.split('|').some((x) => (x[0] === '!' ? !CS.flags[x.slice(1)] : !!CS.flags[x])));
+    return arr.every((t) => t.split('|').some((x) => {
+      const m = /^(t|w|l)(>=|<|=)(.+)$/.exec(x); // t>=21:30, t<1/07:00, w=sninga, l=naktis
+      if (m) { if (m[1] === 't') { const a = now(), b = hm(m[3]); return m[2] === '>=' ? a >= b : m[2] === '<' ? a < b : a === b; } const v = m[1] === 'w' ? wxAt(now()).s : lightAt(now()); return m[2] === '=' ? v === m[3] : v !== m[3]; }
+      return x[0] === '!' ? !CS.flags[x.slice(1)] : !!CS.flags[x];
+    }));
   }
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
@@ -91,12 +95,38 @@
     CUR._l = {}; (CUR.locations || []).forEach((l) => (CUR._l[l.id] = l));
     if (!S.cases[id]) S.cases[id] = { flags: {}, items: [], facts: [], envAvail: [], msgs: [], hints: 0, tries: 0, codes: [], known: [], locs: [], dots: {}, intro: false };
     CS = S.cases[id];
+    // atnaujinus bylą (nauji / pašalinti daiktai, vokai, vietos) senas išsaugojimas neturi lūžti
+    try {
+      const envIds = (CUR.envelopes || []).map((e) => e.id), msgIds = (CUR.messages || []).map((m) => m.id);
+      CS.items = (CS.items || []).filter((k) => CUR.items[k] || (GAME.kit || {})[k]);
+      CS.envAvail = (CS.envAvail || []).filter((k) => envIds.includes(k));
+      CS.msgs = (CS.msgs || []).filter((k) => msgIds.includes(k));
+      CS.known = (CS.known || []).filter((k) => CUR._p[k]);
+      CS.locs = (CS.locs || []).filter((k) => CUR._l[k]);
+      ['facts', 'codes'].forEach((k) => { if (!Array.isArray(CS[k])) CS[k] = []; });
+      if (!CS.flags) CS.flags = {}; if (!CS.dots) CS.dots = {};
+      if (CS.last && !CUR._l[CS.last]) CS.last = null;
+      CS.cv = CUR.version || 1;
+    } catch (e) { logErr('Išsaugojimo tvarkymas: ' + e.message); }
     for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && CUR.num < it.minCase) continue; if (!CUR.items[k]) CUR.items[k] = it; if (!CS.items.includes(k)) { CS.items.unshift(k); CS.flags['i:' + k] = 1; } }
     view = 'byla'; sub = null; dlg = null; hold = null; pendingEnv = []; AUD.last = null;
-    if (!CS.intro) intro(0); else { hub(); checkTriggers(true); }
+    if (!CS.intro) intro(0); else { hub(); checkTriggers(true); resumeLoc(); }
   }
   function person(id) { return CUR._p[id] || GAME.cast[id]; }
+  // grįžtame ten, kur baigėme (jei vieta vis dar pasiekiama)
+  function resumeLoc() {
+    const id = CS.last; if (!id || !CUR._l[id]) return;
+    const l = CUR._l[id], top = l.parent ? CUR._l[l.parent] : l;
+    if (top && CS.locs.includes(top.id) && cond(l.when)) { try { openLoc2(id, true); } catch (e) { logErr('Grįžimas į vietą: ' + e.message); } }
+  }
 
+  // Įkalčių skaitiklis: CUR.clues = [{ f: 'i:peilis', n: 'Peilis po laiptais', lost: 't>=23:00' }]
+  // lost – sąlyga, kada neberastas įkaltis prarandamas visam laikui (keičia istorijos eigą per epilogo „when“).
+  function clueStat() {
+    const L = (CUR && CUR.clues) || []; let found = 0, lost = 0;
+    for (const c of L) { if (cond(c.f)) found++; else if (c.lost && cond(c.lost)) { lost++; if (!CS.flags['lost:' + c.f]) CS.flags['lost:' + c.f] = 1; } }
+    return { total: L.length, found, lost };
+  }
   /* ---------- efektai / trigeriai ---------- */
   function addFact(t) {
     if (!t) return;
@@ -188,7 +218,8 @@
     <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
     <p><b>Žemėlapis.</b> Kaunas padalytas į dvi dalis: centrą ir Šančius su Panemune bei Petrašiūnais. Perjungiama mygtukais žemėlapio apačioje kairėje; raudonas taškelis rodo, kad kitoje dalyje atsirado nauja vieta. Rajonų ribos ir upės – pagal tikrus duomenis.</p>
     <p><b>Kaunas.</b> Važiuojant į naują vietą trumpai parodoma kelionė troleibusu ar taksi ir pastatas iš lauko – bet kuriuo pulto mygtuku ją galima praleisti, o Nustatymuose – išjungti. Veikėjai kalba balsu; balsų garsumą galima keisti Nustatymuose.</p>
-    <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau, tik įvertinimas bus mažesnis. Užuominos irgi mažina žvaigždutes.</p>
+    <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau.</p>
+    <p><b>Laikas ir įkalčiai.</b> Laikas bėga tik kai ką nors darote: keliaujate, klausinėjate, apžiūrite vietas. Kai kurie žmonės išeina, o kai kurie įkalčiai dingsta – ką praleisite, pakeis istorijos eigą. Užuominų nėra.</p>
     <p><b>Bylos susijusios.</b> Pirmoji byla – atskira. Vėlesnės persipina: saugokite visų vokų dokumentus, jų gali prireikti vėliau.</p>
     <p><b>Pultelis:</b> Magic Remote rodykle spauskite tiesiai ant ekrano arba naudokite rodykles + OK. „Atgal“ – grįžti. Spalvoti mygtukai: raudonas – Žemėlapis, žalias – Asmenys, geltonas – Daiktai, mėlynas – Vokai.</p>
     <p><b>Patarimas porai:</b> vienas valdo pultelį, kitas laiko dokumentus. Kalbėkitės garsiai – detektyvai visada dirba poromis.</p>
@@ -242,14 +273,19 @@
     CUR = null; CS = null; dlg = null; AUD.set('title', ['rain'], 'none');
     const cards = GAME.cases.map((c) => {
       const un = S.unlocked.includes(c.id), sv = S.solved[c.id];
-      const st = sv ? '★'.repeat(sv.stars) + '☆'.repeat(3 - sv.stars) : '';
+      const st = sv ? (sv.of ? `Įkalčiai ${sv.clues} / ${sv.of}` : 'Išspręsta') : '';
       return `<button class="casecard ${un ? '' : 'locked'} ${c.test ? 'test' : ''}" data-a="${un ? 'case' : 'lockedCase'}" data-v="${c.id}">
         <div class="tab">${c.test ? 'BANDOMOJI' : 'BYLA Nr. ' + c.num}</div><div class="body"><div class="kind">${esc(c.kind)}</div><h3>${esc(c.title)}</h3>
         <div class="diff">${'●'.repeat(c.diff)}${'○'.repeat(4 - c.diff)}</div>
         <div class="teaser">${un ? fmt(c.teaser) : ''}</div><div class="stars">${st}</div></div>
         ${sv ? '<div class="stamp">IŠSPRĘSTA</div>' : (un ? '' : '<div class="stamp" style="border-color:#333;color:#333">UŽRAKINTA</div>')}</button>`;
     }).join('');
-    setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Meniu</button><h2>Bylų archyvas<small>KAUNO KRIMINALINĖ POLICIJA · SUNKIŲJŲ NUSIKALTIMŲ SKYRIUS</small></h2></div><div class="cases">${cards}</div></div>`);
+    setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Meniu</button><h2>Bylų archyvas<small>KAUNO KRIMINALINĖ POLICIJA · SUNKIŲJŲ NUSIKALTIMŲ SKYRIUS</small></h2></div><div class="cases">${cards}</div>${restartRow()}</div>`);
+  }
+  function restartRow() {
+    const started = GAME.cases.filter((c) => S.cases[c.id] && S.unlocked.includes(c.id));
+    if (!started.length) return '';
+    return `<div class="row" style="padding:0 60px 30px;align-items:center;gap:14px"><span class="dim" style="font-size:22px">Pradėti iš naujo:</span>${started.map((c) => `<button class="btn sm" data-a="caseRestart" data-v="${c.id}">${esc(c.test ? 'Bandomoji' : 'Nr. ' + c.num)}</button>`).join('')}</div>`;
   }
 
   /* ---------- įvadas / epilogas ---------- */
@@ -316,11 +352,11 @@
       const m = CUR.messages.find((x) => x.id === id); const p = person(m.from) || { name: m.from };
       return `<div class="msg"><div class="av">${p.look ? ART.face(p, 'calm') : ''}</div><div><div class="who">${esc(p.name)}<span>${esc(p.role || '')}</span></div><div class="tx">${fmt(m.text)}</div></div></div>`;
     }).join('') || '<div class="dim" style="padding:20px">Žinučių dar nėra.</div>';
-    const hints = (CUR.hints || []).slice(0, CS.hints).map((h, i) => `<div class="msg"><div class="who" style="width:110px">Užuomina ${i + 1}</div><div class="tx">${fmt(h)}</div></div>`).join('');
-    const left = (CUR.hints || []).length - CS.hints;
+    const cs = clueStat();
+    const clues = cs.total ? `<div class="lbl" style="padding:18px 4px 0">Įkalčiai: ${cs.found} iš ${cs.total}${cs.lost ? ` · praleista ${cs.lost}` : ''}</div><div class="cluebar">${CUR.clues.map((c) => `<i class="${cond(c.f) ? 'on' : (c.lost && cond(c.lost) ? 'lost' : '')}"></i>`).join('')}</div>` : '';
     return `<div class="brief pad"><div class="paperbox scroll" style="max-height:900px"><h4>${esc(b.title)}</h4><div class="meta">${esc(b.meta)}</div>${b.paras.map((p) => `<p>${fmt(p)}</p>`).join('')}<div class="task">${fmt(b.task)}</div></div>
-      <div style="display:flex;flex-direction:column;gap:18px;min-height:0"><div class="panel scroll" style="flex:1;padding:10px 20px"><div class="lbl" style="padding:14px 4px 0">Pranešimai</div>${msgs}${hints}</div>
-      <div class="row"><button class="btn" data-a="hint" ${left ? '' : 'disabled'}>${ART.icon('lighter')} Užuomina (${left})</button><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button></div></div></div>`;
+      <div style="display:flex;flex-direction:column;gap:18px;min-height:0"><div class="panel scroll" style="flex:1;padding:10px 20px">${clues}<div class="lbl" style="padding:14px 4px 0">Pranešimai</div>${msgs}</div>
+      <div class="row"><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button></div></div></div>`;
   }
 
   // žemėlapio dalys: P – pastato planas, A – Kauno centras, B – Šančiai, Panemunė, Petrašiūnai
@@ -361,7 +397,7 @@
     if (window.__FIGALL) { const o = []; CUR.people.forEach((p) => (p.at || []).forEach((r) => { if (r.loc === locId) o.push([Object.assign({}, p, { id: p.id }), r]); })); return o; } // tik bandymams: visos galimos vietos
     return CUR.people.filter((p) => CS.known.includes(p.id)).map((p) => [p, whereIs(p)]).filter(([, r]) => r && r.loc === locId);
   }
-  function locImg(l) { for (const v of l.imgs || []) if (cond(v.when)) return v.img; return l.img; }
+  function locImg(l) { let im = l.img; for (const v of l.imgs || []) if (cond(v.when)) { im = v.img; break; } return sceneVar(im, l); }
   const SX = 1920 / 1000, SY = 1080 / 560;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const LOOK = ['Nieko ypatingo.', 'Čia nieko nematau.', 'Nieko nesimato.', 'Tuščia. Nieko įdomaus.', 'Hmm… ne, nieko.', 'Čia nieko naudingo.', 'Nieko, į ką verta žiūrėti.'];
@@ -411,7 +447,8 @@
     const L = sceneLayer(l);
     const back = l.parent ? `<button class="btn sm" data-a="loc" data-v="${l.parent}">◂ Atgal</button>` : `<button class="btn sm" data-a="tab" data-v="map">◂ Žemėlapis</button>`;
     if (L.moved) setTimeout(() => { const sc = document.querySelector('.locfs .scn'); if (sc) { sc.classList.remove('refocus'); void sc.offsetWidth; sc.classList.add('refocus'); } SND.play('steps', { vol: 0.6 }); }, 60);
-    return `<div class="locfs s2 ${l.dark ? 'dark' : ''} ${isLight() ? 'lit' : ''} ${hold ? 'holding' : ''}" id="locfs"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}</div><div class="vig"></div>${(() => { const w = wxOf(); return w && l.room === 'out' && !l.parent ? `<canvas class="wx" data-k="${w.k}" width="960" height="540"></canvas>` : ''; })()}
+    const skyC = clk() && l.room === 'out' && !l.parent ? ` li-${lightAt(now())} sky-${wxAt(now()).sky || 'clear'}${img && img.indexOf('@') > 0 ? ' hasvar' : ''}` : '';
+    return `<div class="locfs s2${skyC} ${l.dark ? 'dark' : ''} ${isLight() ? 'lit' : ''} ${hold ? 'holding' : ''}" id="locfs"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}</div><div class="vig"></div>${(() => { const w = wxOf(); return w && w.k && l.room === 'out' && !l.parent ? `<canvas class="wx" data-k="${w.k}" width="960" height="540"></canvas>` : ''; })()}
       <button class="look" data-a="look" tabindex="-1" aria-hidden="true"></button><div class="slayer" id="slayer">${L.h}</div><div class="darkov"></div>
       <div class="lctl">${back}<button class="btn sm" data-a="lookAround">Apsidairyti</button></div><div class="lname2">${esc(l.name)}</div>
       <div class="belt" id="belt">${beltHtml()}</div>
@@ -456,7 +493,6 @@
   function setLight(x, y) { const lf = document.getElementById('locfs'); if (lf) { lf.style.setProperty('--lx', x + 'px'); lf.style.setProperty('--ly', y + 'px'); } }
   // kelionė tarp pastatų: vaizdas pro troleibuso / taksi langą, pirmą kartą – ir pastato išorė su rajonu
   const extOf = (id) => { const E = ((GAME.assets || {}).ext || {})[CUR.id] || {}; const l = id && CUR._l[id]; return l ? E[l.parent || id] : null; };
-  const isNight = () => { const h = new Date().getHours(); return h < 8 || h >= 16; };
   let trvT = null;
   function travel(from, id, done) {
     const e = extOf(id), f = extOf(from);
@@ -486,6 +522,7 @@
   }
   function openLoc(id, quiet) {
     const from = sub && sub.type === 'loc' ? sub.id : (sub && sub.type === 'talk' ? sub.loc : null);
+    if (CUR && CUR._l[id] && !quiet) { const e = extOf(id), f = extOf(from); if (e && (!f || f[0] !== e[0]) && !CUR._l[id].parent) { tick('travel', (CUR.clock && CUR.clock.trip && CUR.clock.trip[id]) || null); checkTriggers(); } }
     if (!quiet && !trvT) { const go = () => openLoc2(id, quiet); const e = extOf(id); if (e && S.travel && !window.__NOTRAVEL && !(extOf(from) && extOf(from)[0] === e[0]) && !CUR._l[id].parent) { travel(from, id, go); return; } }
     openLoc2(id, quiet);
   }
@@ -493,8 +530,10 @@
     if (!CUR || !CUR._l[id]) return;
     if (!quiet && !(sub && sub.type === 'loc' && sub.id === id)) SND.play(CUR._l[id].sfx || 'steps');
     if (typing) finishTyping();
-    sub = { type: 'loc', id }; view = 'map';
+    sub = { type: 'loc', id }; view = 'map'; CS.last = id;
     const first = !has('v:' + id); CS.flags['v:' + id] = 1;
+    if (first) tick('look', CUR._l[id].min);
+    if (wxChanged) { wxChanged = false; checkTriggers(); }
     renderView();
     const l = CUR._l[id];
     if (first && l.arrive) { apply(l.arrive); }
@@ -705,6 +744,7 @@
   }
   function ask(tid, agreed) {
     const p = CUR._p[dlg.pid]; const t = p.topics.find((x) => x.id === tid);
+    if (!CS.flags[`t:${p.id}.${tid}`]) tick('talk', t.min);
     if (t.choice && !agreed && S.players === 2) {
       const pair = p.topics.filter((x) => x.choice && cond(x.req) && !(x.unless && cond(x.unless)));
       return vote('Kokiu tonu kalbėsime?', pair.map((x) => [x.id, x.choice, x.q]), (id) => ask(id, true));
@@ -836,20 +876,18 @@
     let res = `<div class="mbox" style="width:1300px"><h3>${all ? 'Byla išspręsta!' : 'Prokuroras abejoja…'}</h3><div class="reslist">${CUR.accuse.map((q, i) => `<div class="r"><b class="${ok[i] ? 'ok' : 'bad'}">${ok[i] ? '✓' : '✗'}</b>${esc(q.q)}</div>`).join('')}</div>`;
     SND.play(all ? 'stamp' : 'sting');
     if (all) {
-      let st = 3; if (CS.hints >= 2) st--; if (CS.tries >= 1) st--; st = Math.max(1, st);
-      acc.stars = st;
-      res += `<div class="bigstars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div><div class="row end"><button class="btn pri" data-a="epi" data-first="1">Atskleisti visą tiesą ▸</button></div></div>`;
+      const cs = clueStat(); acc.clues = cs;
+      res += `${cs.total ? `<p class="clueres">Surinkta įkalčių: <b>${cs.found} iš ${cs.total}</b>${cs.lost ? ` · praleista ${cs.lost} – istorija pasisuko kiek kitaip` : ''}</p>` : ''}<div class="row end"><button class="btn pri" data-a="epi" data-first="1">Atskleisti visą tiesą ▸</button></div></div>`;
     } else {
-      res += `<p>Teisingai: ${okN} iš ${ok.length}. Kai kurie atsakymai neatlaikytų teisme. Galite tirti toliau arba sužinoti tiesą (byla bus įvertinta 0–1 žvaigždute).</p><div class="row end"><button class="btn" data-a="giveUp">Atskleisti tiesą</button><button class="btn pri" data-a="accRetry" data-first="1">Tirti toliau</button></div></div>`;
-      acc.stars = okN >= Math.ceil(ok.length / 2) ? 1 : 0;
+      res += `<p>Teisingai: ${okN} iš ${ok.length}. Kai kurie atsakymai neatlaikytų teisme. Galite tirti toliau arba sužinoti tiesą.</p><div class="row end"><button class="btn" data-a="giveUp">Atskleisti tiesą</button><button class="btn pri" data-a="accRetry" data-first="1">Tirti toliau</button></div></div>`;
     }
     modal(res);
   }
   function epilogue() {
     closeModal();
-    const st = acc ? acc.stars : 0; acc = null;
-    const prev = S.solved[CUR.id];
-    S.solved[CUR.id] = { stars: Math.max(st, prev ? prev.stars : 0) };
+    const cs = clueStat(); const right = !!(acc && acc.clues); acc = null;
+    const prev = S.solved[CUR.id] || {};
+    S.solved[CUR.id] = { ok: right || !!prev.ok, clues: Math.max(cs.found, prev.clues || 0), of: cs.total };
     if (CUR.next && !S.unlocked.includes(CUR.next)) S.unlocked.push(CUR.next);
     save(); AUD.set('ending', [], 'none'); SND.play('reveal');
     cine(CUR.epilogue.filter((f) => cond(f.when)), 0, () => threads(), 'epi');
@@ -927,14 +965,78 @@
     SND.play(r ? 'solve' : 'paper2'); renderView();
   }
 
+  /* ---------- žaidimo laikrodis ir oras (vienas visai bylai, visur vienodas) ----------
+     CUR.clock = { date: '1994-01-14', start: '18:40', wx: [['18:40', 'sninga', -3], ['1/06:00', 'prisnigta', -8]],
+                   cost: { travel: 15, talk: 4, look: 3 } }
+     Laikas – minutės nuo bylos pirmos dienos vidurnakčio; '1/06:00' = kita diena 06:00. */
+  const pad2 = (n) => String(n).padStart(2, '0');
+  function hm(t) { const m = /^(?:(\d+)\/)?(\d{1,2}):(\d\d)$/.exec(String(t || '').trim()); return m ? (+(m[1] || 0)) * 1440 + (+m[2]) * 60 + (+m[3]) : 0; }
+  const WX = {
+    'saulėta': { n: 'Giedra', k: null, sky: 'clear' }, 'apsiniaukę': { n: 'Apsiniaukę', k: null, sky: 'grey' },
+    'sninga': { n: 'Sninga', k: 'snow', sky: 'grey' }, 'pūga': { n: 'Pūga', k: 'blizzard', sky: 'grey' },
+    'prisnigta': { n: 'Prisnigta', k: null, sky: 'grey' }, 'šlapdriba': { n: 'Šlapdriba', k: 'sleet', sky: 'grey' },
+    'lietus': { n: 'Lyja', k: 'rain', sky: 'grey' }, 'atodrėkis': { n: 'Atodrėkis, balos', k: null, sky: 'grey' },
+    'rūkas': { n: 'Rūkas', k: 'fog', sky: 'fog' }, 'šalčiai': { n: 'Spaudžia šaltis', k: null, sky: 'clear' },
+    'plikledis': { n: 'Plikledis', k: null, sky: 'grey' },
+  };
+  const clk = () => (CUR && CUR.clock) || null;
+  function now() { if (!CS || !clk()) return 0; if (CS.min == null) CS.min = hm(clk().start || '09:00'); return CS.min; }
+  function wxAt(t) {
+    const c = clk(); const tl = (c && c.wx) || []; let cur = tl[0] || null;
+    for (const r of tl) if (hm(r[0]) <= t) cur = r;
+    if (!cur) return { s: '', n: '', k: null, tC: null };
+    const d = WX[cur[1]] || { n: cur[1], k: null };
+    return { s: cur[1], n: d.n, k: d.k, sky: d.sky, tC: cur[2] == null ? null : cur[2] };
+  }
+  // saulėtekis / saulėlydis Kaune sausio–vasario mėn. (apytiksliai, vietos laiku)
+  const SUN = [[1, 523, 970], [15, 510, 993], [32, 487, 1025], [46, 458, 1054], [60, 427, 1083]];
+  function dayOfYear(t) { const c = clk(); if (!c || !c.date) return 15; const d = new Date(c.date + 'T12:00:00'); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + Math.floor(t / 1440); }
+  function sunOf(doy) { let a = SUN[0], b = SUN[SUN.length - 1]; for (let i = 0; i < SUN.length - 1; i++) if (doy >= SUN[i][0] && doy <= SUN[i + 1][0]) { a = SUN[i]; b = SUN[i + 1]; } const k = b[0] === a[0] ? 0 : Math.max(0, Math.min(1, (doy - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function lightAt(t) {
+    if (!clk()) { const h = new Date().getHours(); return h < 8 || h >= 16 ? 'naktis' : 'diena'; }
+    const m = t % 1440; const [up, down] = sunOf(dayOfYear(t));
+    if (m >= up + 25 && m < down - 15) return 'diena';
+    if ((m >= up - 35 && m < up + 25) || (m >= down - 15 && m < down + 45)) return 'prieblanda';
+    return 'naktis';
+  }
+  const DOW = ['sekmadienis', 'pirmadienis', 'antradienis', 'trečiadienis', 'ketvirtadienis', 'penktadienis', 'šeštadienis'];
+  const MON = ['sausio', 'vasario', 'kovo', 'balandžio', 'gegužės', 'birželio', 'liepos', 'rugpjūčio', 'rugsėjo', 'spalio', 'lapkričio', 'gruodžio'];
+  function clockText(t) {
+    const c = clk(); if (!c || !c.date) return '';
+    const d = new Date(c.date + 'T12:00:00'); d.setDate(d.getDate() + Math.floor(t / 1440));
+    const m = t % 1440;
+    return `${d.getFullYear()} m. ${MON[d.getMonth()]} ${d.getDate()} d., ${DOW[d.getDay()]} · ${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+  }
+  // laikas bėga tik nuo veiksmų: kelionė, pokalbio tema, vietos apžiūra
+  function tick(kind, min) {
+    const c = clk(); if (!c || !CS) return;
+    const cost = Object.assign({ travel: 15, talk: 4, look: 3 }, c.cost || {});
+    const add = min != null ? min : (cost[kind] || 0); if (!add) return;
+    const t0 = now(); CS.min = t0 + add;
+    const w0 = wxAt(t0).s, w1 = wxAt(CS.min).s, l0 = lightAt(t0), l1 = lightAt(CS.min);
+    if (w0 !== w1 || l0 !== l1) { CS.dots.byla = CS.dots.byla || 0; wxChanged = true; }
+    wxHud();
+  }
+  let wxChanged = false;
+  const isNight = () => lightAt(now()) !== 'diena';
+  // vietos vaizdas pagal paros metą ir orą: c1_bar@naktis_sninga → c1_bar@naktis → c1_bar@sninga → c1_bar
+  function sceneVar(img, l) {
+    const V = (GAME.assets || {}).svar; if (!img || !V || !l || l.room !== 'out') return img;
+    const w = wxAt(now()).s, li = lightAt(now());
+    for (const k of [img + '@' + li + '_' + w, img + '@' + li, img + '@' + w]) if (V.has(k)) return k;
+    return img;
+  }
+
   // ---- oras lauko vietose: sniegas / šlapdriba ----
   let wxRaf = null;
   function startWx() {
     cancelAnimationFrame(wxRaf);
     const cv = document.querySelector('canvas.wx'); if (!cv) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const g = cv.getContext('2d'); const W = cv.width, H = cv.height; const sleet = cv.dataset.k === 'sleet';
-    const N = sleet ? 110 : 140; const P = [];
+    const g = cv.getContext('2d'); const W = cv.width, H = cv.height; const K = cv.dataset.k;
+    if (K === 'fog') return; // rūkas – CSS sluoksnis
+    const sleet = K === 'sleet' || K === 'rain', rain = K === 'rain', bliz = K === 'blizzard';
+    const N = rain ? 170 : sleet ? 110 : bliz ? 320 : 140; const P = [];
     for (let i = 0; i < N; i++) P.push([Math.random() * W, Math.random() * H, 0.5 + Math.random() * 1.6, Math.random() * 6.28]);
     let last = 0;
     const fr = (t) => {
@@ -942,21 +1044,23 @@
       wxRaf = requestAnimationFrame(fr);
       if (t - last < 33) return; last = t; // ~30 kadrų
       g.clearRect(0, 0, W, H);
-      g.fillStyle = sleet ? 'rgba(200,215,230,.55)' : 'rgba(240,244,250,.8)';
+      g.fillStyle = rain ? 'rgba(170,190,210,.5)' : sleet ? 'rgba(200,215,230,.55)' : 'rgba(240,244,250,.8)';
       for (const q of P) {
-        q[3] += 0.03; q[1] += sleet ? q[2] * 3.2 : q[2] * 0.9; q[0] += sleet ? -q[2] * 0.6 : Math.sin(q[3]) * 0.5;
-        if (q[1] > H) { q[1] = -4; q[0] = Math.random() * W; }
+        q[3] += 0.03; q[1] += rain ? q[2] * 6 : sleet ? q[2] * 3.2 : bliz ? q[2] * 2.2 : q[2] * 0.9; q[0] += rain ? -q[2] * 0.8 : sleet ? -q[2] * 0.6 : bliz ? q[2] * 4.5 + Math.sin(q[3]) : Math.sin(q[3]) * 0.5;
+        if (q[1] > H || q[0] > W + 4) { q[1] = bliz ? Math.random() * H : -4; q[0] = bliz ? -4 : Math.random() * W; }
         const sz = q[2] > 1.4 ? 3 : 2;
-        if (sleet) g.fillRect(Math.round(q[0]), Math.round(q[1]), 1, sz + 3); else g.fillRect(Math.round(q[0]), Math.round(q[1]), sz, sz);
+        if (sleet) g.fillRect(Math.round(q[0]), Math.round(q[1]), 1, sz + (rain ? 6 : 3)); else g.fillRect(Math.round(q[0]), Math.round(q[1]), sz, sz);
       }
     };
     wxRaf = requestAnimationFrame(fr);
   }
-  const wxOf = () => ((GAME.assets || {}).wx || {})[CUR && CUR.id];
+  const wxOf = () => { if (clk()) { const w = wxAt(now()); return w.k || w.n ? { k: w.k, n: w.n + (w.tC != null ? ' · ' + (w.tC > 0 ? '+' : w.tC < 0 ? '−' : '') + Math.abs(w.tC) + ' °C' : '') } : null; } return ((GAME.assets || {}).wx || {})[CUR && CUR.id]; };
   function wxHud() {
     const el = document.getElementById('wxh'); if (!el) return;
-    const w = wxOf(); const d = new Date();
-    el.textContent = `Kaunas · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}${w ? ' · ' + w.n : ''}`;
+    const w = wxOf();
+    if (clk()) { el.textContent = `Kaunas · ${clockText(now())}${w ? ' · ' + w.n : ''}`; return; }
+    const d = new Date();
+    el.textContent = `Kaunas · ${pad2(d.getHours())}:${pad2(d.getMinutes())}${w ? ' · ' + w.n : ''}`;
   }
   setInterval(wxHud, 30000);
 
@@ -1250,6 +1354,7 @@
     dtest: (v) => { const d = document.getElementById('dres'); if (d) d.textContent = 'Paspaustas mygtukas ' + v + ' ✓'; },
     speed: (v) => { S.speed = +v; save(); settings(); },
     vtest: () => { const r = document.getElementById('vres'); const V = (GAME.assets || {}).vset; const k = V && [...V][0]; if (!k) { if (r) r.textContent = 'Balsų sąrašo nėra ✗'; return; } if (r) r.textContent = 'Groja…'; playVoiceUrl(`snd/v_${k}.mp3`, Math.min(1, ((S.vol && S.vol.voice) || 8) / 10)).then((st) => { if (r) r.textContent = 'Balsas groja ✓ (' + st + ')'; }, (e) => { if (r) r.textContent = 'Balsas negroja ✗ ' + ((e && e.message) || ''); }); },
+    caseRestart: (v) => { const c = caseById(v); confirmBox(`Pradėti bylą „${c ? c.title : v}“ iš naujo? Šios bylos eiga bus ištrinta, kitos bylos ir nustatymai liks.`, () => { delete S.cases[v]; save(); closeModal(); archive(); }); },
     resetAll: () => confirmBox('Ištrinti visą progresą? To atšaukti negalima.', () => { const o = S; S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: o.speed == null ? 1 : o.speed, pin: o.pin, vol: Object.assign({ music: 6, sfx: 8, amb: 6, voice: 8 }, o.vol || {}), travel: o.travel == null ? true : o.travel, players: 1 }; save(); closeModal(); titleScreen(); }),
     yes: () => { const f = confirmYes; confirmYes = null; f && f(); },
     closeModal,
@@ -1286,7 +1391,6 @@
     dvScroll: (v) => { const w = document.getElementById('pgw'); if (!w) return; if (v === 'h') w.scrollLeft = w.scrollLeft > 10 ? 0 : 9999; else w.scrollTop += (+v) * 420; },
     dvClose: () => { const el = stage.querySelector('.docv'); if (el) el.remove(); dv = null; kf = null; autoFocus(); flushEnv(); },
     tk: termKey, kp: kpKey,
-    hint: () => confirmBox('Užuomina sumažins bylos įvertinimą (nuo antros užuominos). Rodyti?', () => { CS.hints++; save(); closeModal(); renderView(); }),
     accStart: () => { acc = { i: 0, a: [] }; renderView(); },
     accPick: (k) => accPick(+k),
     votePick: (v) => votePick(v), voteAgree: (v) => { vt.a = [v, v]; vt.who = 2; voteRender(); }, voteAgain: () => { vt.a = null; vt.who = 0; voteRender(); },

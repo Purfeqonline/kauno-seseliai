@@ -53,7 +53,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .casecard h3{font-family:'Playfair Display',KSSym,serif;font-size:40px;line-height:1.05;font-weight:900}
 .casecard .kind{font-family:'Courier Prime',KSSym,monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase}
 .casecard .teaser{font-size:24px;line-height:1.35;flex:1}
-.casecard .stars{font-size:40px;color:#7a1f1f;letter-spacing:6px}
+.casecard .stars{font-size:24px;color:#7a1f1f;letter-spacing:1px}
 .casecard .stamp{position:absolute;right:18px;bottom:70px;top:auto;transform:rotate(-14deg);border:5px solid #8a1f1f;color:#8a1f1f;font-family:'Courier Prime',KSSym,monospace;font-weight:700;font-size:36px;padding:4px 16px;opacity:.85;letter-spacing:3px}
 .casecard.locked{filter:grayscale(1) brightness(.55)}
 .casecard.locked .teaser{visibility:hidden}
@@ -622,3 +622,16 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .msecs{top:auto;bottom:92px;left:24px;transform:none}
 .msecs .btn{font-size:19px;height:54px;padding:0 18px}
 .fgl .sv{background:transparent}
+/* paros metas ir dangus lauko vietose, kai nėra atskiro paveikslėlio varianto */
+.locfs.li-prieblanda:not(.hasvar) .scn::after,.locfs.li-naktis:not(.hasvar) .scn::after,.locfs.sky-grey:not(.hasvar) .scn::before,.locfs.sky-fog .scn::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:50}
+.locfs.li-prieblanda:not(.hasvar) .scn::after{background:linear-gradient(180deg,rgba(60,40,90,.35),rgba(20,25,50,.35));mix-blend-mode:multiply}
+.locfs.li-naktis:not(.hasvar) .scn::after{background:rgba(10,16,40,.55);mix-blend-mode:multiply}
+.locfs.sky-grey:not(.hasvar) .scn::before{background:rgba(120,128,138,.18)}
+.locfs.sky-fog .scn::before{background:radial-gradient(ellipse at 50% 60%,rgba(200,206,212,.15),rgba(190,198,206,.55));animation:fogd 14s ease-in-out infinite alternate}
+@keyframes fogd{from{opacity:.75}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.locfs.sky-fog .scn::before{animation:none}}
+.cluebar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 4px 6px}
+.cluebar i{display:block;width:22px;height:22px;border:2px solid rgba(220,200,160,.45);background:transparent}
+.cluebar i.on{background:#d8b45a;border-color:#d8b45a}
+.cluebar i.lost{border-style:dashed;opacity:.45;background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(200,90,70,.5) 4px 6px)}
+.clueres{font-size:30px;margin:18px 0 6px}
