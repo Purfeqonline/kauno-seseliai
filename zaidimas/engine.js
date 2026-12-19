@@ -1298,8 +1298,8 @@
   // --- telefono atrakinimo raštas ---
   function patOpen() {
     puz.seq = [];
-    puzShell(`<div class="phonepz"><div class="ph-top">${esc(puz.P.phone || 'Užrakinta')}</div><div class="ph-clock">${esc(puz.P.clock || '03:14')}</div><div class="ph-grid" id="phg"></div><div class="ph-msg" id="phm">Nubrėžkite raštą</div></div>`, 'pat');
-    document.getElementById('pzs').innerHTML = `<p class="dim">Spauskite taškus eilės tvarka. Kiekvienas taškas – tik kartą.</p><div class="row"><button class="btn" data-a="pzClr">Išvalyti</button><button class="btn pri" data-a="pzUnlock">Atrakinti</button></div>`;
+    puzShell(`<div class="phonepz ${esc(puz.P.skin || '')}"><div class="ph-top">${esc(puz.P.phone || 'Užrakinta')}</div><div class="ph-clock">${esc(puz.P.clock == null ? '03:14' : puz.P.clock)}</div><div class="ph-grid" id="phg"></div><div class="ph-msg" id="phm">${esc(puz.P.prompt || 'Nubrėžkite raštą')}</div></div>`, 'pat');
+    document.getElementById('pzs').innerHTML = `<p class="dim">${esc(puz.P.how || 'Spauskite taškus eilės tvarka. Kiekvienas taškas – tik kartą.')}</p><div class="row"><button class="btn" data-a="pzClr">Išvalyti</button><button class="btn pri" data-a="pzUnlock">Atrakinti</button></div>`;
     patDraw();
   }
   const DOT = (n) => [((n - 1) % 3) * 200 + 100, Math.floor((n - 1) / 3) * 200 + 100];

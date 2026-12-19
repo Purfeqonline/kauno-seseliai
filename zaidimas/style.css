@@ -644,3 +644,6 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .chcard small{font:700 30px 'Courier Prime',monospace;letter-spacing:8px;text-transform:uppercase;color:var(--amber)}
 .chcard b{font-family:'Pixelify Sans',KSSym,sans-serif;font-size:120px;line-height:1.05;margin:18px 0 22px;color:#efe7d4}
 .chcard span{font:30px 'Courier Prime',monospace;color:#9a9488;letter-spacing:2px}
+.phonepz.keypad{border-radius:10px;border:14px solid #5d6064;background:linear-gradient(160deg,#3b3e42,#26292c);box-shadow:inset 0 0 0 3px #77797c,0 20px 60px #000a}
+.phonepz.keypad .ph-top{font-family:'Courier Prime',monospace;letter-spacing:3px;text-transform:uppercase;color:#cfc8b8}
+.phonepz.keypad .ph-clock{font-size:34px;color:#9a9488}
