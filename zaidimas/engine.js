@@ -316,7 +316,7 @@
   function introSlides() {
     const out = [];
     const rec = (CUR.recap || []).filter((r) => !r.when || cond(r.when));
-    if (rec.length && GAME.cases.some((c) => c.num < CUR.num && !c.test && S.cases[c.id])) rec.forEach((r, k) => out.push(Object.assign({ stamp: k ? '' : 'Anksčiau…' }, r)));
+    if (rec.length && GAME.cases.some((c) => c.num < CUR.num && S.cases[c.id])) rec.forEach((r, k) => out.push(Object.assign({ stamp: k ? '' : 'Anksčiau…' }, r)));
     if (CUR.chapter) out.push({ card: [CUR.chapter.n || (CUR.test ? 'Bandomoji byla' : CUR.num + ' skyrius'), CUR.chapter.t || CUR.title, CUR.chapter.d || ''], text: CUR.chapter.text || '' });
     return out.concat(CUR.intro || []);
   }
