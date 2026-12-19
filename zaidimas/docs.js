@@ -104,14 +104,47 @@
   T.grille = (d, c) => { const g = gridFor(d); return `<h1>${esc(d.title || 'Trafaretas')}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
     <div class="gr" style="--mm:${g.mm}mm;--cols:${g.cols}">${marks4}<div class="wgg">${g.cells.map((x, i) => `<span${g.holes.includes(i) ? ' class="h"' : ''}></span>`).join('')}</div></div>
     <p class="tnote">${fmt(d.note || '✂ Kirpkite tik išilgai punktyro. Juodus langelius išpjaukite (pvz., nagų žirklutėmis arba peiliuku). Kampų žymes sulygiuokite su lentelės kampų žymėmis.')}</p>`; };
+  // Dėlionė: tikros dėlionės formos gabalėliai (iškyšos ir įdubos), sumaišyti ir išbarstyti lape.
+  // Kiekvienas gabalėlis – SVG iškarpa su punktyru kirpimui.
+  const JT = [[0.30, 0, 0.42, 0.02, 0.40, 0.10], [0.38, 0.18, 0.45, 0.25, 0.50, 0.25], [0.55, 0.25, 0.62, 0.18, 0.60, 0.10], [0.58, 0.02, 0.70, 0, 1, 0]];
+  function jEdge(ax, ay, bx, by, sg, wob) {
+    const dx = bx - ax, dy = by - ay, nx = -dy, ny = dx;
+    return JT.map((seg, si) => { const o = []; for (let q = 0; q < 6; q += 2) { const u = seg[q] + (si === 3 && q === 4 ? 0 : wob), v = seg[q + 1] * sg; o.push([ax + dx * u + nx * v, ay + dy * u + ny * v]); } return o; });
+  }
+  const rev = (E, ax, ay) => { const pts = [[ax, ay]]; E.forEach((c) => c.forEach((p) => pts.push(p))); const r = pts.reverse(); const o = []; for (let i = 1; i + 2 < r.length + 1; i += 3) o.push([r[i], r[i + 1], r[i + 2]]); return o; };
   T.jigsaw = (d) => {
-    const cols = d.cols || 3, rows = d.rows || 2, W = d.wmm || 180, H = W * 9 / 16, cw = W / cols, ch = H / rows, R = rng(d.seed);
-    const ord = [...Array(cols * rows).keys()].sort(() => R() - 0.5);
+    const cols = d.cols || 3, rows = d.rows || 2, W = d.wmm || 180, H = W * (d.ratio || 9 / 16), cw = W / cols, ch = H / rows, R = rng(d.seed);
     const src = `${ART.base}img/${G.PRINT ? 'print/' : ''}s/${d.img}.png`;
-    const mk = (d.marks || []).map((m) => `<b class="jm" style="left:${m.x}%;top:${m.y}%;font-size:${m.size || 6}mm;color:${m.color || '#111'};${m.bg ? 'background:' + m.bg + ';' : ''}${m.r ? 'transform:rotate(' + m.r + 'deg);' : ''}">${esc(m.text)}</b>`).join('');
-    const tiles = ord.map((k) => { const x = (k % cols) * cw, y = Math.floor(k / cols) * ch, rot = d.rot && R() < 0.4 ? 180 : 0;
-      return `<div class="jt" style="width:${cw}mm;height:${ch}mm;transform:rotate(${rot}deg)"><div class="jf" style="width:${W}mm;height:${H}mm;left:${-x}mm;top:${-y}mm"><img src="${src}" alt="">${mk}</div></div>`; }).join('');
-    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="jg" style="grid-template-columns:repeat(${cols},${cw}mm)">${tiles}</div><p class="tnote">${fmt(d.note || '✂ Iškirpkite gabalėlius išilgai punktyro ir sudėliokite nuotrauką.')}</p>`;
+    const sg = () => (R() < 0.5 ? 1 : -1), wb = () => (R() - 0.5) * 0.08;
+    const hE = [], vE = []; // hE[r][k] – kraštas tarp eilučių r-1 ir r; vE[r][k] – tarp stulpelių k-1 ir k
+    for (let r = 1; r < rows; r++) { hE[r] = []; for (let k = 0; k < cols; k++) hE[r][k] = jEdge(k * cw, r * ch, (k + 1) * cw, r * ch, sg(), wb()); }
+    for (let r = 0; r < rows; r++) { vE[r] = []; for (let k = 1; k < cols; k++) vE[r][k] = jEdge(k * cw, r * ch, k * cw, (r + 1) * ch, sg(), wb()); }
+    const C = (segs) => segs.map((c) => `C${c.map((p) => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' ')}`).join('');
+    const piece = (r, k) => {
+      const x0 = k * cw, y0 = r * ch, x1 = x0 + cw, y1 = y0 + ch;
+      let p = `M${x0} ${y0}`;
+      p += r ? C(hE[r][k]) : `L${x1} ${y0}`;
+      p += k < cols - 1 ? C(vE[r][k + 1]) : `L${x1} ${y1}`;
+      p += r < rows - 1 ? C(rev(hE[r + 1][k], x0, y1)) : `L${x0} ${y1}`;
+      p += k ? C(rev(vE[r][k], x0, y0)) : `L${x0} ${y0}`;
+      return p + 'Z';
+    };
+    const mk = (d.marks || []).map((m) => `<text x="${(m.x / 100 * W).toFixed(1)}" y="${(m.y / 100 * H + (m.size || 6) * 0.85).toFixed(1)}" font-size="${m.size || 6}" fill="${m.color || '#111'}" class="jtx"${m.r ? ` transform="rotate(${m.r} ${(m.x / 100 * W).toFixed(1)} ${(m.y / 100 * H).toFixed(1)})"` : ''}>${esc(m.text)}</text>`).join('');
+    const pad = Math.max(cw, ch) * 0.27, gx = cw + pad * 2 + 3, gy = ch + pad * 2 + 3;
+    const ord = [...Array(cols * rows).keys()].sort(() => R() - 0.5);
+    let lc = d.layCols || cols, bestK = 0;
+    if (!d.layCols) for (let c2 = 1; c2 <= ord.length; c2++) { const kk = Math.min(1, (d.areaW || 186) / (c2 * gx), (d.areaH || 225) / (Math.ceil(ord.length / c2) * gy)); if (kk > bestK + 1e-6) { bestK = kk; lc = c2; } }
+    const lr = Math.ceil(ord.length / lc);
+    const id = 'j' + (d.seed || 7) + '_' + (d.img || '').replace(/\W/g, '');
+    const defs = []; const body = ord.map((n, slot) => {
+      const r = Math.floor(n / cols), k = n % cols, path = piece(r, k);
+      const ox = (slot % lc) * gx + pad + 2 - k * cw, oy = Math.floor(slot / lc) * gy + pad + 2 - r * ch;
+      const rot = d.rot && R() < 0.4 ? 180 : 0; const cx = k * cw + cw / 2, cy = r * ch + ch / 2;
+      defs.push(`<clipPath id="${id}_${n}"><path d="${path}"/></clipPath>`);
+      return `<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)})${rot ? ` rotate(180 ${cx.toFixed(2)} ${cy.toFixed(2)})` : ''}"><g clip-path="url(#${id}_${n})"><image href="${src}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" style="image-rendering:pixelated"/>${mk}</g><path d="${path}" fill="none" stroke="#555" stroke-width="0.35" stroke-dasharray="1.6 1.1"/></g>`;
+    }).join('');
+    const SW = lc * gx, SH = lr * gy, k = Math.min(1, (d.areaW || 186) / SW, (d.areaH || 215) / SH);
+    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<svg class="jsv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW.toFixed(1)} ${SH.toFixed(1)}" style="width:${(SW * k).toFixed(1)}mm;height:${(SH * k).toFixed(1)}mm"><defs>${defs.join('')}</defs>${body}</svg><p class="tnote">${fmt(d.note || '✂ Iškirpkite gabalėlius išilgai punktyro ir sudėliokite nuotrauką.')}</p>`;
   };
 
   T.qr = (d, c) => {

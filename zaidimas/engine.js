@@ -147,6 +147,10 @@
     give(fx.give);
     (fx.take || []).forEach((id) => { CS.items = CS.items.filter((x) => x !== id); });
     addFact(fx.fact);
+    // tardytojo užrašinė: teiginiai (melagiai juos prisimena), pagauti melai, sezono keistenybės
+    for (const c of [].concat(fx.claim || [])) { if (!CS.claims) CS.claims = []; if (!CS.claims.some((x) => x.p === c.p && x.id === c.id)) { CS.claims.push({ p: c.p, id: c.id, t: c.t, n: 1 }); CS.flags[`claim:${c.p}.${c.id}`] = 1; CS.dots.notes = 1; } }
+    for (const k of [].concat(fx.catch || [])) { CS.flags['caught:' + k] = 1; const c = (CS.claims || []).find((x) => x.p + '.' + x.id === k); if (c && !c.lie) { c.lie = 1; c.n = 1; CS.dots.notes = 1; toast('note', '<b>Prieštaravimas užrašinėje:</b> ' + esc((person(c.p) || {}).name || c.p)); } }
+    for (const k of [].concat(fx.sym || [])) { if (!S.syms) S.syms = {}; if (!S.syms[k]) { S.syms[k] = { c: CUR.id, n: 1 }; CS.dots.notes = 1; toast('note', '<b>Keistenybė:</b> ' + esc(((GAME.symbols || {})[k] || {}).n || 'pažymėta užrašinėje')); } }
   }
   function checkTriggers(silent) {
     let loop = 0, changed = true;
@@ -749,7 +753,11 @@
       const pair = p.topics.filter((x) => x.choice && cond(x.req) && !(x.unless && cond(x.unless)));
       return vote('Kokiu tonu kalbėsime?', pair.map((x) => [x.id, x.choice, x.q]), (id) => ask(id, true));
     }
+    const asked = !!CS.flags[`t:${p.id}.${t.id}`];
     CS.flags[`t:${p.id}.${t.id}`] = 1;
+    // pakartotinis klausimas: melagis prisimena, ką sakė; pagautas – reaguoja kitaip (t.again = [{ when, a, fx }])
+    const ag = asked && (t.again || []).find((x) => cond(x.when));
+    if (ag) { play([['you', ag.q || t.q]].concat(ag.a), ag); return; }
     play([['you', t.q]].concat(t.a), t);
   }
   function showItem(iid) {
@@ -809,7 +817,7 @@
     const D0 = dv.docs[dv.i];
     el.innerHTML = `<div class="pgw" id="pgw"><div class="pg${dv.mask ? ' msk' : ''}">${DOCS.page(D0, CUR)}</div></div><div class="side"><div class="h">${esc(dv.title)}</div><div class="dim">Lapas ${dv.i + 1} iš ${dv.docs.length}</div>
       <button class="btn" data-a="dvPrev" ${dv.i ? '' : 'disabled'}>◂ Ankstesnis</button><button class="btn pri" data-a="dvNext" data-first="1" ${dv.i < dv.docs.length - 1 ? '' : 'disabled'}>Kitas ▸</button>
-      ${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
+      ${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
     if (dv.mask) { const pg = el.querySelector('.page'); if (pg) pg.classList.add('masked'); }
     kf = null; autoFocus();
   }
@@ -823,8 +831,16 @@
     });
     const other = CS.facts.filter((f) => !/^\d{1,2}:\d{2}/.test(f.t));
     const row = (f) => { const m = f.t.match(/^(\d{1,2}:\d{2})\s*[–-]?\s*(.*)$/); return `<div class="note ${f.n ? 'new' : ''} ${m ? '' : 'nt'}"><span class="tm">${m ? m[1] : '•'}</span><span>${fmt(m ? m[2] : f.t)}</span></div>`; };
-    return `<div class="notes"><div class="panel scroll" style="padding:20px 28px"><div class="lbl">Laiko juosta</div>${tl.map(row).join('') || '<div class="dim">Kol kas tuščia.</div>'}</div>
-      <div class="panel scroll" style="padding:20px 28px"><div class="lbl">Faktai ir pastebėjimai</div>${other.map(row).join('') || '<div class="dim">Kol kas tuščia.</div>'}</div></div>`;
+    const cl = (CS.claims || []).map((c) => `<div class="note ${c.n ? 'new' : ''} ${c.lie ? 'lie' : ''}"><span class="tm">${esc(((person(c.p) || {}).name || c.p).split(' ')[0])}</span><span>${fmt(c.t)}${c.lie ? ' <b class="liemark">Prieštarauja įkalčiams</b>' : ''}</span></div>`).join('');
+    const SY = GAME.symbols || {}; const syk = Object.keys(S.syms || {});
+    const sy = syk.map((k) => { const d = SY[k] || {}; const cs = caseById(S.syms[k].c); return `<div class="note"><span class="tm sym">${d.g ? esc(d.g) : '◇'}</span><span>${fmt(d.n || k)}<small class="dim"> · ${esc(cs ? (cs.test ? 'bandomoji' : 'byla Nr. ' + cs.num) : '')}</small></span></div>`; }).join('');
+    const total = Object.keys(SY).length;
+    const out = `<div class="notes notes4"><div class="panel scroll" style="padding:20px 28px"><div class="lbl">Laiko juosta</div>${tl.map(row).join('') || '<div class="dim">Kol kas tuščia.</div>'}</div>
+      <div class="panel scroll" style="padding:20px 28px"><div class="lbl">Faktai ir pastebėjimai</div>${other.map(row).join('') || '<div class="dim">Kol kas tuščia.</div>'}</div>
+      <div class="panel scroll" style="padding:20px 28px"><div class="lbl">Ką jie teigia</div>${cl || '<div class="dim">Apklausų teiginiai bus surašyti čia. Jei kas nors meluoja – įkalčiai tai parodys.</div>'}</div>
+      <div class="panel scroll" style="padding:20px 28px"><div class="lbl">Keistenybės${total ? ` · ${syk.length} iš ${total}` : ''}</div>${sy || '<div class="dim">Ženklai, kurie kartojasi skirtingose bylose. Pastebėjus ką nors keisto lapuose ar vietose – pažymėkite.</div>'}</div></div>`;
+    (CS.claims || []).forEach((c) => { c.n = 0; }); Object.keys(S.syms || {}).forEach((k) => { S.syms[k].n = 0; });
+    return out;
   }
 
   /* ---------- terminalas ---------- */
@@ -1354,6 +1370,12 @@
     dtest: (v) => { const d = document.getElementById('dres'); if (d) d.textContent = 'Paspaustas mygtukas ' + v + ' ✓'; },
     speed: (v) => { S.speed = +v; save(); settings(); },
     vtest: () => { const r = document.getElementById('vres'); const V = (GAME.assets || {}).vset; const k = V && [...V][0]; if (!k) { if (r) r.textContent = 'Balsų sąrašo nėra ✗'; return; } if (r) r.textContent = 'Groja…'; playVoiceUrl(`snd/v_${k}.mp3`, Math.min(1, ((S.vol && S.vol.voice) || 8) / 10)).then((st) => { if (r) r.textContent = 'Balsas groja ✓ (' + st + ')'; }, (e) => { if (r) r.textContent = 'Balsas negroja ✗ ' + ((e && e.message) || ''); }); },
+    dvSym: () => {
+      const D0 = dv && dv.docs[dv.i]; if (!D0) return;
+      const k = D0.sym; const had = k && S.syms && S.syms[k];
+      if (k && !had) { apply({ sym: k }); save(); SND.play('paper2'); }
+      else toast('note', had ? 'Šitą jau pažymėjau užrašinėje.' : pick(['Ne, čia nieko keisto.', 'Atrodo įprastai.', 'Nieko neįprasto nepastebiu.']));
+    },
     caseRestart: (v) => { const c = caseById(v); confirmBox(`Pradėti bylą „${c ? c.title : v}“ iš naujo? Šios bylos eiga bus ištrinta, kitos bylos ir nustatymai liks.`, () => { delete S.cases[v]; save(); closeModal(); archive(); }); },
     resetAll: () => confirmBox('Ištrinti visą progresą? To atšaukti negalima.', () => { const o = S; S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: o.speed == null ? 1 : o.speed, pin: o.pin, vol: Object.assign({ music: 6, sfx: 8, amb: 6, voice: 8 }, o.vol || {}), travel: o.travel == null ? true : o.travel, players: 1 }; save(); closeModal(); titleScreen(); }),
     yes: () => { const f = confirmYes; confirmYes = null; f && f(); },
@@ -1494,5 +1516,5 @@
   load(); fit();
   if (GAME.config.pin && !S.pin) { stage.innerHTML = '<div class="scr" style="background:#0a0e10"></div>'; pinScreen(); }
   else titleScreen();
-  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, openPuzzle: (id) => openPuzzle(id, null) };
+  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, apply, clueStat, tick, now, openPuzzle: (id) => openPuzzle(id, null) };
 })();

@@ -635,3 +635,7 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .cluebar i.on{background:#d8b45a;border-color:#d8b45a}
 .cluebar i.lost{border-style:dashed;opacity:.45;background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(200,90,70,.5) 4px 6px)}
 .clueres{font-size:30px;margin:18px 0 6px}
+.notes.notes4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px 30px}
+.note.lie>span:last-child{text-decoration:line-through;text-decoration-color:rgba(200,80,60,.7)}
+.note .liemark{display:inline-block;text-decoration:none;margin-left:8px;padding:0 8px;border:2px solid #b8503c;color:#e07a62;font-size:.8em}
+.note .tm.sym{font-size:1.2em;color:#d8b45a}
