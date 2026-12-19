@@ -16,7 +16,7 @@ const BAN = [
   [/mobil(us|iojo|iuoju|ųjį|ieji)\s+telefon/i, 'mobilusis (1994 – tik NMT „mobilka“)'], [/vaizdo\s+kamer[ao]s?\s+(įra[šs]as|failas)/i, 'vaizdo failas'], [/\bfail(as|ą|e|o)\b/i, 'failas (kompiuterinis?)'],
 ];
 const B = '(?:^|[^\\p{L}])';
-const WXW = [[new RegExp(B + '(sning|snigo|sniegas krint|snaigės krin|pustė|pusto)', 'u'), 'sninga'], [new RegExp(B + '(lyja|lijo|lietus|lietaus|lyti)', 'iu'), 'lietus'], [new RegExp(B + 'šlapdrib', 'iu'), 'šlapdriba'], [new RegExp(B + '(rūkas|rūke|rūko|rūkė)(?![\\p{L}])', 'iu'), 'rūkas'], [new RegExp(B + 'pūg', 'iu'), 'pūga'], [new RegExp(B + '(atodrėk|tirpst)', 'iu'), 'atodrėkis'], [new RegExp(B + 'plikled', 'iu'), 'plikledis'], [new RegExp(B + '(saulė (šviečia|spigina|kaitina)|giedr)', 'iu'), 'saulėta']];
+const WXW = [[new RegExp(B + '(sning|snigo|sniegas krint|snaigės krin|pustė|pusto)', 'u'), 'sninga'], [new RegExp(B + '(lyja|lijo|lietus|lietaus|lyti)', 'iu'), 'lietus'], [new RegExp(B + 'šlapdrib', 'iu'), 'šlapdriba'], [new RegExp(B + '(rūkas|rūke|rūkui|rūkuose)(?![\\p{L}])', 'iu'), 'rūkas'], [new RegExp(B + 'pūg', 'iu'), 'pūga'], [new RegExp(B + '(atodrėk|tirpst)', 'iu'), 'atodrėkis'], [new RegExp(B + 'plikled', 'iu'), 'plikledis'], [new RegExp(B + '(saulė (šviečia|spigina|kaitina)|giedr)', 'iu'), 'saulėta']];
 const SKIP = new Set(['id', 'img', 'imgs', 'm', 'sfx', 'loc', 'when', 'req', 'unless', 'set', 'unset', 'give', 'take', 'f', 'lost', 'i', 'k', 'vid', 'look', 'scene', 'room', 'parent', 'from', 'to', 'pid', 'base', 'type']);
 let issues = 0;
 for (const C of GAME.cases) {

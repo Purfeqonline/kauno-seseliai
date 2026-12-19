@@ -154,7 +154,10 @@
   D.block = function (d, c) {
     const f = T[d.t]; if (!f) return `Nežinomas dokumentas: ${esc(d.t)}`;
     const marg = (d.marg || []).map((m) => `<div class="marg hand" style="left:${m[0]}px;top:${m[1]}px;transform:rotate(${m[3] || -4}deg)">${fmt(m[2])}</div>`).join('');
-    return f(d, c) + marg;
+    // sezono ženklas „trys rievės“: trys lankai su įpjova, lyg tušinuku ar antspaudu (d.symAt = [x %, y %, dydis mm, posūkis])
+    const sa = d.symAt || [88, 86, 11, -12];
+    const sym = d.sym ? `<svg class="sym3" viewBox="-12 -12 24 24" style="left:${sa[0]}%;top:${sa[1]}%;width:${sa[2]}mm;height:${sa[2]}mm;transform:rotate(${sa[3]}deg)"><g fill="none" stroke="${d.symC || 'rgba(40,30,60,.62)'}" stroke-width="1.15" stroke-linecap="round"><path d="M 2.2 -3.1 A 3.8 3.8 0 1 1 -1.3 -3.6"/><path d="M 3.6 -6.1 A 7 7 0 1 1 -2.4 -6.6"/><path d="M 5 -9.1 A 10.3 10.3 0 1 1 -3.4 -9.7"/><path d="M 0.4 -1.2 L 1.6 -10.8"/></g></svg>` : '';
+    return f(d, c) + marg + sym;
   };
   // ar dokumentą galima dėti viename lape su kitu (absoliučiai išdėstyti ir su paraštės pastabomis – ne)
   D.packable = (d) => !d.marg && !['letter', 'news', 'ledger', 'poster', 'wordgrid', 'grille', 'jigsaw'].includes(d.t);

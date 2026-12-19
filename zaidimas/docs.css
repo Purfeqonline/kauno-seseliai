@@ -249,3 +249,5 @@
 .page .bml li::marker{font-family:'Caveat',cursive;color:#a51e1e;font-size:17px}
 .page .jsv{display:block;margin:4mm auto;overflow:visible}
 .page .jsv .jtx{font-family:'IBM Plex Sans',KSSym,sans-serif;font-weight:700}
+.page .sym3{position:absolute;pointer-events:none;z-index:6;opacity:.9}
+.page .blk{position:relative}
