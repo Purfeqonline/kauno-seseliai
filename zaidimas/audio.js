@@ -45,12 +45,36 @@
     return true;
   }
   function unlock() {
-    if (st.on) return;
+    if (st.on) { if (st.ctx && st.ctx.state === 'suspended') st.ctx.resume().catch(() => {}); return; }
     if (!init()) return;
     const go = () => { st.on = true; applyWant(); };
     if (st.ctx.state === 'suspended') st.ctx.resume().then(go, go); else go();
   }
   ['pointerdown', 'keydown', 'click'].forEach((ev) => window.addEventListener(ev, unlock, true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && st.ctx && st.ctx.state === 'suspended') st.ctx.resume().catch(() => {}); });
+
+  /* --- balsai: per tą patį (jau atrakintą) WebAudio kontekstą, kad televizorius neblokuotų --- */
+  const vCache = new Map(); let vSrc = null, vSeq = 0;
+  function vLoad(url) {
+    if (vCache.has(url)) return vCache.get(url);
+    const p = fetch(url).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, bad) => { const pr = st.ctx.decodeAudioData(ab, ok, bad); if (pr && pr.catch) pr.catch(bad); }));
+    p.catch(() => vCache.delete(url));
+    vCache.set(url, p); if (vCache.size > 40) vCache.delete(vCache.keys().next().value);
+    return p;
+  }
+  function voiceStop() { vSeq++; if (vSrc) { try { vSrc.stop(); } catch (e) { /* */ } vSrc = null; } }
+  function voice(url, vol) {
+    voiceStop(); const my = vSeq;
+    if (!init()) return Promise.reject(new Error('nėra WebAudio'));
+    if (st.ctx.state === 'suspended') st.ctx.resume().catch(() => {});
+    return vLoad(url).then((b) => {
+      if (my !== vSeq) return 'praleista';
+      const s = st.ctx.createBufferSource(); s.buffer = b; const g = st.ctx.createGain(); g.gain.value = vol;
+      s.connect(g); g.connect(st.ctx.destination); s.start(); vSrc = s; s.onended = () => { if (vSrc === s) vSrc = null; };
+      return st.ctx.state;
+    });
+  }
 
   /* --- muzika --- */
   function fade(el, to, ms, done) {
@@ -141,5 +165,5 @@
     if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK; }
     if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel);
   }
-  window.AUDIO = { music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+  window.AUDIO = { music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();

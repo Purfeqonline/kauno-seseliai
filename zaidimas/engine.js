@@ -220,6 +220,8 @@
           <div class="panel" style="padding:20px"><div class="lbl">Navigacija: pajudėkite rodyklėmis ir spauskite OK</div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="btn" data-a="dtest" data-v="${n}">Mygtukas ${n}</button>`).join('')}</div>
             <div id="dres" style="margin-top:14px;font-size:26px" class="dim">Dar nieko nepaspausta.</div></div>
+          <div class="panel" style="padding:20px 26px;font-size:24px;line-height:1.5"><div class="lbl">Garsas ir balsai</div><button class="btn sm" data-a="vtest">Patikrinti balsą</button> <span id="vres" class="dim">Garso būsena: ${window.AUDIO ? window.AUDIO.state : 'nėra'}</span><div class="dim" style="font-size:20px">Naršyklė: ${esc(((navigator.userAgent.match(/(Chrome|Chromium)\/[\d.]+/) || [])[0]) || navigator.userAgent.slice(0, 60))}${/Web0S|webOS/i.test(navigator.userAgent) ? ' · webOS' : ''}</div>
+            <div class="lbl" style="margin-top:14px">Klaidų žurnalas</div><div id="elog" class="mono" style="font-size:19px;max-height:170px;overflow:auto">${ERR.length ? ERR.slice(-8).reverse().map((x) => esc(x)).join('<br>') : 'Klaidų nėra ✓'}</div></div>
           <div class="panel" style="padding:20px;font-size:24px;line-height:1.5" class="dim">Jei viskas rodo „✓“, vaizdai matosi ir mygtukai reaguoja – žaidimas šiame televizoriuje veiks. Tada išbandykite <b>bandomąją bylą</b> su atspausdintu voku 0-A.</div>
         </div></div></div>`);
     const imgs = [...stage.querySelectorAll('.diag img')]; let ok = 0;
@@ -620,13 +622,27 @@
   // įgarsinimas: snd/v_<raktas>.mp3, raktas – FNV-1a nuo „asmuo|tekstas“
   const vkey = (s2) => { let x = 0x811c9dc5; for (let i = 0; i < s2.length; i++) { x ^= s2.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); };
   let vEl = null;
-  function voiceStop() { if (vEl) { try { vEl.pause(); } catch (e) { /* */ } vEl = null; } }
+  function voiceStop() { if (window.AUDIO && window.AUDIO.voiceStop) window.AUDIO.voiceStop(); if (vEl) { try { vEl.pause(); } catch (e) { /* */ } vEl = null; } }
+  function playVoiceUrl(url, vol) {
+    if (window.AUDIO && window.AUDIO.voice) return window.AUDIO.voice(url, vol).catch((e) => { logErr('Balsas: ' + (e && e.message || e)); return playVoiceEl(url, vol); });
+    return playVoiceEl(url, vol);
+  }
+  function playVoiceEl(url, vol) {
+    try { vEl = new Audio(url); vEl.volume = vol; const pr = vEl.play(); return (pr && pr.then) ? pr.then(() => 'html', (e) => { logErr('Balsas (HTML): ' + (e && e.message || e)); throw e; }) : Promise.resolve('html'); } catch (e) { logErr('Balsas (HTML): ' + e.message); return Promise.reject(e); }
+  }
   function voice(pid, text) {
     voiceStop();
-    const V = (GAME.assets || {}).vset; if (!V || !S.vol.voice) return;
+    const V = (GAME.assets || {}).vset; const vv = S && S.vol && S.vol.voice != null ? S.vol.voice : 8; if (!V || !vv) return;
     const k = vkey(pid + '|' + text); if (!V.has(k)) return;
-    try { vEl = new Audio(`snd/v_${k}.mp3`); vEl.volume = Math.min(1, S.vol.voice / 10); const pr = vEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* */ }
+    playVoiceUrl(`snd/v_${k}.mp3`, Math.min(1, vv / 10)).catch(() => {});
   }
+  // klaidų žurnalas: rodomas „Televizoriaus patikroje“
+  const ERR = []; try { (JSON.parse(localStorage.getItem('ks_err') || '[]') || []).forEach((x) => ERR.push(x)); } catch (e) { /* */ }
+  function logErr(m) { const d = new Date(); ERR.push(`${d.toLocaleDateString('lt-LT')} ${d.toTimeString().slice(0, 8)} · ${String(m).slice(0, 220)}`); while (ERR.length > 30) ERR.shift(); try { localStorage.setItem('ks_err', JSON.stringify(ERR)); } catch (e) { /* */ } sendErr(m); }
+  let errSent = 0;
+  function sendErr(m) { if (location.protocol !== 'https:' || errSent >= 20) return; errSent++; try { fetch('api/zurnalas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ m: String(m), s: (stage.querySelector('h2') || stage.querySelector('h1') || {}).textContent || '', c: CUR ? CUR.id : '', v: GAME.version || '', ua: '' }), keepalive: true }).catch(() => {}); } catch (e) { /* */ } }
+  window.addEventListener('error', (e) => logErr((e.message || 'klaida') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')));
+  window.addEventListener('unhandledrejection', (e) => logErr('Pažadas: ' + ((e.reason && e.reason.message) || e.reason)));
   // muzika pagal įtampą: 4 – pulsas, 5 – styginiai, pažymėta kulminacija – būgnai
   let tenLvl = 0;
   function tensionMusic(n, explicit) {
@@ -1233,7 +1249,8 @@
     title: titleScreen, archive, howto, settings, diag,
     dtest: (v) => { const d = document.getElementById('dres'); if (d) d.textContent = 'Paspaustas mygtukas ' + v + ' ✓'; },
     speed: (v) => { S.speed = +v; save(); settings(); },
-    resetAll: () => confirmBox('Ištrinti visą progresą? To atšaukti negalima.', () => { const p = S.pin; S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: 1, pin: p }; save(); closeModal(); titleScreen(); }),
+    vtest: () => { const r = document.getElementById('vres'); const V = (GAME.assets || {}).vset; const k = V && [...V][0]; if (!k) { if (r) r.textContent = 'Balsų sąrašo nėra ✗'; return; } if (r) r.textContent = 'Groja…'; playVoiceUrl(`snd/v_${k}.mp3`, Math.min(1, ((S.vol && S.vol.voice) || 8) / 10)).then((st) => { if (r) r.textContent = 'Balsas groja ✓ (' + st + ')'; }, (e) => { if (r) r.textContent = 'Balsas negroja ✗ ' + ((e && e.message) || ''); }); },
+    resetAll: () => confirmBox('Ištrinti visą progresą? To atšaukti negalima.', () => { const o = S; S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: o.speed == null ? 1 : o.speed, pin: o.pin, vol: Object.assign({ music: 6, sfx: 8, amb: 6, voice: 8 }, o.vol || {}), travel: o.travel == null ? true : o.travel, players: 1 }; save(); closeModal(); titleScreen(); }),
     yes: () => { const f = confirmYes; confirmYes = null; f && f(); },
     closeModal,
     case: (id) => openCase(id),
@@ -1293,7 +1310,7 @@
   stage.addEventListener('click', (ev) => {
     window.__lastEv = ev;
     const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
-    const f = A[el.dataset.a]; if (f) f(el.dataset.v, el);
+    const f = A[el.dataset.a]; if (f) { try { f(el.dataset.v, el); } catch (er) { logErr('Veiksmas ' + el.dataset.a + ': ' + er.message); rescue(); } }
   });
 
   /* ---------- erdvinė navigacija pulteliu ---------- */
@@ -1343,6 +1360,12 @@
     if (CUR) { archive(); return; }
     if (stage.querySelector('.cases') || stage.querySelector('.howto') || stage.querySelector('.diag') || stage.querySelector('[data-a="resetAll"]')) { titleScreen(); }
   }
+  // „Atgal“ niekada neišveda iš žaidimo: televizoriaus naršyklė kartais vis tiek eina istorijoje atgal
+  let lastBack = 0;
+  function rescue() { try { if (stage.querySelector('.modal')) closeModal(); } catch (e) { /* */ } if (!stage.querySelector('button')) { try { if (CUR) archive(); else titleScreen(); } catch (e) { titleScreen(); } } }
+  function safeBack() { try { back(); } catch (er) { logErr('Atgal: ' + er.message); rescue(); } }
+  try { history.replaceState({ ks: 0 }, ''); history.pushState({ ks: 1 }, ''); } catch (e) { /* */ }
+  window.addEventListener('popstate', () => { try { history.pushState({ ks: 1 }, ''); } catch (e) { /* */ } if (Date.now() - lastBack > 500) safeBack(); });
   const KEYN = { 37: '◀ Kairė', 38: '▲ Aukštyn', 39: '▶ Dešinė', 40: '▼ Žemyn', 13: 'OK', 461: 'Atgal', 8: 'Atgal (Backspace)', 27: 'Esc', 403: 'Raudonas', 404: 'Žalias', 405: 'Geltonas', 406: 'Mėlynas', 10009: 'Atgal (Samsung)' };
   document.addEventListener('keydown', (e) => {
     const k = e.keyCode;
@@ -1351,7 +1374,7 @@
     const map = { 37: 'L', 38: 'U', 39: 'R', 40: 'D' };
     if (map[k]) { e.preventDefault(); lastInput = 'key'; move(map[k]); return; }
     if (k === 13) { e.preventDefault(); lastInput = 'key'; if (kf && document.body.contains(kf)) kf.click(); else move('D'); return; }
-    if (k === 27 || k === 8 || k === 461 || k === 10009) { e.preventDefault(); back(); return; }
+    if (k === 27 || k === 8 || k === 461 || k === 10009) { e.preventDefault(); lastBack = Date.now(); safeBack(); return; }
     const COLOR = { 403: 'map', 404: 'people', 405: 'items', 406: 'envs' };
     if (COLOR[k] && CUR && stage.querySelector('.hub') && !stage.querySelector('.modal') && !stage.querySelector('.docv')) { e.preventDefault(); tab(COLOR[k]); return; }
     if (stage.querySelector('#tin') && !stage.querySelector('.modal') && k >= 48 && k <= 57) { termKey(String(k - 48)); return; }
