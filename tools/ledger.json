@@ -9397,5 +9397,223 @@
   "model": "google:4@3",
   "cost": 0.10283,
   "t": 1797846535.2283247
+ },
+ {
+  "out": "epi_c4_stone_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797847651.3079488
+ },
+ {
+  "out": "epi_c3_barrel_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797847651.4336271
+ },
+ {
+  "out": "epi_final_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797847651.8817012
+ },
+ {
+  "out": "epi_c4_bridge_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797847651.9895678
+ },
+ {
+  "file": "trailer/c1_corridor.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "51a75c12-1d4b-4253-a78e-3bd096a18f11",
+  "t": 1797847764.997795
+ },
+ {
+  "file": "trailer/c1_window.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "50411433-d38d-4c70-ac24-fac8d60e37fe",
+  "t": 1797847774.1970434
+ },
+ {
+  "file": "trailer/c2_city_hall.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "068913ad-d9d4-4c37-9ea2-7465d71b83b1",
+  "t": 1797847774.3736663
+ },
+ {
+  "file": "trailer/hq_board.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "badd0fe0-527b-4470-8828-2135cb586de3",
+  "t": 1797847775.8205395
+ },
+ {
+  "file": "trailer/c2_basement.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "db2a03a2-dbfe-43ae-9cc7-91bc076dc041",
+  "t": 1797847839.842509
+ },
+ {
+  "file": "trailer/c4_monitor.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "3bb77b8d-9162-4139-9144-78cce873110a",
+  "t": 1797847861.1678233
+ },
+ {
+  "file": "trailer/c2_office.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "93b7301b-4a0e-40a5-affb-f42bd6fba2ec",
+  "t": 1797847861.2333288
+ },
+ {
+  "file": "trailer/c2_lake.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "d4eadbe0-f5ab-4c36-807d-2d12b0774ddb",
+  "t": 1797847861.8871343
+ },
+ {
+  "file": "trailer/c3_redcar.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "c5f672f5-7b9a-4428-b882-b154ed2fe479",
+  "t": 1797847947.290833
+ },
+ {
+  "file": "trailer/cemetery.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "f8d61cb3-70ed-49eb-a377-55552692618f",
+  "t": 1797847949.148852
+ },
+ {
+  "file": "trailer/c3_villa_living.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "548b00c0-6162-49c3-bcb7-f019f8745557",
+  "t": 1797847949.207969
+ },
+ {
+  "file": "trailer/court.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "c467add9-ddf5-4c85-8429-92341ed61b13",
+  "t": 1797847957.454231
+ },
+ {
+  "file": "trailer/epi_c3_barrel.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "5a34c07e-00a5-445e-ab09-6f9abbea5566",
+  "t": 1797855619.967218
+ },
+ {
+  "file": "trailer/epi_c4_bridge.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "7a43f04c-d924-4c97-b9ce-0b89faecd4f9",
+  "t": 1797855619.9909008
+ },
+ {
+  "file": "trailer/epi_final.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "1a0b2ccc-c524-44ea-92db-21068e56e3d2",
+  "t": 1797855639.74616
+ },
+ {
+  "file": "trailer/epi_c4_stone.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "573f92ce-0711-413d-9237-25228af2748e",
+  "t": 1797855639.999686
+ },
+ {
+  "file": "trailer/c1_cctv_t1.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "60768eb4-bbec-4beb-bb0a-4e94cea956d0",
+  "t": 1797855791.682198
+ },
+ {
+  "file": "trailer/c1_cctv_t2.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "49bc4265-e4a9-4eca-863a-4572d5c9c8d9",
+  "t": 1797855800.649016
+ },
+ {
+  "file": "trailer/c1_cctv_r1.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "f1164739-854b-4ae2-84f0-d8a1d8329767",
+  "t": 1797855811.532411
+ },
+ {
+  "file": "trailer/c1_cctv_r2.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "bbe95f56-4e2c-418c-81a5-f86590c17674",
+  "t": 1797855812.517729
+ },
+ {
+  "file": "trailer/c3_cctv_cashier.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "14a28920-788e-4c1c-a071-9a0361a7eb83",
+  "t": 1797855931.0627494
+ },
+ {
+  "file": "trailer/c3_cctv_pump.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "2ea4c67b-4055-40d4-a058-d66c07429636",
+  "t": 1797855939.9617991
+ },
+ {
+  "file": "trailer/c4_cctv_agne.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "541a3eae-ece7-4050-ade2-1e619591a520",
+  "t": 1797855942.3778489
+ },
+ {
+  "file": "trailer/c4_cctv_hood.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "d67b43a0-9244-421d-bc0d-1b11f9a322ab",
+  "t": 1797855942.8903005
+ },
+ {
+  "file": "trailer/c4_cctv_justina.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "77ea5b10-a7b7-4e9e-941a-fbebc23552b2",
+  "t": 1797856192.9974926
+ },
+ {
+  "file": "trailer/c4_cctv_hood_out.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "aa79b2e4-c3e1-448e-b117-7773f7fb793f",
+  "t": 1797856203.0475342
+ },
+ {
+  "file": "raw/v_k11ikd.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.008638,
+  "uuid": "c5df4331-d28f-4bb3-a5fe-2f6dc835f16a"
+ },
+ {
+  "file": "raw/v_1lp19ae.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.01364,
+  "uuid": "7fda1bf0-bd67-4d35-b5c8-c1c70dc4f0d6"
  }
 ]

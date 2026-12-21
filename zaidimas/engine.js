@@ -866,13 +866,29 @@
     let el = stage.querySelector('.docv'); if (!el) { el = document.createElement('div'); el.className = 'docv'; stage.appendChild(el); }
     dvRender();
   }
+  // vaizdo kasetė: kamerų kadrai su judesiu (VHS), laiko žyma bėga nuo kadro laiko
+  const camItems = (D) => (D && D.cctv && D.items ? D.items.filter((it) => ((GAME.assets || {}).cams || new Set()).has(it.img)) : []);
+  let vhsK = 0;
+  function vhsPlay() {
+    const D = dv && dv.docs[dv.i]; const L = camItems(D); const it = L[vhsK]; const host = stage.querySelector('.docv'); if (!it || !host) return;
+    let box = host.querySelector('.vhs'); if (!box) { box = document.createElement('div'); box.className = 'vhs'; host.appendChild(box); }
+    const cc = (it.sc && it.sc.cctv) || {}; const m = /(\d{4}-\d\d-\d\d)\s+(\d\d):(\d\d)(?::(\d\d))?/.exec(cc.ts || '') || /(\d\d):(\d\d)(?::(\d\d))?/.exec(it.cap || '');
+    const day = m && m.length > 4 ? m[1] : ((clk() && clk().date) || '');
+    const base = m ? (m.length > 4 ? (+m[2]) * 3600 + (+m[3]) * 60 + (+(m[4] || 0)) : (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0))) : 0;
+    box.innerHTML = `<div class="vhsv"><video src="media/cam_${esc(it.img)}.mp4" autoplay muted playsinline preload="auto"></video><div class="vhsn"></div><div class="osd1">${esc(cc.cam || '')}</div><div class="osd2" id="vhsT"></div><div class="osd3">▶ PLAY</div></div>
+      <div class="vhsc">${fmt(it.cap || '')}</div><div class="vhsb"><span class="dim">Įrašas ${vhsK + 1} iš ${L.length}</span><button class="btn" data-a="vhsAgain">⟲ Dar kartą</button><button class="btn pri" data-a="vhsNext" data-first="1">${vhsK < L.length - 1 ? 'Kitas įrašas ▸' : 'Baigti peržiūrą'}</button></div>`;
+    const v = box.querySelector('video'), T = box.querySelector('#vhsT');
+    const tick = () => { if (!box.isConnected || !T.isConnected) return; const s = base + Math.floor(v.currentTime || 0); T.textContent = `${day} ${pad2(Math.floor(s / 3600) % 24)}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}`; requestAnimationFrame(tick); };
+    tick(); try { SND.play('click'); } catch (er) { /* */ }
+    kf = null; autoFocus();
+  }
   function dvRender() {
     const el = stage.querySelector('.docv'); if (!el || !dv) return;
     el.classList.toggle('zoom', !!dv.z);
     const D0 = dv.docs[dv.i];
     el.innerHTML = `<div class="pgw" id="pgw"><div class="pg${dv.mask ? ' msk' : ''}">${DOCS.page(D0, CUR)}</div></div><div class="side"><div class="h">${esc(dv.title)}</div><div class="dim">Lapas ${dv.i + 1} iš ${dv.docs.length}</div>
       <button class="btn" data-a="dvPrev" ${dv.i ? '' : 'disabled'}>◂ Ankstesnis</button><button class="btn pri" data-a="dvNext" data-first="1" ${dv.i < dv.docs.length - 1 ? '' : 'disabled'}>Kitas ▸</button>
-      ${D0.t === 'tornphoto' ? '<button class="btn" data-a="dvTorn">Sudėti skiautes ekrane</button>' : ''}${({ strips: 'Sudėlioti ekrane', foldin: 'Sulenkti ekrane', carbon: 'Apversti ekrane', overlay: 'Sudėti lapus ekrane' })[D0.t] ? `<button class="btn" data-a="dvAlt">${D0._alt ? 'Kaip lape' : ({ strips: 'Sudėlioti ekrane', foldin: 'Sulenkti ekrane', carbon: 'Apversti ekrane', overlay: 'Sudėti lapus ekrane' })[D0.t]}</button>` : ''}${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
+      ${camItems(D0).length ? '<button class="btn" data-a="dvCam">▶ Peržiūrėti kasetę</button>' : ''}${D0.t === 'tornphoto' ? '<button class="btn" data-a="dvTorn">Sudėti skiautes ekrane</button>' : ''}${({ strips: 'Sudėlioti ekrane', foldin: 'Sulenkti ekrane', carbon: 'Apversti ekrane', overlay: 'Sudėti lapus ekrane' })[D0.t] ? `<button class="btn" data-a="dvAlt">${D0._alt ? 'Kaip lape' : ({ strips: 'Sudėlioti ekrane', foldin: 'Sulenkti ekrane', carbon: 'Apversti ekrane', overlay: 'Sudėti lapus ekrane' })[D0.t]}</button>` : ''}${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
     if (dv.mask) { const pg = el.querySelector('.page'); if (pg) pg.classList.add('masked'); }
     kf = null; autoFocus();
   }
@@ -963,13 +979,24 @@
     save(); AUD.set('ending', [], 'none'); SND.play('reveal');
     cine(CUR.epilogue.filter((f) => cond(f.when)), 0, () => threads(), 'epi');
   }
+  // Sezono kodas: kas bendradarbiavo, kokius įkalčius išgelbėjote, kiek keistenybių pastebėjote, kiek bylų išspręsta teisingai.
+  // Reikšmės aprašytos tools/prompts/sezonas2.md (2 sezonui).
+  function seasonCode() {
+    const F = (cid, k) => !!(((S.cases[cid] || {}).flags || {})[k]);
+    const bits = [F('c1', 'p_coop'), F('c1', 's:sanciai.notebook'), F('c2', 'k_coop'), F('c3', 'd_coop'), F('c3', 's:plovykla.barrel'), F('c4', 'r_coop'), F('c4', 'i:kuprine')];
+    const n = bits.reduce((a, b, i) => a + (b ? 1 << i : 0), 0);
+    const ok = ['c1', 'c2', 'c3', 'c4'].filter((c) => (S.solved[c] || {}).ok).length;
+    const sy = Math.min(9, Object.keys(S.syms || {}).length);
+    const code = `KS94-${n.toString(16).toUpperCase().padStart(2, '0')}-${sy}/${ok}`;
+    S.season = code; save(); return code;
+  }
   function threads() {
     const t = CUR.threads || [];
     const nx = CUR.next ? caseById(CUR.next) : null;
     setScreen(`<div class="scr"><div class="top"><h2>${esc(CUR.title)}<small>BYLA UŽDARYTA</small></h2></div><div class="pad" style="display:flex;gap:50px">
       <div style="flex:1"><div class="h3">${t.length ? 'Neatsakyti klausimai' : 'Byla baigta'}</div>${t.map((x) => `<div class="msg"><div class="tx">${ART.icon('note')}</div><div class="tx">${fmt(x)}</div></div>`).join('')}
       ${t.length ? '<p class="dim" style="font-size:26px;margin-top:20px">Užsirašykite šiuos klausimus. Atsakymai – ateinančiose bylose.</p>' : ''}</div>
-      <div style="width:560px;display:flex;flex-direction:column;gap:20px">${CUR.test ? '<div class="panel" style="padding:30px"><div class="h3">Bandymas baigtas</div><p style="font-size:26px">Jei viskas veikė – pradėkite bylą Nr. 1. Bandomąją bylą galite žaisti iš naujo bet kada.</p></div>' : nx ? `<div class="panel" style="padding:30px"><div class="lbl">Atrakinta</div><div class="h3">Byla Nr. ${nx.num}: ${esc(nx.title)}</div><p style="font-size:26px">${fmt(nx.teaser)}</p></div>` : '<div class="panel" style="padding:30px"><div class="h3">Sezono pabaiga</div><p style="font-size:26px">Ačiū, detektyvai.</p></div>'}
+      <div style="width:560px;display:flex;flex-direction:column;gap:20px">${CUR.test ? '<div class="panel" style="padding:30px"><div class="h3">Bandymas baigtas</div><p style="font-size:26px">Jei viskas veikė – pradėkite bylą Nr. 1. Bandomąją bylą galite žaisti iš naujo bet kada.</p></div>' : nx ? `<div class="panel" style="padding:30px"><div class="lbl">Atrakinta</div><div class="h3">Byla Nr. ${nx.num}: ${esc(nx.title)}</div><p style="font-size:26px">${fmt(nx.teaser)}</p></div>` : `<div class="panel" style="padding:30px"><div class="h3">Sezono pabaiga</div><div class="lbl" style="margin-top:12px">Sezono kodas</div><div class="scodeg">${esc(seasonCode())}</div><p style="font-size:24px">Įrašykite jį lape „Bylos uždarytos“ – jo prireiks 2 sezone. Ačiū, detektyvai.</p></div>`}
       <button class="btn pri" data-a="archive" data-first="1">Į bylų archyvą ▸</button></div></div></div>`);
   }
 
@@ -1571,6 +1598,9 @@
     envScreen: (id) => openEnv(id, true),
     dvPrev: () => { dv.i--; dv.mask = false; SND.play('page'); dvRender(); }, dvNext: () => { dv.i++; dv.mask = false; SND.play('page'); dvRender(); },
     dvZoom: () => { dv.z = !dv.z; dvRender(); },
+    dvCam: () => { vhsK = 0; vhsPlay(); },
+    vhsAgain: () => { vhsPlay(); },
+    vhsNext: () => { const D = dv && dv.docs[dv.i]; if (vhsK < camItems(D).length - 1) { vhsK++; vhsPlay(); } else { const b = stage.querySelector('.docv .vhs'); if (b) b.remove(); kf = null; autoFocus(); } },
     dvAlt: () => { const d = dv && dv.docs[dv.i]; if (!d) return; dv.docs[dv.i] = Object.assign({}, d, { _alt: !d._alt }); dvRender(); },
     dvTorn: () => {
       const d = dv && dv.docs[dv.i]; if (!d || d.t !== 'tornphoto') return;

@@ -66,6 +66,31 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     let labs = '';
     GAME.cases.forEach((c) => c.envelopes.filter((e) => !e.in).forEach((e) => { labs += `<div class="lab"><span>KAUNO ŠEŠĖLIAI · ${c.test ? 'BANDOMOJI' : 'BYLA ' + c.num}</span><b>${e.id}</b><i>NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS</i></div>`; }));
     h += `<div class="page pr setup"><h1>Vokų etiketės</h1><div class="labels">${labs}</div></div>`;
+    // vakaro rinkinys, tardytojo bloknotas (be jokių vardų – nieko neišduoda), keistenybės ir „Bylos uždarytos“
+    const real = GAME.cases.filter((c) => !c.test);
+    const blankRows = (n, cols) => Array.from({ length: n }, () => `<tr>${cols.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    const head = (t) => `<div class="dh"><div class="emb">${DOCS.emblem()}</div><div class="org"><b>KAUNO ŠEŠĖLIAI</b><span>Detektyvų bylos · 1 sezonas</span></div><div class="no">${t}</div></div>`;
+    h += `<div class="page pr setup">${head('VAKARO RINKINYS')}<h1>Ko reikės</h1><ol>
+      <li><b>${total} rudi B4 vokai</b> (250 × 353 mm) ir flomasteris arba etiketės iš ankstesnio lapo.</li>
+      <li><b>Spalvotas spausdintuvas ir ~115 A4 lapų</b> (kreminiai – gražiausia, tinka ir balti). Visi PDF kartu – apie 111 lapų.</li>
+      <li><b>Žirklės, lipni juosta, liniuotė.</b> Kai kuriuos lapus reikės karpyti, lankstyti ar dėti vieną ant kito – lapuose parašyta kaip.</li>
+      <li><b>Šis bloknotas</b> (kiti lapai) ir rašiklis – po vieną kiekvienam detektyvui arba vienas bendras.</li>
+      <li><b>Telefonas</b> su įdiegta programėle (Safari → „Bendrinti“ → „Į pradžios ekraną“) ir įjungtais pranešimais. Be jos įkalčiai atsidarys per QR kodą.</li>
+      <li><b>Laikas:</b> bandomoji byla – ~20 min., kiekvienas skyrius – 1,5–2,5 val. Skyrių galima nutraukti bet kada: žaidimas prisimena, kur sustojote.</li>
+      <li><b>Spausdinant lapų neskaitykite.</b> Kiekvieno voko failas prasideda viršeliu, o vokai sudėti atskiruose failuose (aplankas „spausdinimui“).</li></ol></div>`;
+    real.forEach((c) => {
+      h += `<div class="page pr setup bloknot">${head('BLOKNOTAS')}<h1>Tardytojo bloknotas · Byla Nr. ${c.num}</h1><div class="sub">${c.title}</div>
+        <h3>Asmenys ir jų teiginiai</h3><table><tr><th style="width:20%">Asmuo</th><th>Ką teigia</th><th style="width:28%">Kas tam prieštarauja</th></tr>${blankRows(7, [1, 2, 3])}</table>
+        <h3>Laiko juosta</h3><table><tr><th style="width:14%">Laikas</th><th>Kas vyko</th><th style="width:26%">Iš kur žinome</th></tr>${blankRows(9, [1, 2, 3])}</table>
+        <h3>Atviri klausimai</h3><table>${blankRows(3, [1])}</table></div>`;
+    });
+    h += `<div class="page pr setup bloknot">${head('KEISTENYBĖS')}<h1>Keistenybės</h1><div class="sub">Ženklai, kurie kartojasi skirtingose bylose. Kas jie reiškia – sužinosite tik pabaigoje.</div>
+      <table><tr><th style="width:8%">Nr.</th><th>Ką pastebėjome</th><th style="width:22%">Kur (vieta, lapas)</th><th style="width:12%">Byla</th></tr>${Array.from({ length: 16 }, (_, i) => `<tr><td>${i + 1}.</td><td>&nbsp;</td><td></td><td></td></tr>`).join('')}</table></div>`;
+    h += `<div class="page pr setup bloknot">${head('BYLOS UŽDARYTOS')}<h1>Bylos uždarytos · 1 sezonas</h1><div class="sub">Užpildykite, kai byla baigta. Šį lapą išsaugokite – jo prireiks 2 sezone.</div>
+      <table><tr><th>Byla</th><th>Pavadinimas</th><th style="width:14%">Išspręsta</th><th style="width:16%">Įkalčių rasta</th><th style="width:18%">Data</th></tr>${real.map((c) => `<tr><td>Nr. ${c.num}</td><td>${c.title}</td><td>taip / ne</td><td>___ iš ___</td><td></td></tr>`).join('')}</table>
+      <div class="scode"><span>Sezono kodas</span><b>KS94 – ____ – ____ / ____</b><i>Rodomas paskutinio skyriaus pabaigoje</i></div>
+      <table><tr><th>Ką sužinojome (savais žodžiais)</th></tr>${blankRows(6, [1])}</table>
+      <div class="sign"><span>Bylas uždarė</span><i class="hand">&nbsp;</i></div></div>`;
   } else {
     const c = GAME.cases.find((x) => x.id === part);
     c._p = {}; c.people.forEach((p) => (c._p[p.id] = p));

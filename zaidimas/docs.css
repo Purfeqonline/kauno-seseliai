@@ -215,6 +215,8 @@
 .page .evtag{top:40px}
 .page.pr .planbox{background:none}
 .page.pr .planbox svg{filter:invert(.93) hue-rotate(180deg) saturate(.35) sepia(.25) contrast(1.1)}
+.page.pr .planbox svg.mapov{filter:none}
+.page .planbox svg.mapov polyline{stroke-width:9;opacity:.9}
 
 /* skaitmeninio įkalčio QR kortelė */
 .page .qrdoc{display:flex;gap:18px;align-items:center;border:1.5px solid var(--ink);padding:14px 16px;margin:6px 0;position:relative;max-width:560px}
@@ -273,3 +275,11 @@
 .page .ovh{font:700 11px 'Courier Prime',monospace;margin-bottom:2mm}
 .page .ovg{display:grid;gap:0.6mm}.page .ovg i{display:block;aspect-ratio:1;border-radius:50%;background:#efe9da}.page .ovg i.on{background:#222}
 .page .ovm{position:absolute;inset:0;pointer-events:none}.page .ovm b{position:absolute;top:1mm;font:700 14px monospace}.page .ovm b:first-child{left:1.5mm}.page .ovm b:last-child{right:1.5mm}
+
+.page.setup.bloknot h3{font-size:16px;margin:16px 0 6px;letter-spacing:1px;text-transform:uppercase}
+.page.setup.bloknot .sub{font-size:14px;color:#6a5a48;margin:-6px 0 8px}
+.page.setup.bloknot table td{height:30px;border-bottom:1px solid #b9ab92}
+.page.setup .scode{margin:26px 0;border:2px solid #222;padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+.page.setup .scode span{font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.page.setup .scode b{font-family:'Courier Prime',monospace;font-size:30px;letter-spacing:2px}
+.page.setup .scode i{font-size:12px;color:#6a5a48}
