@@ -383,20 +383,29 @@
       <div class="row"><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button></div></div></div>`;
   }
 
-  // žemėlapio dalys: P – pastato planas, A – Kauno centras, B – Šančiai, Panemunė, Petrašiūnai
-  const SECN = { P: 'Pastato planas', C: 'Senamiestis · Naujamiestis', A: 'Visas Kaunas', B: 'Šančiai · Panemunė · Petrašiūnai' };
-  // C – priartintas centras (A dalies iškarpa 540,415, plotis 600): centro vietos rodomos ten, kad nesusilietų su orientyrais
-  const CROP = [540, 415, 600];
-  const geoOf = (l) => { const g = (((GAME.assets || {}).geo || {})[CUR.id] || {})[l.id]; if (!g || g[0] !== 'A') return g; const s = 1600 / CROP[2], X = (g[1] - CROP[0]) * s, Y = (g[2] - CROP[1]) * s; return X > 60 && X < 1540 && Y > 60 && Y < 840 ? ['C', Math.round(X), Math.round(Y)] : g; };
-  const secOf = (l) => { const g = geoOf(l); return g ? g[0] : (CUR.map.kind === 'plan' ? 'P' : 'A'); };
-  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } return ['P', 'C', 'A', 'B'].filter((k) => o.includes(k)); }
+  // žemėlapis – 1994 m. Kauno atlasas: P – pastato planas, O – viso miesto apžvalga su lapų tinkleliu, A1…D5 – atlaso lapai
+  const ATL = () => ART.ATLAS;
+  // vietos koordinatės dideliame žemėlapyje (geo: ['A'|'B', x, y] 1600×900 erdvėje)
+  const mpos = (g) => { const A = ATL(); return g[0] === 'B' ? [(g[1] + A.BOFF[0]) * A.U, (g[2] + A.BOFF[1]) * A.U] : [g[1] * A.U, g[2] * A.U]; };
+  const geoRaw = (l) => (((GAME.assets || {}).geo || {})[CUR.id] || {})[l.id];
+  // paraštės (didelio žemėlapio taškais): viršuje – meniu juosta, šonuose – rodyklės
+  const sheetRoom = (k, p) => { const A = ATL(), s = A.sheets[k]; return Math.min(p[0] - s[0] - 60, s[0] + A.SW - p[0] - 60, p[1] - s[1] - 250, s[1] + A.SH - p[1] - 120); };
+  const inSheet = (k, p) => sheetRoom(k, p) > 0;
+  function sheetOf(p) { let best = null, bd = -1e9; for (const k in ATL().sheets) { const d = sheetRoom(k, p); if (d > bd) { bd = d; best = k; } } return best; }
+  const secOf = (l) => { const g = geoRaw(l); return g ? sheetOf(mpos(g)) : (CUR.map.kind === 'plan' ? 'P' : 'O'); };
+  const SECN = (k) => k === 'P' ? (CUR.map.title ? 'Pastatas' : 'Pastato planas') : k === 'O' ? 'Visas Kaunas' : 'Lapas ' + k;
+  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } const sh = o.filter((k) => k !== 'P' && k !== 'O').sort(); return (o.includes('P') ? ['P'] : []).concat(sh.length || o.includes('O') ? ['O'] : [], sh); }
+  function neighbours(k) { const A = ATL(); const c = 'ABCD'.indexOf(k[0]), r = +k.slice(1); const f = (cc, rr) => { const n = 'ABCD'[cc] + rr; return A.sheets[n] ? n : null; }; return { l: f(c - 1, r), r: f(c + 1, r), u: f(c, r - 1), d: f(c, r + 1) }; }
   function vMap() {
     const m = CUR.map; const secs = mapSecs();
-    if (!CS.msec || !secs.includes(CS.msec)) CS.msec = secs[0];
-    const sec = CS.msec;
+    if (!CS.msec || !(secs.includes(CS.msec) || (ART.ATLAS.sheets[CS.msec] && CS.msec !== 'P'))) CS.msec = secs.find((k) => k !== 'O') || secs[0];
+    const sec = CS.msec; const A = ATL(); const isSheet = !!A.sheets[sec];
     const open = CUR.locations.filter((l) => !l.parent && CS.locs.includes(l.id));
+    let list = [];
+    if (sec === 'P') list = open.filter((l) => secOf(l) === 'P' && l.pin).map((l) => ({ l, X: l.pin[0] * 1.2, Y: l.pin[1] * 1.2 }));
+    else if (isSheet) { const s = A.sheets[sec]; list = open.filter((l) => geoRaw(l) && inSheet(sec, mpos(geoRaw(l)))).map((l) => { const p = mpos(geoRaw(l)); return { l, X: (p[0] - s[0]) / A.SW * 1920, Y: (p[1] - s[1]) / A.SH * 1080 }; }); }
+    list.sort((a, b) => a.Y - b.Y);
     // žymės ir jų pavadinimai be persidengimų: pavadinimas po žyme, dešinėje, kairėje arba virš jos
-    const list = open.filter((l) => secOf(l) === sec && (geoOf(l) || l.pin)).map((l) => { const g = geoOf(l); const xy = g ? [g[1], g[2]] : l.pin; return { l, X: xy[0] * 1.2, Y: xy[1] * 1.2 }; }).sort((a, b) => a.Y - b.Y);
     const boxes = list.map((q) => [q.X - 42, q.Y - 90, 84, 90]);
     const hit = (r) => r[0] < 8 || r[1] < 150 || r[0] + r[2] > 1912 || r[1] + r[3] > 1070 || boxes.some((b) => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
     const pins = list.map((q) => {
@@ -407,9 +416,21 @@
       boxes.push([pos[0], pos[1], w, h]);
       return `<button class="pin ${vis ? 'visited' : ''}" style="left:${X}px;top:${Y}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm" style="left:${Math.round(pos[0] - (X - 38))}px;top:${Math.round(pos[1] - (Y - 84))}px;width:${w}px">${esc(l.name)}</span></button>`;
     }).join('');
+    const newIn = (k) => open.some((l) => !has('v:' + l.id) && (k === 'P' ? secOf(l) === 'P' : geoRaw(l) && (k === 'O' || inSheet(k, mpos(geoRaw(l))))));
+    let extra = '';
+    if (sec === 'O') { // apžvalga: atlaso lapų tinklelis (lapai persidengia, todėl rodomos jų „branduolių“ ribos), kiekvienas lapas – mygtukas
+      const O = ART.ovBox(), xs = [...new Set(Object.values(A.sheets).map((s) => s[0]))].sort((a, b) => a - b), ys = [...new Set(Object.values(A.sheets).map((s) => s[1]))].sort((a, b) => a - b);
+      const nx = (v) => xs[xs.indexOf(v) + 1] ?? A.W, ny = (v) => ys[ys.indexOf(v) + 1] ?? A.H;
+      extra = Object.keys(A.sheets).sort().map((k) => { const s = A.sheets[k]; const x0 = O.x + s[0] * O.s, y0 = O.y + s[1] * O.s, x1 = O.x + nx(s[0]) * O.s, y1 = O.y + ny(s[1]) * O.s; const cnt = open.filter((l) => geoRaw(l) && secOf(l) === k).length; return `<button class="sheetbtn ${cnt ? 'has' : ''}" style="left:${Math.round(x0 * 1.2)}px;top:${Math.round(y0 * 1.2)}px;width:${Math.round((x1 - x0) * 1.2)}px;height:${Math.round((y1 - y0) * 1.2)}px" data-a="msec" data-v="${k}"><b>${k}</b>${cnt ? `<i>${cnt}</i>` : ''}${newIn(k) ? '<i class="mdot"></i>' : ''}</button>`; }).join('');
+    } else if (isSheet) { // rodyklės į kaimyninius lapus
+      const nb = neighbours(sec); const P = { l: 'left:14px;top:50%', r: 'right:14px;top:50%', u: 'left:50%;top:128px', d: 'left:50%;bottom:150px' }; const AR = { l: '◂', r: '▸', u: '▴', d: '▾' };
+      extra = Object.entries(nb).filter(([, v]) => v).map(([d, v]) => `<button class="anav anav-${d}" style="${P[d]}" data-a="msec" data-v="${v}">${d === 'r' || d === 'd' ? v + ' ' + AR[d] : AR[d] + ' ' + v}${newIn(v) ? '<i class="mdot"></i>' : ''}</button>`).join('');
+    }
     const base = sec === 'P' ? ART.planMap(m) : ART.cityMap(sec, boxes);
-    const sw = secs.length > 1 ? `<div class="msecs">${secs.map((k) => { const nw = open.some((l) => secOf(l) === k && !has('v:' + l.id)); return `<button class="btn sm ${k === sec ? 'pri' : ''}" data-a="msec" data-v="${k}">${k === sec ? '' : (secs.indexOf(k) < secs.indexOf(sec) ? '◂ ' : '')}${esc(k === 'P' ? (m.title ? 'Pastatas' : SECN.P) : SECN[k])}${k !== sec && secs.indexOf(k) > secs.indexOf(sec) ? ' ▸' : ''}${nw && k !== sec ? '<i class="mdot"></i>' : ''}</button>`; }).join('')}</div>` : '';
-    return `<div class="mapwrap">${base}${pins}</div>${sw}<div class="mapside"><div class="lbl">Vietos</div>${open.length} atrakinta · pilka žymė – jau aplankyta. Naujos vietos atsiranda tiriant.${secs.length > 1 ? ' Kitos miesto dalys – mygtukais kairėje apačioje.' : ''}</div>`;
+    const tabs = isSheet ? secs.filter((k) => k === 'P' || k === 'O') : secs;
+    const sw = tabs.length > 1 || (isSheet && tabs.length) ? `<div class="msecs">${tabs.map((k) => `<button class="btn sm ${k === sec ? 'pri' : ''}" data-a="msec" data-v="${k}">${esc(SECN(k))}${newIn(k) && k !== sec ? '<i class="mdot"></i>' : ''}</button>`).join('')}</div>` : '';
+    const help = sec === 'O' ? 'Visas Kaunas, 1994 m. Pasirinkite atlaso lapą – skaičius rodo, kiek ten atrakintų vietų.' : isSheet ? `Atlaso lapas ${sec}. Gretimi lapai – rodyklėmis ekrano kraštuose, visas miestas – „Visas Kaunas“.` : `${open.length} atrakinta · pilka žymė – jau aplankyta.`;
+    return `<div class="mapwrap">${base}${pins}${extra}</div>${sw}${isSheet ? '' : `<div class="mapside"><div class="lbl">Vietos</div>${open.length} atrakinta · pilka žymė – jau aplankyta. ${help}</div>`}`;
   }
 
   function spotsOf(l) { return (l.spots || []).filter((s) => cond(s.when)); }

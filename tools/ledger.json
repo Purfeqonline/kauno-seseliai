@@ -8407,5 +8407,437 @@
   "model": "google:4@3",
   "cost": 0.10283,
   "t": 1797839700.5216177
+ },
+ {
+  "out": "g_C.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797842375.0081222
+ },
+ {
+  "out": "g_C.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797842413.642756
+ },
+ {
+  "out": "g_B.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797842413.9992943
+ },
+ {
+  "out": "g_A.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797842442.7657807
+ },
+ {
+  "out": "g_B.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797842861.0296175
+ },
+ {
+  "out": "g_C.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797842862.0100524
+ },
+ {
+  "out": "tiles/g_2000_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843099.4059234
+ },
+ {
+  "out": "tiles/g_2000_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843144.6196532
+ },
+ {
+  "out": "tiles/g_0_0.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843188.550558
+ },
+ {
+  "out": "tiles/g_4000_0.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843189.342629
+ },
+ {
+  "out": "tiles/g_2000_0.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843189.4672854
+ },
+ {
+  "out": "tiles/g_6000_0.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843208.1707006
+ },
+ {
+  "out": "tiles/g_0_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843209.6599844
+ },
+ {
+  "out": "tiles/g_4000_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843211.0468917
+ },
+ {
+  "out": "tiles/g_6000_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843229.177618
+ },
+ {
+  "out": "tiles/g_6667_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843231.2738957
+ },
+ {
+  "out": "tiles/g_0_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843233.2530222
+ },
+ {
+  "out": "tiles/g_2000_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843249.7778106
+ },
+ {
+  "out": "tiles/g_6000_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843255.566908
+ },
+ {
+  "out": "tiles/g_4000_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843255.7246718
+ },
+ {
+  "out": "tiles/g_6667_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843270.9355752
+ },
+ {
+  "out": "tiles/g_0_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843280.158639
+ },
+ {
+  "out": "tiles/g_2000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843281.0072124
+ },
+ {
+  "out": "tiles/g_4000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843293.1724057
+ },
+ {
+  "out": "tiles/g_6667_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843303.3330734
+ },
+ {
+  "out": "tiles/g_6000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843306.01726
+ },
+ {
+  "out": "tiles/g_2000_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843317.084422
+ },
+ {
+  "out": "tiles/g_4000_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843324.4523427
+ },
+ {
+  "out": "tiles/g_6000_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843328.0380802
+ },
+ {
+  "out": "tiles/g_6667_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1797843337.3881092
+ },
+ {
+  "out": "tiles/g_0_0.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843399.322656
+ },
+ {
+  "out": "tiles/g_2000_0.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843400.6981895
+ },
+ {
+  "out": "tiles/g_4000_0.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843401.8912263
+ },
+ {
+  "out": "tiles/g_6000_0.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843421.0412538
+ },
+ {
+  "out": "tiles/g_0_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843421.98223
+ },
+ {
+  "out": "tiles/g_4000_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843422.5279891
+ },
+ {
+  "out": "tiles/g_6667_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843441.535383
+ },
+ {
+  "out": "tiles/g_6000_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843442.8068333
+ },
+ {
+  "out": "tiles/g_0_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843444.924524
+ },
+ {
+  "out": "tiles/g_2000_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843461.6875045
+ },
+ {
+  "out": "tiles/g_4000_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843463.5389478
+ },
+ {
+  "out": "tiles/g_6000_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843467.3008254
+ },
+ {
+  "out": "tiles/g_6667_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843481.529893
+ },
+ {
+  "out": "tiles/g_0_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843482.5642924
+ },
+ {
+  "out": "tiles/g_2000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843488.3360536
+ },
+ {
+  "out": "tiles/g_4000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843501.7254598
+ },
+ {
+  "out": "tiles/g_6000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843502.0292327
+ },
+ {
+  "out": "tiles/g_6667_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843507.8154476
+ },
+ {
+  "out": "tiles/g_2000_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843520.846964
+ },
+ {
+  "out": "tiles/g_4000_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843521.6820815
+ },
+ {
+  "out": "tiles/g_6000_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843528.2733212
+ },
+ {
+  "out": "tiles/g_6667_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843540.8651152
+ },
+ {
+  "out": "tiles/g_6667_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843686.4911985
+ },
+ {
+  "out": "tiles/g_0_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843686.5061102
+ },
+ {
+  "out": "tiles/g_6667_1100.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843686.5873814
+ },
+ {
+  "out": "tiles/g_6667_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843705.6934774
+ },
+ {
+  "out": "tiles/g_6667_4307.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843706.335385
+ },
+ {
+  "out": "tiles/g_6000_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843707.1343958
+ },
+ {
+  "out": "tiles/g_6667_2200.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843798.2804406
+ },
+ {
+  "out": "tiles/g_6667_3300.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797843798.5272207
+ },
+ {
+  "out": "lm/g_pilis.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843966.23271
+ },
+ {
+  "out": "lm/g_katedra.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843966.8569276
+ },
+ {
+  "out": "lm/g_rotuse.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843966.8732584
+ },
+ {
+  "out": "lm/g_karo.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843977.724194
+ },
+ {
+  "out": "lm/g_romuva.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843978.3480341
+ },
+ {
+  "out": "lm/g_britanika.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843978.6125011
+ },
+ {
+  "out": "lm/g_soboras.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843989.6261146
+ },
+ {
+  "out": "lm/g_respublika.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843990.0775223
+ },
+ {
+  "out": "lm/g_prisikelimo.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797843990.69473
+ },
+ {
+  "out": "lm/g_stotis.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797844001.1854298
+ },
+ {
+  "out": "lm/g_hale.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797844001.3340807
+ },
+ {
+  "out": "lm/g_pazaislis.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797844002.3314664
  }
 ]
