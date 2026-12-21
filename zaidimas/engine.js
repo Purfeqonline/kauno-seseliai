@@ -246,7 +246,7 @@
     const k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
     const L = 'ĄČĘĖĮŠŲŪŽ ąčęėįšųūž – „Kauno šešėliai“';
     setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Atgal</button><h2>Televizoriaus patikra</h2><button class="btn pri" data-a="case" data-v="c0">Pradėti bandomąją bylą ▸</button></div>
-      <div class="pad diag" style="display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div class="pad diag scroll" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-height:900px;overflow-y:auto">
         <div class="panel" style="padding:26px 30px;font-size:27px;line-height:1.6">
           <div class="lbl">Ekranas</div>Naršyklės dydis: <b>${window.innerWidth} × ${window.innerHeight}</b><br>Pikselių tankis: <b>${window.devicePixelRatio || 1}</b> · mastelis: <b>${k.toFixed(2)}</b>
           <div class="lbl" style="margin-top:18px">Išsaugojimas</div>${st}

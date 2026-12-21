@@ -62,7 +62,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 
 /* intro / epilogas */
 .cine{position:absolute;inset:0;background:#000}
-.cine .art{position:absolute;inset:0}
+.cine .art{position:absolute;inset:0;z-index:0}
 .cine .art svg{width:100%;height:100%}
 .cine .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 72%,rgba(0,0,0,.95) 100%)}
 .cine .stamp{position:absolute;left:80px;top:60px;font-family:'Courier Prime',KSSym,monospace;font-size:34px;background:rgba(0,0,0,.7);padding:10px 22px;border-left:6px solid var(--amber);letter-spacing:1px}
