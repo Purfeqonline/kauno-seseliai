@@ -6448,5 +6448,115 @@
   "model": "google:4@3",
   "cost": 0.06923,
   "t": 1797344791.1087413
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823924.7618825
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k3.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823925.0781415
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k1.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823925.7577176
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k4.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823934.8873892
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k5.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823934.9741614
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k6.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823935.9947362
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k7.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823943.9169574
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k8.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823944.6121306
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k9.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823945.9818928
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k8.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823983.7255304
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/trailer/k2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797823984.1048684
+ },
+ {
+  "file": "trailer/k4.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "507cc6c3-ac7a-42fb-aef7-0d88ce723811",
+  "url": "https://vm.runware.ai/video/os/a03d21/ws/5/vi/5bb9d5a4-06ec-4e40-a958-dfa6bc88e0fe.mp4",
+  "t": 1797824171.065888
+ },
+ {
+  "file": "raw/anonsas_balsas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.015964,
+  "uuid": "0498c699-f123-4477-8cd5-093cfb71dbd3"
+ },
+ {
+  "file": "raw/anonsas_muzika.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "a0d91ea7-acaa-4500-9f5c-a14e23a89594"
+ },
+ {
+  "out": "/tmp/ph_c2_polaroid.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797824464.247432
+ },
+ {
+  "out": "/tmp/ph_c1_photo13.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797824466.9803915
+ },
+ {
+  "out": "/tmp/ph_c3_family.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797824467.3054602
+ },
+ {
+  "out": "/tmp/ph_c4_golf.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797824467.6087997
  }
 ]
