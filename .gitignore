@@ -14,3 +14,4 @@ __pycache__/
 .vercel
 tools/ledger.json.lock
 tools/ledger.json.tmp
+tools/dev/voice_orig/
