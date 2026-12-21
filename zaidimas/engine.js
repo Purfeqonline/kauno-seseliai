@@ -552,6 +552,9 @@
     const tb = tk.split('@')[0], snd = tb === 'tr_day' ? 'tr_trolley' : tb;
     const l = CUR._l[id];
     const el = document.createElement('div'); el.className = 'trv'; el.dataset.a = 'trvSkip';
+    const W0 = wxOf(), sky = wxAt(now()).sky;
+    el.innerHTML = `<div class="trvf"></div>${W0 && W0.k ? `<canvas class="wx trvwx" data-k="${W0.k}" width="960" height="540"></canvas>` : ''}${sky === 'fog' ? '<div class="trvfog"></div>' : ''}`;
+    const fbox = el.querySelector('.trvf');
     const frames = [];
     // pirmiausia – atlaso lapas su tikslu (žemėlapis priartėja prie vietos)
     const gR = geoRaw(CUR._l[id]);
@@ -567,12 +570,14 @@
     const show = () => {
       if (i >= frames.length) return fin();
       const [img, nm, dist, ms] = frames[i++];
-      if (img === '@map') { const [x, y] = dist; el.innerHTML = `<div class="trvmap"><div class="tmz" style="transform-origin:${Math.round(x)}px ${Math.round(y)}px"><img src="img/s/atlas_${nm}.jpg" alt=""><i class="tpin" style="left:${Math.round(x)}px;top:${Math.round(y)}px"></i></div></div><div class="trvc"><b>${esc(l.name)}</b><span>Atlaso lapas ${esc(nm)}</span></div>`; trvT = setTimeout(show, ms); return; }
-      el.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.png" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
+      if (img === '@map') { const [x, y] = dist; fbox.innerHTML = `<div class="trvmap"><div class="tmz" style="transform-origin:${Math.round(x)}px ${Math.round(y)}px"><img src="img/s/atlas_${nm}.jpg" alt=""><i class="tpin" style="left:${Math.round(x)}px;top:${Math.round(y)}px"></i></div></div><div class="trvc"><b>${esc(l.name)}</b><span>Atlaso lapas ${esc(nm)}</span></div>`; trvT = setTimeout(show, ms); return; }
+      { const wc = el.querySelector('canvas.trvwx'); if (wc) wc.classList.toggle('inveh', img.startsWith('tr_')); }
+      fbox.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.png" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
       trvT = setTimeout(show, ms);
     };
     A.trvSkip = () => { if (i < frames.length) { clearTimeout(trvT); show(); } else fin(); };
     show();
+    const wcv = el.querySelector('canvas.trvwx'); if (wcv) startWx(wcv);
   }
   function openLoc(id, quiet) {
     const from = sub && sub.type === 'loc' ? sub.id : (sub && sub.type === 'talk' ? sub.loc : null);
@@ -1044,15 +1049,48 @@
     'lietus': { n: 'Lyja', k: 'rain', sky: 'grey' }, 'atodrėkis': { n: 'Atodrėkis, balos', k: null, sky: 'grey' },
     'rūkas': { n: 'Rūkas', k: 'fog', sky: 'fog' }, 'šalčiai': { n: 'Spaudžia šaltis', k: null, sky: 'clear' },
     'plikledis': { n: 'Plikledis', k: null, sky: 'grey' },
+    'snaigės': { n: 'Pavienės snaigės', k: 'flurry', sky: 'grey' }, 'vėjuota': { n: 'Žvarbus vėjas', k: 'drift', sky: 'grey' },
   };
+  // Oras nėra iš anksto surašytas: bylos aprašas duoda tik dienos „klimatą“, o kiekvieno žaidimo metu
+  // jis atsitiktinai svyruoja (kas 35–110 žaidimo minučių gali prasidėti ar liautis snigti, pakilti vėjas, nusileisti rūkas…).
+  const WXJ = {
+    'apsiniaukę': [['snaigės', 0.22], ['sninga', 0.12], ['vėjuota', 0.1], ['rūkas', 0.05]],
+    'sninga': [['snaigės', 0.22], ['pūga', 0.12], ['apsiniaukę', 0.14]],
+    'pūga': [['sninga', 0.3], ['vėjuota', 0.12]],
+    'prisnigta': [['snaigės', 0.2], ['sninga', 0.1], ['vėjuota', 0.1], ['apsiniaukę', 0.1]],
+    'saulėta': [['apsiniaukę', 0.2], ['snaigės', 0.08], ['šalčiai', 0.12]],
+    'šalčiai': [['saulėta', 0.15], ['apsiniaukę', 0.15], ['snaigės', 0.1]],
+    'šlapdriba': [['lietus', 0.18], ['apsiniaukę', 0.15], ['sninga', 0.1]],
+    'lietus': [['šlapdriba', 0.25], ['apsiniaukę', 0.15]],
+    'atodrėkis': [['šlapdriba', 0.18], ['rūkas', 0.1], ['apsiniaukę', 0.1]],
+    'rūkas': [['apsiniaukę', 0.28], ['snaigės', 0.08]],
+    'plikledis': [['apsiniaukę', 0.18], ['snaigės', 0.1]],
+  };
+  const WXMSG = { 'sninga': 'Pradėjo snigti.', 'pūga': 'Pakilo pūga – nieko nesimato per tris žingsnius.', 'snaigės': 'Ore sukasi pavienės snaigės.', 'apsiniaukę': 'Dangus apsiniaukė, bet nebesninga.', 'rūkas': 'Nusileido rūkas.', 'saulėta': 'Prasiblaivė.', 'šlapdriba': 'Pradėjo lyti šlapdriba.', 'lietus': 'Pradėjo lyti.', 'šalčiai': 'Spustelėjo šaltis.', 'plikledis': 'Gatvės apledėjo.', 'atodrėkis': 'Atlyžo – visur balos.', 'prisnigta': 'Sniegas liovėsi – viskas prisnigta.', 'vėjuota': 'Pakilo žvarbus vėjas, neša sniegą nuo stogų.' };
+  function wxRand(seed, i, k) { let h = (seed ^ (i * 2654435761) ^ (k * 40503)) >>> 0; h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  let wxSeg = null;
+  function wxSegOf(t) {
+    if (!CS) return null;
+    if (!CS.wxs) CS.wxs = 1 + Math.floor(Math.random() * 1e9);
+    if (!wxSeg || wxSeg.seed !== CS.wxs) { const a = []; let x = -1440; for (let i = 0; x < 6 * 1440; i++) { a.push(x); x += 35 + Math.floor(wxRand(CS.wxs, i, 1) * 75); } wxSeg = { seed: CS.wxs, a }; }
+    const a = wxSeg.a; let lo = 0, hi = a.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= t) lo = m; else hi = m - 1; } return lo;
+  }
   const clk = () => (CUR && CUR.clock) || null;
   function now() { if (!CS || !clk()) return 0; if (CS.min == null) CS.min = hm(clk().start || '09:00'); return CS.min; }
   function wxAt(t) {
     const c = clk(); const tl = (c && c.wx) || []; let cur = tl[0] || null;
     for (const r of tl) if (hm(r[0]) <= t) cur = r;
     if (!cur) return { s: '', n: '', k: null, tC: null };
-    const d = WX[cur[1]] || { n: cur[1], k: null };
-    return { s: cur[1], n: d.n, k: d.k, sky: d.sky, tC: cur[2] == null ? null : cur[2] };
+    let s = cur[1], tC = cur[2] == null ? null : cur[2];
+    const i = wxSegOf(t);
+    if (i != null && !window.__WXFIX) {
+      const r = wxRand(CS.wxs, i, 2); let acc = 0;
+      for (const [to, p] of WXJ[s] || []) { acc += p; if (r < acc) { s = to; break; } }
+      if (tC != null) tC += Math.round((wxRand(CS.wxs, i, 3) - 0.5) * 3) + (s === 'šalčiai' ? -2 : s === 'pūga' || s === 'vėjuota' ? -1 : 0);
+      if (s === 'lietus' && tC != null && tC < 1) s = 'šlapdriba';
+    }
+    const d = WX[s] || { n: s, k: null };
+    return { s, n: d.n, k: d.k, sky: d.sky, tC };
   }
   // saulėtekis / saulėlydis Kaune sausio–vasario mėn. (apytiksliai, vietos laiku)
   const SUN = [[1, 523, 970], [15, 510, 993], [32, 487, 1025], [46, 458, 1054], [60, 427, 1083]];
@@ -1081,6 +1119,7 @@
     const t0 = now(); CS.min = t0 + add;
     const w0 = wxAt(t0).s, w1 = wxAt(CS.min).s, l0 = lightAt(t0), l1 = lightAt(CS.min);
     if (w0 !== w1 || l0 !== l1) { CS.dots.byla = CS.dots.byla || 0; wxChanged = true; }
+    if (w0 !== w1 && WXMSG[w1]) { const n = WXMSG[w1]; setTimeout(() => { try { toast('snow', esc(n)); } catch (er) { /* */ } }, trvT ? 1900 : 600); }
     wxHud();
   }
   let wxChanged = false;
@@ -1101,19 +1140,20 @@
 
   // ---- oras lauko vietose: sniegas / šlapdriba ----
   let wxRaf = null;
-  function startWx() {
-    cancelAnimationFrame(wxRaf);
-    const cv = document.querySelector('canvas.wx'); if (!cv) return;
+  function startWx(cv0) {
+    if (!cv0) cancelAnimationFrame(wxRaf);
+    const cv = cv0 || document.querySelector('.locfs canvas.wx'); if (!cv) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const g = cv.getContext('2d'); const W = cv.width, H = cv.height; const K = cv.dataset.k;
     if (K === 'fog') return; // rūkas – CSS sluoksnis
-    const sleet = K === 'sleet' || K === 'rain', rain = K === 'rain', bliz = K === 'blizzard';
-    const N = rain ? 170 : sleet ? 110 : bliz ? 320 : 140; const P = [];
+    const sleet = K === 'sleet' || K === 'rain', rain = K === 'rain', bliz = K === 'blizzard' || K === 'drift', drift = K === 'drift';
+    const N = rain ? 170 : sleet ? 110 : drift ? 90 : bliz ? 320 : K === 'flurry' ? 38 : 140; const P = [];
     for (let i = 0; i < N; i++) P.push([Math.random() * W, Math.random() * H, 0.5 + Math.random() * 1.6, Math.random() * 6.28]);
     let last = 0;
+    let raf = null;
     const fr = (t) => {
       if (!cv.isConnected) return;
-      wxRaf = requestAnimationFrame(fr);
+      raf = requestAnimationFrame(fr); if (!cv0) wxRaf = raf;
       if (t - last < 33) return; last = t; // ~30 kadrų
       g.clearRect(0, 0, W, H);
       g.fillStyle = rain ? 'rgba(170,190,210,.5)' : sleet ? 'rgba(200,215,230,.55)' : 'rgba(240,244,250,.8)';
@@ -1124,7 +1164,7 @@
         if (sleet) g.fillRect(Math.round(q[0]), Math.round(q[1]), 1, sz + (rain ? 6 : 3)); else g.fillRect(Math.round(q[0]), Math.round(q[1]), sz, sz);
       }
     };
-    wxRaf = requestAnimationFrame(fr);
+    raf = requestAnimationFrame(fr); if (!cv0) wxRaf = raf;
   }
   const wxOf = () => { if (clk()) { const w = wxAt(now()); return w.k || w.n ? { k: w.k, n: w.n + (w.tC != null ? ' · ' + (w.tC > 0 ? '+' : w.tC < 0 ? '−' : '') + Math.abs(w.tC) + ' °C' : '') } : null; } return ((GAME.assets || {}).wx || {})[CUR && CUR.id]; };
   function wxHud() {

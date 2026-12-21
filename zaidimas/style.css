@@ -678,3 +678,10 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 @keyframes tmz{from{transform:scale(1)}to{transform:scale(1.6)}}
 @keyframes tpin{to{box-shadow:0 0 0 26px rgba(192,57,43,0)}}
 @media (prefers-reduced-motion:reduce){.trvmap .tmz,.trvmap .tpin{animation:none}}
+
+/* kelionėje – tas pats oras kaip lauke */
+.trv .trvf{position:absolute;inset:0}
+.trv canvas.trvwx{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;image-rendering:pixelated}
+.trv .trvfog{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(200,206,212,.15),rgba(190,198,206,.6));animation:fogd 14s ease-in-out infinite alternate}
+.trv .trvc{z-index:6}
+.trv canvas.trvwx.inveh{clip-path:inset(8% 12% 44% 12%)}
