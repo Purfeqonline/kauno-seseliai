@@ -36,6 +36,7 @@
     c3: { kairys: { desk: [790, 375, 55] }, degaline: { shelf: [95, 300, 40], cashier: [195, 335, 45] } },
     c4: { biuras: { desk: [360, 370, 38], pc: [450, 290, 42], drawer: [370, 452, 38] }, pastatas: { ruler: [775, 300, 40] } },
   };
+  const CINE = new Set(['k_c1_intro', 'c1_room2', 'k_c2_intro', 'c2_pier', 'k_c3_intro', 'c3_living_burnt', 'k_c4_intro', 'c1_stage', 'c3_villa_fire', 'c3_villa_ext', 'c4_epi_street']);
   const INTRO = { c1: ['k_c1_intro', 'c1_room2', 'c1_window', 'c1_corridor', 'hq_board'], c2: ['k_c2_intro', 'c2_pier', 'c2_city_hall', 'hq_board', 'c2_basement'], c3: ['k_c3_intro', 'c3_living_burnt', 'c2_basement', 'hq_board'], c4: ['k_c4_intro', 'c4_notary', 'c4_monitor', 'hq_board', null] };
   const EPI = { c1: [null, 'c1_stage', 'c1_window', null, null], c2: ['c2_office', null, 'c2_lake', null, 'c3_villa_fire'], c3: ['c3_villa_living', null, 'c3_redcar', null, 'c3_villa_ext', null], c4: ['c4_notary', 'c4_cctv_hood', null, 'hq_board', null, 'c4_epi_street'] };
   // vokas -> dokumento indeksas -> nuotraukų sąrašas [vaizdas, nauja antraštė?]
@@ -59,8 +60,9 @@
         for (const s of l.spots) if (fx[s.id]) { s.x = fx[s.id][0]; s.y = fx[s.id][1]; if (fx[s.id][2]) s.r = fx[s.id][2]; }
       }
       (INTRO[c.id] || []).forEach((k, i) => { if (k && c.intro[i]) c.intro[i].img = k; });
+      (INTRO[c.id] || []).forEach((k, i) => { if (k && c.intro[i] && CINE.has(k)) c.intro[i].vid = 'cine_' + k; }); // judantys kadrai (Kling)
       for (const f of c.epilogue) if (f.when && !f.img) { if (/teismas/i.test(f.stamp || '')) f.img = 'court'; else if (/kapinės/i.test(f.stamp || '')) f.img = 'cemetery'; }
-      { const base = c.epilogue.filter((f) => !f.when); (EPI[c.id] || []).forEach((k, i) => { if (k && base[i]) base[i].img = k; }); } // pasirinkimų kadrai (when) – be indekso
+      { const base = c.epilogue.filter((f) => !f.when); (EPI[c.id] || []).forEach((k, i) => { if (k && base[i]) { base[i].img = k; if (CINE.has(k)) base[i].vid = 'cine_' + k; } }); } // pasirinkimų kadrai (when) – be indekso
       for (const e of c.envelopes) {
         const D = DOCS[e.id]; if (!D) continue;
         for (const di in D) {

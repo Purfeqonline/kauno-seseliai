@@ -6892,5 +6892,89 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797826969.0781689
+ },
+ {
+  "file": "trailer/c2_pier.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "21267b72-b343-48f8-aba6-926a980f73b5",
+  "t": 1797827204.5979638
+ },
+ {
+  "file": "trailer/c1_room2.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "59da006b-cf6e-4266-9922-1ce345978774",
+  "t": 1797827213.9651246
+ },
+ {
+  "file": "trailer/k_c2_intro.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "fd2fcf1c-d2f9-4033-877b-6fa243f38729",
+  "t": 1797827214.2630422
+ },
+ {
+  "file": "trailer/k_c1_intro.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "0d04fe7f-8a73-4463-a00f-1d3d3bd18111",
+  "t": 1797827215.3098636
+ },
+ {
+  "file": "trailer/k_c4_intro.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "0d917e1d-be04-4a2e-b640-6b22bfd46342",
+  "t": 1797827320.5664675
+ },
+ {
+  "file": "trailer/c4_notary.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "addeb928-06eb-48df-b4b3-9f3d45e35422",
+  "t": 1797827322.2607903
+ },
+ {
+  "file": "trailer/c3_living_burnt.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "0a4c3521-9ce0-4a25-850d-9120ba821971",
+  "t": 1797827332.6796708
+ },
+ {
+  "file": "trailer/k_c3_intro.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "7db9e846-efe1-4a7d-8729-577d314e60e2",
+  "t": 1797827333.6422117
+ },
+ {
+  "file": "trailer/c1_stage.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "47ced1e2-e1b2-4860-b227-3919207b4f52",
+  "t": 1797827406.684328
+ },
+ {
+  "file": "trailer/c3_villa_ext.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "861ba3fc-cc28-4cbe-a67d-d2a92c90bd31",
+  "t": 1797827408.300518
+ },
+ {
+  "file": "trailer/c3_villa_fire.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "7ceb22d0-2611-4b27-a782-dcafee7cf2d8",
+  "t": 1797827408.8432074
+ },
+ {
+  "file": "trailer/c4_epi_street.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "8f7ed8f1-73e8-499a-8a50-8ecde6ef04b6",
+  "t": 1797827409.0882564
  }
 ]
