@@ -6614,5 +6614,79 @@
   "cost": 0.42,
   "uuid": "9624144e-06f0-467d-9062-f849dbbf8a8f",
   "t": 1797826108.4333637
+ },
+ {
+  "out": "adriana_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797826508.060563
+ },
+ {
+  "out": "benas_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797826509.796478
+ },
+ {
+  "out": "adriana_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797826530.1261418
+ },
+ {
+  "out": "benas_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826548.254084
+ },
+ {
+  "out": "adriana_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826548.654455
+ },
+ {
+  "out": "cut/a_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/b_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/b_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/a_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "raw/adriana_happy.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339579,
+  "t": 1797826577.8951564
+ },
+ {
+  "out": "raw/benas_happy.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339579,
+  "t": 1797826577.9699013
+ },
+ {
+  "out": "raw/benas_calm.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339579,
+  "t": 1797826578.080427
+ },
+ {
+  "out": "raw/adriana_calm.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339579,
+  "t": 1797826578.6671712
  }
 ]
