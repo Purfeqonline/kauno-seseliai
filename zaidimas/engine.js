@@ -838,7 +838,7 @@
     const D0 = dv.docs[dv.i];
     el.innerHTML = `<div class="pgw" id="pgw"><div class="pg${dv.mask ? ' msk' : ''}">${DOCS.page(D0, CUR)}</div></div><div class="side"><div class="h">${esc(dv.title)}</div><div class="dim">Lapas ${dv.i + 1} iš ${dv.docs.length}</div>
       <button class="btn" data-a="dvPrev" ${dv.i ? '' : 'disabled'}>◂ Ankstesnis</button><button class="btn pri" data-a="dvNext" data-first="1" ${dv.i < dv.docs.length - 1 ? '' : 'disabled'}>Kitas ▸</button>
-      ${D0.t === 'tornphoto' ? '<button class="btn" data-a="dvTorn">Sudėti skiautes ekrane</button>' : ''}${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
+      ${D0.t === 'tornphoto' ? '<button class="btn" data-a="dvTorn">Sudėti skiautes ekrane</button>' : ''}${({ strips: 'Sudėlioti ekrane', foldin: 'Sulenkti ekrane', carbon: 'Apversti ekrane', overlay: 'Sudėti lapus ekrane' })[D0.t] ? `<button class="btn" data-a="dvAlt">${D0._alt ? 'Kaip lape' : ({ strips: 'Sudėlioti ekrane', foldin: 'Sulenkti ekrane', carbon: 'Apversti ekrane', overlay: 'Sudėti lapus ekrane' })[D0.t]}</button>` : ''}${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
     if (dv.mask) { const pg = el.querySelector('.page'); if (pg) pg.classList.add('masked'); }
     kf = null; autoFocus();
   }
@@ -1501,6 +1501,7 @@
     envScreen: (id) => openEnv(id, true),
     dvPrev: () => { dv.i--; dv.mask = false; SND.play('page'); dvRender(); }, dvNext: () => { dv.i++; dv.mask = false; SND.play('page'); dvRender(); },
     dvZoom: () => { dv.z = !dv.z; dvRender(); },
+    dvAlt: () => { const d = dv && dv.docs[dv.i]; if (!d) return; dv.docs[dv.i] = Object.assign({}, d, { _alt: !d._alt }); dvRender(); },
     dvTorn: () => {
       const d = dv && dv.docs[dv.i]; if (!d || d.t !== 'tornphoto') return;
       const k = 3, m = 26, W = 344 * k + 2 * m, H = 192 * k + 2 * m, n = d.n || 6, cols = Math.round(Math.sqrt(n * 1.8)), rows = Math.ceil(n / cols);

@@ -101,6 +101,46 @@
   const marks4 = '<i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>';
   T.wordgrid = (d, c) => { const g = gridFor(d); return `${d.plain ? '' : ''}<div class="mag">${esc(d.mag || 'KRYŽIAŽODŽIŲ PASAULIS')}</div><h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
     <div class="wg" style="--mm:${g.mm}mm;--cols:${g.cols}">${marks4}<div class="wgg">${g.cells.map((x, i) => `<span${g.holes.includes(i) ? ' class="h"' : ''}>${esc(x)}</span>`).join('')}</div></div>${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}`; };
+  // ---- Rankų galvosūkiai lapuose ----
+  // Juostelės: iškirpti ir sudėlioti pagal laiką; paraštės ženklai sudaro kodą.
+  T.strips = (d, c) => {
+    const R = rng(d.seed || 11), it = d.items.map((x, i) => Object.assign({ _i: i }, x));
+    const order = d._alt ? it.slice().sort((a, b) => a._i - b._i) : it.slice().sort(() => R() - 0.5);
+    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="strips">${order.map((x) => `<div class="strip"><b>${esc(x.time)}</b><span>${fmt(x.text)}</span><i>${esc(x.k)}</i></div>`).join('')}</div>
+      <p class="tnote">${fmt(d.note || '✂ Iškirpkite juosteles išilgai punktyro ir sudėliokite pagal laiką. Paraštėje susidarys kodas – įveskite jį žaidimo terminale.')}</p>`;
+  };
+  // Sulenkimas: lapą sulenkus taip, kad linija A susitiktų su linija B, vidurinė dalis pasislepia ir eilutės susijungia.
+  T.foldin = (d, c) => {
+    const rows = d.rows.map((r, i) => [r[0], (d.mid[i % d.mid.length] || ''), r[1]]);
+    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="fold${d._alt ? ' folded' : ''}"><div class="fl a">A</div><div class="fl b">B</div>${rows.map((r) => `<div class="fr"><span class="l">${esc(r[0])}</span><span class="m">${esc(r[1])}</span><span class="r">${esc(r[2])}</span></div>`).join('')}</div>
+      <p class="tnote">${fmt(d.note || 'Lapas buvo sulankstytas. Sulenkite jį taip, kad punktyrinė linija **A** susitiktų su linija **B** (vidurys – į vidų), ir perskaitykite eilutes.')}</p>`;
+  };
+  // Kopijavimo popierius: tekstas atsispaudęs veidrodiškai – skaityti peršvietus iš kitos pusės arba veidrodyje.
+  T.carbon = (d, c) => `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="carbon${d._alt ? ' flip' : ''}"><div class="ct">${d.lines.map((l) => `<div>${esc(l) || '&nbsp;'}</div>`).join('')}</div></div>
+      <p class="tnote">${fmt(d.note || 'Tai kopijavimo popierius – paskutinis spausdintas tekstas jame atsispaudė veidrodiškai. Prispauskite lapą prie lango ar televizoriaus ekrano ir skaitykite iš kitos pusės (arba – veidrodyje).')}</p>`;
+  // Šifro ratas: du iškerpami diskai (raidės ir skaičiai), sujungiami per vidurį smeigtuku.
+  T.wheel = (d, c) => {
+    const A = (d.alpha || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split(''), n = A.length, R1 = 74, R2 = 52;
+    const lab = (r, i, t, sz) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return `<text x="${(90 + r * Math.cos(a)).toFixed(1)}" y="${(90 + r * Math.sin(a)).toFixed(1)}" font-size="${sz}" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i / n) * 360} ${(90 + r * Math.cos(a)).toFixed(1)} ${(90 + r * Math.sin(a)).toFixed(1)})">${t}</text>`; };
+    const disc = (outer) => `<svg viewBox="0 0 180 180" class="wd"><circle cx="90" cy="90" r="${outer ? 88 : 64}" fill="#fbf8f0" stroke="#777" stroke-dasharray="3 2" stroke-width=".6"/>${outer ? `<circle cx="90" cy="90" r="64" fill="none" stroke="#bbb" stroke-width=".4"/>` : ''}${A.map((x, i) => outer ? lab(R1, i, i + 1, 8) : lab(R2, i, x, 10)).join('')}${outer ? '' : '<path d="M90 26 l-4 -8 h8z" fill="#a33"/>'}<circle cx="90" cy="90" r="2" fill="#555"/></svg>`;
+    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="wheel">${disc(true)}${disc(false)}</div>
+      <p class="tnote">${fmt(d.note || '✂ Iškirpkite abu diskus, mažąjį uždėkite ant didžiojo ir perdurkite centrus smeigtuku. Pasukite taip, kad raudona rodyklė rodytų į 1.')}</p>`;
+  };
+  // Peršviečiami lapai: du taškų tinkleliai; sudėjus vieną ant kito ir peršvietus taškai sudaro skaičius.
+  const F57 = { 0: ['01110', '10001', '10011', '10101', '11001', '10001', '01110'], 1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'], 2: ['01110', '10001', '00001', '00010', '00100', '01000', '11111'], 3: ['11110', '00001', '00001', '01110', '00001', '00001', '11110'], 4: ['00010', '00110', '01010', '10010', '11111', '00010', '00010'], 5: ['11111', '10000', '11110', '00001', '00001', '10001', '01110'], 6: ['00110', '01000', '10000', '11110', '10001', '10001', '01110'], 7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'], 8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'], 9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100'] };
+  T.overlay = (d, c) => {
+    const code = String(d.code), H = 9, W = code.length * 7 + 1, cells = new Set(), R = rng(d.seed || 5);
+    code.split('').forEach((ch, n) => (F57[ch] || []).forEach((row, y) => row.split('').forEach((v, x) => { if (v === '1') cells.add(`${1 + n * 7 + x},${y + 1}`); })));
+    const all = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) all.push(`${x},${y}`);
+    const A1 = new Set(), B1 = new Set();
+    cells.forEach((k) => (R() < 0.5 ? A1 : B1).add(k));
+    const near = (k) => { const [x, y] = k.split(',').map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => cells.has(`${x + a},${y + b}`)); };
+    all.forEach((k) => { if (!cells.has(k) && !near(k) && R() < 0.16) (R() < 0.5 ? A1 : B1).add(k); }); // nedidelis triukšmas – kad atskirai skaičių nesimatytų
+    const grid = (S, side) => `<div class="ov"><div class="ovh">${esc(d.labels ? d.labels[side] : (side ? 'B' : 'A'))}</div><div class="ovg" style="grid-template-columns:repeat(${W},1fr)">${all.map((k) => `<i${S.has(k) ? ' class="on"' : ''}></i>`).join('')}</div><div class="ovm"><b>+</b><b>+</b></div></div>`;
+    if (d._alt) { const U = new Set([...A1, ...B1]); return `<h1>${esc(d.title)}</h1><div class="sub">Abu lapai sudėti vienas ant kito</div>${grid(U, 0)}`; }
+    return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}${grid(A1, 0)}${grid(B1, 1)}
+      <p class="tnote">${fmt(d.note || '✂ Iškirpkite abu langelius, sudėkite vieną ant kito (pliusų žymės sutampa) ir peršvieskite prieš langą ar ekraną. Kur taškai susijungia – skaitykite.')}</p>`;
+  };
   T.grille = (d, c) => { const g = gridFor(d); return `<h1>${esc(d.title || 'Trafaretas')}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}
     <div class="gr" style="--mm:${g.mm}mm;--cols:${g.cols}">${marks4}<div class="wgg">${g.cells.map((x, i) => `<span${g.holes.includes(i) ? ' class="h"' : ''}></span>`).join('')}</div></div>
     <p class="tnote">${fmt(d.note || '✂ Kirpkite tik išilgai punktyro. Juodus langelius išpjaukite (pvz., nagų žirklutėmis arba peiliuku). Kampų žymes sulygiuokite su lentelės kampų žymėmis.')}</p>`; };
@@ -176,7 +216,7 @@
     return f(d, c) + marg + sym;
   };
   // ar dokumentą galima dėti viename lape su kitu (absoliučiai išdėstyti ir su paraštės pastabomis – ne)
-  D.packable = (d) => !d.marg && !['letter', 'news', 'ledger', 'poster', 'wordgrid', 'grille', 'jigsaw'].includes(d.t);
+  D.packable = (d) => !d.marg && !['letter', 'news', 'ledger', 'poster', 'wordgrid', 'grille', 'jigsaw', 'tornphoto', 'strips', 'foldin', 'carbon', 'wheel', 'overlay'].includes(d.t);
   D.envBand = (e, c, sheets) => `<div class="envband"><b>${esc(e.id)}</b><span>${esc(e.title)} · ${sheets} lap.</span>Neatplėšti, kol žaidimas nenurodys</div>`;
   D.sheet = function (blocks, c, foot2, cls) {
     return `<div class="page${G.PRINT ? ' pr' : ''}${blocks.length > 1 ? ' multi' : ''} ${cls || ''}">${blocks.join('')}${foot(c, { env: foot2 || '' })}</div>`;

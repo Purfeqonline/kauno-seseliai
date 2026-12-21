@@ -253,3 +253,23 @@
 .page .blk{position:relative}
 .page .tornw{position:relative;margin:4mm auto}
 .page .tornw img{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 .4mm .5mm rgba(0,0,0,.25))}
+/* rankų galvosūkiai */
+.page .strips{display:flex;flex-direction:column;gap:3mm;margin:6mm 0}
+.page .strip{display:grid;grid-template-columns:22mm 1fr 12mm;align-items:center;border:0.3mm dashed #777;padding:2.5mm 3mm;font-size:12.5px;line-height:1.35;background:#fdfbf5}
+.page .strip b{font:700 14px 'Courier Prime',monospace}
+.page .strip i{font:700 20px 'Courier Prime',monospace;font-style:normal;text-align:center;border-left:0.3mm solid #bbb}
+.page .fold{position:relative;margin:8mm 0;font:700 15px/1 'Courier Prime',monospace;letter-spacing:1px}
+.page .fold .fr{display:grid;grid-template-columns:62mm 56mm 62mm;height:9mm;align-items:center}
+.page .fold .l{text-align:right;padding-right:0;white-space:pre}.page .fold .r{text-align:left;white-space:pre}.page .fold .m{text-align:center;color:#555;font-weight:400;font-size:11px;white-space:nowrap;overflow:hidden}
+.page .fold::before,.page .fold::after{content:'';position:absolute;top:-6mm;bottom:0;border-left:0.35mm dashed #333}
+.page .fold::before{left:62mm}.page .fold::after{left:118mm}
+.page .fold .fl{position:absolute;top:-7mm;font:700 11px 'Courier Prime',monospace}.page .fold .a{left:60.5mm}.page .fold .b{left:116.5mm}
+.page .fold.folded .m{display:none}.page .fold.folded .fr{grid-template-columns:62mm 62mm}.page .fold.folded::before,.page .fold.folded::after,.page .fold.folded .fl{display:none}
+.page .carbon{margin:8mm auto;padding:9mm 10mm;background:#eceff6;color:#22357a;border:0.3mm solid #c5cbe0;border-radius:1mm;max-width:170mm}
+.page .carbon .ct{transform:scaleX(-1);font:15px/1.65 'Courier Prime',monospace;opacity:.88}
+.page .carbon.flip .ct{transform:none}
+.page .wheel{display:flex;gap:10mm;justify-content:center;margin:6mm 0}.page .wheel .wd{width:80mm;height:80mm}.page .wheel text{font-family:'Courier Prime',monospace;fill:#222}
+.page .ov{position:relative;width:170mm;margin:5mm auto;border:0.3mm dashed #777;padding:4mm}
+.page .ovh{font:700 11px 'Courier Prime',monospace;margin-bottom:2mm}
+.page .ovg{display:grid;gap:0.6mm}.page .ovg i{display:block;aspect-ratio:1;border-radius:50%;background:#efe9da}.page .ovg i.on{background:#222}
+.page .ovm{position:absolute;inset:0;pointer-events:none}.page .ovm b{position:absolute;top:1mm;font:700 14px monospace}.page .ovm b:first-child{left:1.5mm}.page .ovm b:last-child{right:1.5mm}
