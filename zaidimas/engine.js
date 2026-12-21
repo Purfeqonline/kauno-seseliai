@@ -311,6 +311,7 @@
       <div class="txt" id="ctx"></div><div class="prog">${slides.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="nav">${label === 'intro' ? '<button class="btn" data-a="skipIntro">Praleisti įvadą</button>' : (slides.length > 1 ? '<button class="btn" data-a="skipIntro">Praleisti</button>' : '')}<button class="btn pri" data-a="cineNext" data-first="1">${i === slides.length - 1 ? (label === 'intro' ? 'Pradėti tyrimą ▸' : 'Toliau ▸') : 'Toliau ▸'}</button></div></div>`);
     typeInto(document.getElementById('ctx'), s.text);
+    if (s.text) voice(s.who || 'linas', s.text); else voiceStop(); // pasakotojas – Linas (jei įgarsinta)
     cineState = { slides, i, onEnd, label };
   }
   let cineState = null;
@@ -1473,8 +1474,8 @@
     closeModal,
     case: (id) => openCase(id),
     lockedCase: () => toast('lock', 'Ši byla atsirakins išsprendus ankstesnę.'),
-    cineNext: () => { if (finishTyping()) return; const c = cineState; if (c.i < c.slides.length - 1) cine(c.slides, c.i + 1, c.onEnd, c.label); else c.onEnd(); },
-    skipIntro: () => { cineState.onEnd(); },
+    cineNext: () => { if (finishTyping()) return; const c = cineState; if (c.i < c.slides.length - 1) cine(c.slides, c.i + 1, c.onEnd, c.label); else { voiceStop(); c.onEnd(); } },
+    skipIntro: () => { voiceStop(); cineState.onEnd(); },
     replayIntro: () => intro(0),
     tab,
     loc: (v) => openLoc(v),
