@@ -523,11 +523,12 @@
     const firstExt = !has('ext:' + e[0]);
     let tk = ((GAME.assets || {}).travel || {})[id] || 'tr_trolley';
     if (tk === 'tr_trolley' && !isNight()) tk = 'tr_day';
-    const snd = tk === 'tr_day' ? 'tr_trolley' : tk;
+    tk = lightVar(tk);
+    const tb = tk.split('@')[0], snd = tb === 'tr_day' ? 'tr_trolley' : tb;
     const l = CUR._l[id];
     const el = document.createElement('div'); el.className = 'trv'; el.dataset.a = 'trvSkip';
     const frames = [[tk, '', '', 1500]];
-    if (firstExt) frames.push([e[0], l.name, e[1], 2600]);
+    if (firstExt) frames.push([lightVar(e[0]), l.name, e[1], 2600]);
     CS.flags['ext:' + e[0]] = 1;
     try { SND.play(snd, { vol: 0.8 }); } catch (er) { /* */ }
     stage.appendChild(el);
@@ -1055,6 +1056,12 @@
   let wxChanged = false;
   const isNight = () => lightAt(now()) !== 'diena';
   // vietos vaizdas pagal paros metą ir orą: c1_bar@naktis_sninga → c1_bar@naktis → c1_bar@sninga → c1_bar
+  // paros meto / oro variantas (img@diena, img@naktis_sninga…), jei toks sugeneruotas; kitaip – pagrindinis vaizdas
+  function lightVar(img) {
+    const V = (GAME.assets || {}).svar; if (!img || !V || !CUR || !CUR.clock) return img;
+    try { const w = wxAt(now()).s, li = lightAt(now()); for (const k of [img + '@' + li + '_' + w, img + '@' + li, img + '@' + w]) if (V.has(k)) return k; } catch (er) { /* */ }
+    return img;
+  }
   function sceneVar(img, l) {
     const V = (GAME.assets || {}).svar; if (!img || !V || !l || l.room !== 'out') return img;
     const w = wxAt(now()).s, li = lightAt(now());

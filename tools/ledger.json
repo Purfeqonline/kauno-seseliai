@@ -6778,5 +6778,119 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797826820.005035
+ },
+ {
+  "out": "ext_linkuvos__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826941.9309983
+ },
+ {
+  "out": "ext_ratas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826942.015406
+ },
+ {
+  "out": "ext_skydas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826942.19987
+ },
+ {
+  "out": "ext_savivaldybe__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826943.7635126
+ },
+ {
+  "out": "ext_archyvas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826945.0752876
+ },
+ {
+  "out": "c2_skydas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826950.590279
+ },
+ {
+  "out": "ext_butas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826950.6144106
+ },
+ {
+  "out": "ext_plovykla__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826950.7470715
+ },
+ {
+  "out": "ext_zaliakalnis__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826952.1405082
+ },
+ {
+  "out": "ext_kairys__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826953.3451953
+ },
+ {
+  "out": "ext_degaline__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826958.5289624
+ },
+ {
+  "out": "c3_gas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826958.6931672
+ },
+ {
+  "out": "ext_restoranas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826959.5000718
+ },
+ {
+  "out": "ext_notaras__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826960.4100506
+ },
+ {
+  "out": "ext_slezai__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826962.3511806
+ },
+ {
+  "out": "tr_taxi__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826967.0768597
+ },
+ {
+  "out": "tr_highway__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826967.5510666
+ },
+ {
+  "out": "ext_hq__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826967.7335722
+ },
+ {
+  "out": "c3_garden__naktis.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797826969.0781689
  }
 ]
