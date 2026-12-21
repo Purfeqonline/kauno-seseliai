@@ -394,8 +394,9 @@
   function sheetOf(p) { let best = null, bd = -1e9; for (const k in ATL().sheets) { const d = sheetRoom(k, p); if (d > bd) { bd = d; best = k; } } return best; }
   const secOf = (l) => { const g = geoRaw(l); return g ? sheetOf(mpos(g)) : (CUR.map.kind === 'plan' ? 'P' : 'O'); };
   const SECN = (k) => k === 'P' ? (CUR.map.title ? 'Pastatas' : 'Pastato planas') : k === 'O' ? 'Visas Kaunas' : 'Lapas ' + k;
-  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } const sh = o.filter((k) => k !== 'P' && k !== 'O').sort(); return (o.includes('P') ? ['P'] : []).concat(sh.length || o.includes('O') ? ['O'] : [], sh); }
-  function neighbours(k) { const A = ATL(); const c = 'ABCD'.indexOf(k[0]), r = +k.slice(1); const f = (cc, rr) => { const n = 'ABCD'[cc] + rr; return A.sheets[n] ? n : null; }; return { l: f(c - 1, r), r: f(c + 1, r), u: f(c, r - 1), d: f(c, r + 1) }; }
+  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } const sh = o.filter((k) => k !== 'P' && k !== 'O').sort(sheetCmp); return (o.includes('P') ? ['P'] : []).concat(sh.length || o.includes('O') ? ['O'] : [], sh); }
+  const sheetCmp = (a, b) => a[0] === b[0] ? +a.slice(1) - +b.slice(1) : a < b ? -1 : 1;
+  function neighbours(k) { const A = ATL(); const L = 'ABCDEFGHIJK', c = L.indexOf(k[0]), r = +k.slice(1); const f = (cc, rr) => { const n = L[cc] + rr; return A.sheets[n] ? n : null; }; return { l: f(c - 1, r), r: f(c + 1, r), u: f(c, r - 1), d: f(c, r + 1) }; }
   function vMap() {
     const m = CUR.map; const secs = mapSecs();
     if (!CS.msec || !(secs.includes(CS.msec) || (ART.ATLAS.sheets[CS.msec] && CS.msec !== 'P'))) CS.msec = secs.find((k) => k !== 'O') || secs[0];
@@ -421,7 +422,7 @@
     if (sec === 'O') { // apžvalga: atlaso lapų tinklelis (lapai persidengia, todėl rodomos jų „branduolių“ ribos), kiekvienas lapas – mygtukas
       const O = ART.ovBox(), xs = [...new Set(Object.values(A.sheets).map((s) => s[0]))].sort((a, b) => a - b), ys = [...new Set(Object.values(A.sheets).map((s) => s[1]))].sort((a, b) => a - b);
       const nx = (v) => xs[xs.indexOf(v) + 1] ?? A.W, ny = (v) => ys[ys.indexOf(v) + 1] ?? A.H;
-      extra = Object.keys(A.sheets).sort().map((k) => { const s = A.sheets[k]; const x0 = O.x + s[0] * O.s, y0 = O.y + s[1] * O.s, x1 = O.x + nx(s[0]) * O.s, y1 = O.y + ny(s[1]) * O.s; const cnt = open.filter((l) => geoRaw(l) && secOf(l) === k).length; return `<button class="sheetbtn ${cnt ? 'has' : ''}" style="left:${Math.round(x0 * 1.2)}px;top:${Math.round(y0 * 1.2)}px;width:${Math.round((x1 - x0) * 1.2)}px;height:${Math.round((y1 - y0) * 1.2)}px" data-a="msec" data-v="${k}"><b>${k}</b>${cnt ? `<i>${cnt}</i>` : ''}${newIn(k) ? '<i class="mdot"></i>' : ''}</button>`; }).join('');
+      extra = Object.keys(A.sheets).sort(sheetCmp).map((k) => { const s = A.sheets[k]; const x0 = O.x + s[0] * O.s, y0 = O.y + s[1] * O.s, x1 = O.x + nx(s[0]) * O.s, y1 = O.y + ny(s[1]) * O.s; const cnt = open.filter((l) => geoRaw(l) && secOf(l) === k).length; return `<button class="sheetbtn ${cnt ? 'has' : ''}" style="left:${Math.round(x0 * 1.2)}px;top:${Math.round(y0 * 1.2)}px;width:${Math.round((x1 - x0) * 1.2)}px;height:${Math.round((y1 - y0) * 1.2)}px" data-a="msec" data-v="${k}"><b>${k}</b>${cnt ? `<i>${cnt}</i>` : ''}${newIn(k) ? '<i class="mdot"></i>' : ''}</button>`; }).join('');
     } else if (isSheet) { // rodyklės į kaimyninius lapus
       const nb = neighbours(sec); const P = { l: 'left:14px;top:50%', r: 'right:14px;top:50%', u: 'left:50%;top:128px', d: 'left:50%;bottom:150px' }; const AR = { l: '◂', r: '▸', u: '▴', d: '▾' };
       extra = Object.entries(nb).filter(([, v]) => v).map(([d, v]) => `<button class="anav anav-${d}" style="${P[d]}" data-a="msec" data-v="${v}">${d === 'r' || d === 'd' ? v + ' ' + AR[d] : AR[d] + ' ' + v}${newIn(v) ? '<i class="mdot"></i>' : ''}</button>`).join('');
@@ -551,7 +552,11 @@
     const tb = tk.split('@')[0], snd = tb === 'tr_day' ? 'tr_trolley' : tb;
     const l = CUR._l[id];
     const el = document.createElement('div'); el.className = 'trv'; el.dataset.a = 'trvSkip';
-    const frames = [[tk, '', '', 1500]];
+    const frames = [];
+    // pirmiausia – atlaso lapas su tikslu (žemėlapis priartėja prie vietos)
+    const gR = geoRaw(CUR._l[id]);
+    if (gR) { const p = mpos(gR), sh = sheetOf(p), o = ATL().sheets[sh]; frames.push(['@map', sh, [(p[0] - o[0]) / ATL().SW * 1920, (p[1] - o[1]) / ATL().SH * 1080], 1700]); }
+    frames.push([tk, '', '', 1500]);
     if (firstExt) frames.push([lightVar(e[0]), l.name, e[1], 2600]);
     CS.flags['ext:' + e[0]] = 1;
     try { SND.play(snd, { vol: 0.8 }); } catch (er) { /* */ }
@@ -562,6 +567,7 @@
     const show = () => {
       if (i >= frames.length) return fin();
       const [img, nm, dist, ms] = frames[i++];
+      if (img === '@map') { const [x, y] = dist; el.innerHTML = `<div class="trvmap"><div class="tmz" style="transform-origin:${Math.round(x)}px ${Math.round(y)}px"><img src="img/s/atlas_${nm}.jpg" alt=""><i class="tpin" style="left:${Math.round(x)}px;top:${Math.round(y)}px"></i></div></div><div class="trvc"><b>${esc(l.name)}</b><span>Atlaso lapas ${esc(nm)}</span></div>`; trvT = setTimeout(show, ms); return; }
       el.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.png" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
       trvT = setTimeout(show, ms);
     };

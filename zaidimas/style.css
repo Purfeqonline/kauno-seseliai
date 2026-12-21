@@ -659,9 +659,9 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .tpc.sel{border-color:var(--amber);background:rgba(227,168,73,.12)}
 .tpc:hover,.tpc.kf,.tpc:focus-visible{border-color:rgba(227,168,73,.6);outline:none}
 /* atlaso apžvalga ir lapų rodyklės */
-.sheetbtn{position:absolute;border:3px dashed rgba(232,220,192,.55);background:rgba(10,14,18,.08);border-radius:4px;z-index:3;padding:0}
-.sheetbtn b{position:absolute;left:8px;top:6px;font-family:var(--px);font-size:26px;color:#e8dcc0;text-shadow:0 0 6px #000,0 0 3px #000}
-.sheetbtn i:not(.mdot){position:absolute;right:8px;top:8px;min-width:34px;height:34px;border-radius:17px;background:var(--red);color:#fff4dc;font-style:normal;font-weight:700;font-size:22px;line-height:34px;text-align:center}
+.sheetbtn{position:absolute;border:2px dashed rgba(232,220,192,.4);background:rgba(10,14,18,.08);border-radius:4px;z-index:3;padding:0}
+.sheetbtn b{position:absolute;left:6px;top:4px;font-family:var(--px);font-size:19px;color:#e8dcc0;text-shadow:0 0 6px #000,0 0 3px #000}
+.sheetbtn i:not(.mdot){position:absolute;right:5px;top:5px;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff4dc;font-style:normal;font-weight:700;font-size:17px;line-height:26px;text-align:center}
 .sheetbtn.has{border-color:rgba(255,200,90,.85)}
 .sheetbtn:hover,.sheetbtn:focus,.sheetbtn.kf{background:rgba(255,190,60,.18);border-style:solid;border-color:var(--amber);outline:none}
 .sheetbtn .mdot,.anav .mdot{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff4dc}
@@ -669,3 +669,12 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .anav-u,.anav-d{transform:translate(-50%,0)}
 .anav:hover,.anav:focus,.anav.kf{background:var(--amber);color:#111;border-color:#fff;outline:none}
 .anav .mdot{position:absolute;right:-6px;top:-6px}
+
+/* kelionė: atlaso lapas priartėja prie tikslo */
+.trvmap{position:absolute;inset:0;overflow:hidden;background:#0b0f13}
+.trvmap .tmz{position:absolute;left:0;top:0;width:1920px;height:1080px;animation:tmz 1.7s ease-in-out forwards}
+.trvmap img{position:absolute;inset:0;width:1920px;height:1080px}
+.trvmap .tpin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--red);border:5px solid #fff4dc;box-shadow:0 0 0 0 rgba(192,57,43,.7);animation:tpin 1s ease-out infinite}
+@keyframes tmz{from{transform:scale(1)}to{transform:scale(1.6)}}
+@keyframes tpin{to{box-shadow:0 0 0 26px rgba(192,57,43,0)}}
+@media (prefers-reduced-motion:reduce){.trvmap .tmz,.trvmap .tpin{animation:none}}

@@ -79,7 +79,12 @@
   T.map = (d, c) => {
     let pins = (d.pts || []).map((p) => `<g transform="translate(${p[0]},${p[1]})"><circle r="26" fill="#c0392b" stroke="#fff" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="IBM Plex Sans">${esc(p[2])}</text></g>`).join('');
     const path = d.route ? `<polyline points="${d.route.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#c0392b" stroke-width="7" stroke-dasharray="16 12" opacity=".8"/>` : '';
-    const mapSvg = ART.cityMap().replace('</svg>', path + pins + '</svg>');
+    // box: [x, y, plotis, aukštis] senojoje A 1600×900 erdvėje; img – tos srities iškarpa iš 1994 m. žemėlapio
+    const B = d.box || [0, 0, 1600, 900], k = B[2] / 1600, tp = (p) => [((p[0] - B[0]) / B[2]) * 1600, ((p[1] - B[1]) / B[3]) * 900];
+    pins = (d.pts || []).map((p) => { const [x, y] = tp(p); return `<g transform="translate(${x},${y})"><circle r="26" fill="#c0392b" stroke="#fff" stroke-width="5"/><text y="9" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="IBM Plex Sans">${esc(p[2])}</text></g>`; }).join('');
+    const path2 = d.route ? `<polyline points="${d.route.map((p) => tp(p).join(',')).join(' ')}" fill="none" stroke="#c0392b" stroke-width="7" stroke-dasharray="16 12" opacity=".85"/>` : '';
+    const mapSvg = d.img ? `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><image href="${ART.base}img/s/${d.img}.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>${path2}${pins}<text x="1590" y="893" text-anchor="end" font-size="13" fill="#cdd" font-family="'Courier Prime',monospace">Kaunas, 1994 · pagrindas © OpenStreetMap</text></svg>` : ART.cityMap().replace('</svg>', path + pins + '</svg>');
+    void k;
     return `${head(c, d)}<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<div class="planbox">${mapSvg}</div>${d.legend ? `<table class="grid small">${d.legend.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>` : ''}${d.note ? `<p class="tnote">${fmt(d.note)}</p>` : ''}`;
   };
   T.receipts = (d) => `<div class="rcpts">${d.items.map((r) => `<div class="rcpt"><div class="rh">${fmt(r.head)}</div>${r.lines.map((l) => Array.isArray(l) ? `<div class="rl"><span>${esc(l[0])}</span><span>${esc(l[1])}</span></div>` : `<div class="rc">${fmt(l)}</div>`).join('')}<div class="rf">${fmt(r.foot || '')}</div></div>`).join('')}</div>${d.label ? `<div class="evtag">${esc(d.label)}</div>` : ''}`;
