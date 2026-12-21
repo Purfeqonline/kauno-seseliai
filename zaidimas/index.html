@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  // Telefono programėlė: jei žaidimo puslapis buvo įsidėtas į telefono pradžios ekraną, atidarome telefono puslapį (pranešimams)
+  (function () { try {
+    var phone = /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent);
+    var app = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (phone && app) location.replace('/telefonas');
+  } catch (e) {} })();
+</script>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Kauno šešėliai</title>
 <link rel="stylesheet" href="fonts.css">
