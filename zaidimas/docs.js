@@ -190,10 +190,12 @@
     const byla = c.test ? 'Bandomoji byla' : 'Byla Nr. ' + c.num;
     return `<div class="page${G.PRINT ? ' pr' : ''} dt-cover"><div class="cvbox">
       <div class="cvhead"><div class="emb">${emblem()}</div><div><b>Kauno kriminalinė policija</b><span>Tyrimų archyvas · ${esc(byla)} · ${esc(c.caseNo)}</span></div></div>
-      <div class="cvc">Vokas</div><div class="cvn">${esc(e.id)}</div>
+      <div class="cvc">${e.in ? 'Vokelis' : 'Vokas'}</div><div class="cvn">${esc(e.id)}</div>
       <div class="cvst rstamp"><b>Neatplėšti</b>kol žaidimas nenurodys</div>
-      <div class="cvs">Po šiuo viršeliu – <b>${sheets} lap.</b> medžiagos.<br>Viršelį su po juo einančiais lapais dėkite į voką „${esc(e.id)}“ – viršelis turi būti pirmas.</div>
-    </div>${foot(c, { env: 'Vokas ' + e.id + ' · viršelis' })}</div>`;
+      <div class="cvs">${e.in
+        ? `Po šiuo viršeliu – <b>${sheets} lap.</b> Nežiūrėdami sulenkite viršelį kartu su jais per pusę taip, kad šis užrašas liktų išorėje, užklijuokite kraštus lipnia juostele ir įdėkite <b>į voką „${esc(e.in)}“</b>.`
+        : `Po šiuo viršeliu – <b>${sheets} lap.</b> medžiagos.<br>Viršelį su po juo einančiais lapais dėkite į voką „${esc(e.id)}“ – viršelis turi būti pirmas.`}</div>
+    </div>${foot(c, { env: (e.in ? 'Vokelis ' : 'Vokas ') + e.id + ' · viršelis' })}</div>`;
   };
   G.DOCS = D;
 })(window);

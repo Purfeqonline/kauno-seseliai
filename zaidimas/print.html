@@ -47,12 +47,12 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   const out = document.getElementById('out');
   let h = '';
   if (part === 'setup') {
-    const rows = GAME.cases.map((c) => `<tr><td>${c.test ? 'Bandomoji' : 'Byla Nr. ' + c.num}</td><td>${c.title}</td><td>${c.envelopes.map((e) => e.id).join(', ')}</td><td>KaunoSeseliai_Byla${c.num}${c.test ? '_Bandomoji' : ''}.pdf</td></tr>`).join('');
-    const total = GAME.cases.reduce((a, c) => a + c.envelopes.length, 0);
+    const rows = GAME.cases.map((c) => `<tr><td>${c.test ? 'Bandomoji' : 'Byla Nr. ' + c.num}</td><td>${c.title}</td><td>${c.envelopes.filter((e) => !e.in).map((e) => e.id + c.envelopes.filter((x) => x.in === e.id).map((x) => ' (+ vokelis ' + x.id + ' viduje)').join('')).join(', ')}</td><td>KaunoSeseliai_Byla${c.num}${c.test ? '_Bandomoji' : ''}.pdf</td></tr>`).join('');
+    const total = GAME.cases.reduce((a, c) => a + c.envelopes.filter((e) => !e.in).length, 0);
     h += `<div class="page pr setup"><div class="dh"><div class="emb">${DOCS.emblem()}</div><div class="org"><b>KAUNO ŠEŠĖLIAI</b><span>Detektyvų bylos · 1 sezonas</span></div><div class="no">PARUOŠIMAS</div></div>
       <h1>Kaip paruošti žaidimą</h1>
       <ol>
-        <li><b>Nusipirkite ${total} vokus C4</b> (229 × 324 mm – telpa A4 lapai nesulankstyti). Jei norite – ir 4 popierinius aplankus bylų dokumentams laikyti.</li>
+        <li><b>Reikės ${total} vokų B4</b> (250 × 353 mm – telpa A4 lapai nesulankstyti). Keli voke esantys „vokeliai“ – tai sulenkti ir užklijuoti lapai, papildomų vokų jiems nereikia. Jei norite – ir 4 popierinius aplankus bylų dokumentams laikyti.</li>
         <li><b>Spausdinkite spalvotai ant kreminio popieriaus, A4, mastelis 100 %</b> (ne „pritaikyti puslapiui“), vienpusiai, be paraščių keitimo. Kiekvienai bylai – atskiras PDF failas (lentelė apačioje).</li>
         <li><b>Nežiūrėkite į lapus.</b> Kiekvienas vokas prasideda viršeliu „VOKAS 1-A“, „VOKAS 1-B“ ir t. t., ant jo parašyta, kiek lapų eina po juo. Atidarius PDF pirmiausia matosi tik viršelis. Jei spausdintuvas lapus išmeta atverstus (matosi paskutinis lapas), įjunkite „Atvirkštinė tvarka“ – tada viršuje bus viršelis. Viršelį su po juo einančiais lapais dėkite į voką.</li>
         <li><b>Užklijuokite etiketes.</b> Kitame lape – ${total} etiketės. Iškirpkite ir užklijuokite ant vokų (arba tiesiog užrašykite kodą flomasteriu).</li>
@@ -64,7 +64,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       <table><tr><th>Byla</th><th>Pavadinimas</th><th>Vokai</th><th>Failas</th></tr>${rows}</table>
       <p style="margin-top:18px;font-size:14px;color:#555">Pirmoji byla – atskira ir lengvesnė, skirta įsivažiuoti. Antroji palieka užuominų trečiajai, o trečioji ir ketvirtoji persipina su ankstesnėmis.</p></div>`;
     let labs = '';
-    GAME.cases.forEach((c) => c.envelopes.forEach((e) => { labs += `<div class="lab"><span>KAUNO ŠEŠĖLIAI · ${c.test ? 'BANDOMOJI' : 'BYLA ' + c.num}</span><b>${e.id}</b><i>NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS</i></div>`; }));
+    GAME.cases.forEach((c) => c.envelopes.filter((e) => !e.in).forEach((e) => { labs += `<div class="lab"><span>KAUNO ŠEŠĖLIAI · ${c.test ? 'BANDOMOJI' : 'BYLA ' + c.num}</span><b>${e.id}</b><i>NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS</i></div>`; }));
     h += `<div class="page pr setup"><h1>Vokų etiketės</h1><div class="labels">${labs}</div></div>`;
   } else {
     const c = GAME.cases.find((x) => x.id === part);
@@ -73,7 +73,8 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     const meas = document.createElement('div'); meas.className = 'page pr measure'; meas.style.cssText = 'position:absolute;left:-3000px;top:0;height:auto;min-height:0'; document.body.appendChild(meas);
     const MAXH = 1123 - 46 - 62 - 6, GAP = 48;
     const sheetsAll = [];
-    c.envelopes.forEach((e) => {
+    const ordered = []; c.envelopes.filter((e) => !e.in).forEach((e) => { ordered.push(e); c.envelopes.filter((x) => x.in === e.id).forEach((x) => ordered.push(x)); });
+    ordered.forEach((e) => {
       const blocks = e.docs.map((d) => { const html = `<div class="blk">${DOCS.block(d, c)}</div>`; meas.innerHTML = html; return { html, pack: DOCS.packable(d), h: meas.scrollHeight - 46 - 62 }; });
       const sheets = []; let cur = null;
       blocks.forEach((b) => {
@@ -84,7 +85,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       h += DOCS.cover(e, c, sheets.length);
       sheets.forEach((sh, i) => {
         const band = i === 0 ? DOCS.envBand(e, c, sheets.length) : '';
-        h += DOCS.sheet([band].concat(sh.blocks.map((b) => b.html)), c, `Vokas ${e.id} · lapas ${i + 1} iš ${sheets.length}`);
+        h += DOCS.sheet([band].concat(sh.blocks.map((b) => b.html)), c, `${e.in ? "Vokelis" : "Vokas"} ${e.id} · lapas ${i + 1} iš ${sheets.length}`);
       });
     });
     meas.remove();

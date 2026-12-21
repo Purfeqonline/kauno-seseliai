@@ -801,7 +801,7 @@
 
   /* ---------- vokai ---------- */
   function vEnvs() {
-    return `<div class="envs scroll" style="height:100%">${CUR.envelopes.map((e) => {
+    return `<div class="envs scroll" style="height:100%">${CUR.envelopes.filter((e) => !e.in || CS.envAvail.includes(e.id)).map((e) => {
       const av = CS.envAvail.includes(e.id), op = has('e:' + e.id);
       return `<button class="env ${av ? (op ? '' : 'avail') : 'locked'}" data-a="env" data-v="${e.id}"><div class="code">${e.id}</div>${av && !op ? '<div class="seal">!</div>' : ''}<div class="tt">${av ? esc(e.title) : 'Užantspauduota'}</div><div class="st">${op ? '✓ Atplėšta' : av ? 'ATPLĖŠKITE DABAR' : 'Dar negalima atplėšti'}</div></button>`;
     }).join('')}</div>`;
@@ -811,7 +811,7 @@
     const op = has('e:' + id);
     if (fresh) SND.play('reveal');
     modal(`<div class="mbox envm" style="width:1180px"><div class="lbl">${fresh ? 'Nauja medžiaga' : 'Vokas'}</div><div class="envbig"><div class="code">${e.id}</div>${op ? '' : '<div class="seal">K</div>'}</div>
-      <h3>${esc(e.title)}</h3><p>${fmt(e.msg || '')}</p><p class="amber">${op ? 'Šis vokas jau atplėštas. Dokumentus galite peržiūrėti ir ekrane.' : `Paimkite fizinį voką <b>${e.id}</b> ir atplėškite jį. Peržiūrėkite visus dokumentus kartu.`}</p>
+      <h3>${esc(e.title)}</h3><p>${fmt(e.msg || '')}</p><p class="amber">${op ? 'Šis vokas jau atplėštas. Dokumentus galite peržiūrėti ir ekrane.' : (e.in ? `Fiziniame voke <b>${e.in}</b> yra užklijuotas vokelis <b>${e.id}</b>. Atplėškite jį.` : `Paimkite fizinį voką <b>${e.id}</b> ir atplėškite jį. Peržiūrėkite visus dokumentus kartu.`)}</p>
       <div class="row end">${op ? '' : `<button class="btn" data-a="envScreen" data-v="${id}">Neturime popierinio – rodyti ekrane</button>`}<button class="btn pri" data-a="envOpen" data-v="${id}" data-first="1">${op ? 'Peržiūrėti ekrane' : 'Atplėšėme ✓'}</button>${op ? '<button class="btn" data-a="closeModal">Uždaryti</button>' : ''}</div></div>`, 'envm');
   }
   function openEnv(id, view) {
@@ -836,7 +836,7 @@
     const D0 = dv.docs[dv.i];
     el.innerHTML = `<div class="pgw" id="pgw"><div class="pg${dv.mask ? ' msk' : ''}">${DOCS.page(D0, CUR)}</div></div><div class="side"><div class="h">${esc(dv.title)}</div><div class="dim">Lapas ${dv.i + 1} iš ${dv.docs.length}</div>
       <button class="btn" data-a="dvPrev" ${dv.i ? '' : 'disabled'}>◂ Ankstesnis</button><button class="btn pri" data-a="dvNext" data-first="1" ${dv.i < dv.docs.length - 1 ? '' : 'disabled'}>Kitas ▸</button>
-      ${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
+      ${D0.t === 'tornphoto' ? '<button class="btn" data-a="dvTorn">Sudėti skiautes ekrane</button>' : ''}${D0.t === 'wordgrid' && D0.grille ? `<button class="btn" data-a="dvMask">${dv.mask ? 'Nuimti trafaretą' : 'Uždėti trafaretą'}</button>` : ''}<button class="btn" data-a="dvZoom">${dv.z ? 'Sumažinti' : 'Padidinti'}</button><button class="btn" data-a="dvSym">◇ Kažkas keisto…</button>${dv.z ? '<div class="row"><button class="btn" data-a="dvScroll" data-v="-1">▲</button><button class="btn" data-a="dvScroll" data-v="1">▼</button><button class="btn" data-a="dvScroll" data-v="h">◂▸</button></div>' : ''}<button class="btn" data-a="dvClose">Uždaryti</button></div>`;
     if (dv.mask) { const pg = el.querySelector('.page'); if (pg) pg.classList.add('masked'); }
     kf = null; autoFocus();
   }
@@ -1162,6 +1162,7 @@
   }
   function pzDone() { closeModal(); } // closeModal užbaigia išspręstą galvosūkį
   function finishPuz(p) {
+    if (!p.pid) return; // ekrane dėliojama voko nuotrauka – be pasekmių
     if (has('p:' + p.pid)) return;
     CS.flags['p:' + p.pid] = 1; apply(p.P.fx); save();
     if (p.done) p.done(); else { if (view === 'items' && !sub) renderView(); checkTriggers(); }
@@ -1274,7 +1275,7 @@
     return { pieces, board: oc.toDataURL('image/png'), W, H };
   }
   function tornOpen() {
-    const P = puz.P, n = (P.cols || 3) * (P.rows || 2);
+    const P = puz.P, n = P.n || (P.cols || 3) * (P.rows || 2);
     puzShell('<div class="dim" style="font-size:30px">Ruošiama…</div>', 'torn');
     paperCanvas(P, (c) => {
       if (!puz || puz.P !== P) return;
@@ -1492,6 +1493,14 @@
     envScreen: (id) => openEnv(id, true),
     dvPrev: () => { dv.i--; dv.mask = false; SND.play('page'); dvRender(); }, dvNext: () => { dv.i++; dv.mask = false; SND.play('page'); dvRender(); },
     dvZoom: () => { dv.z = !dv.z; dvRender(); },
+    dvTorn: () => {
+      const d = dv && dv.docs[dv.i]; if (!d || d.t !== 'tornphoto') return;
+      const k = 3, m = 26, W = 344 * k + 2 * m, H = 192 * k + 2 * m, n = d.n || 6, cols = Math.round(Math.sqrt(n * 1.8)), rows = Math.ceil(n / cols);
+      const P = { type: 'torn', kind: 'Suplėšyta nuotrauka', title: d.title || 'Nuotrauka', intro: 'Popierinio voko nėra – sudėkite skiautes ekrane.', paper: 'photo', img: d.img, w: W, h: H, n, cols, rows, seed: d.seed || 1,
+        marks: (d.marks || []).map((q) => ({ x: m + q.x / 100 * 344 * k, y: m + q.y / 100 * 192 * k, text: q.text, size: (q.size || 10) * k, color: q.color, bg: q.bg, font: 'type' })), win: d.after || 'Nuotrauka sudėta. Įsižiūrėkite į ją.' };
+      const el = stage.querySelector('.docv'); if (el) el.remove(); dv = null;
+      stopPuz(); puz = { pid: null, P, done: null, sel: -1, won: false }; SND.play('paper'); tornOpen();
+    },
     dvMask: () => { dv.mask = !dv.mask; SND.play('paper2'); dvRender(); const pg = stage.querySelector('.docv .page'); if (pg) pg.classList.toggle('masked', !!dv.mask); },
     dvScroll: (v) => { const w = document.getElementById('pgw'); if (!w) return; if (v === 'h') w.scrollLeft = w.scrollLeft > 10 ? 0 : 9999; else w.scrollTop += (+v) * 420; },
     dvClose: () => { const el = stage.querySelector('.docv'); if (el) el.remove(); dv = null; kf = null; autoFocus(); flushEnv(); },
