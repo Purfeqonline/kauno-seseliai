@@ -6558,5 +6558,61 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797824467.6087997
+ },
+ {
+  "file": "trailer/k3.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "2af68291-4f7d-4d59-a17c-e152f995da1b",
+  "t": 1797825838.2964182
+ },
+ {
+  "file": "trailer/k2.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "338176c3-6883-4445-98eb-3ecd86112c5a",
+  "t": 1797825839.2599368
+ },
+ {
+  "file": "trailer/k1.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "83b9dbc5-1970-413d-b82f-c781eabb1134",
+  "t": 1797825839.6908922
+ },
+ {
+  "file": "trailer/k5.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "f7634cba-8c45-411b-8bb7-37240676e300",
+  "t": 1797825923.8576663
+ },
+ {
+  "file": "trailer/k7.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "a1e781f1-4600-4b0d-bd09-646740473a42",
+  "t": 1797825935.7260695
+ },
+ {
+  "file": "trailer/k6.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "434892d3-0dab-4a72-b73f-197078e70941",
+  "t": 1797825937.1094046
+ },
+ {
+  "file": "trailer/k8.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "d5eb459c-01fc-41e6-9b2d-4241036bb214",
+  "t": 1797826033.1542296
+ },
+ {
+  "file": "trailer/k9.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "9624144e-06f0-467d-9062-f849dbbf8a8f",
+  "t": 1797826108.4333637
  }
 ]
