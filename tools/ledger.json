@@ -8200,5 +8200,212 @@
   "model": "google:gemini@3.8-flash-tts",
   "cost": 0.012171,
   "uuid": "72a087f4-00a0-4a74-89a0-222d3152f33f"
+ },
+ {
+  "out": "m2_B_2.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839466.6096456
+ },
+ {
+  "out": "m2_B_1.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839468.1959352
+ },
+ {
+  "out": "m2_A_2.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839468.3204029
+ },
+ {
+  "out": "m2_A_1.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839469.136312
+ },
+ {
+  "out": "cathedral.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839513.542035
+ },
+ {
+  "out": "museum.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839514.0244758
+ },
+ {
+  "out": "castle.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839514.4795241
+ },
+ {
+  "out": "cinema.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839516.846684
+ },
+ {
+  "out": "townhall.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839517.3211792
+ },
+ {
+  "out": "britanika.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839521.7660275
+ },
+ {
+  "out": "respublika.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839524.8813152
+ },
+ {
+  "out": "sobor.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839525.326964
+ },
+ {
+  "out": "hall.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839525.653192
+ },
+ {
+  "out": "resurrection.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839527.7621078
+ },
+ {
+  "out": "barracks.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839532.1455743
+ },
+ {
+  "out": "monastery.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839533.7399955
+ },
+ {
+  "out": "power.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839534.0964236
+ },
+ {
+  "out": "station.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839534.5883558
+ },
+ {
+  "out": "dam.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797839535.892937
+ },
+ {
+  "out": "cut/townhall.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/museum.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/cathedral.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/castle.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/cinema.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/respublika.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/britanika.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/sobor.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/resurrection.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/hall.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/station.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/barracks.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/power.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/monastery.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/dam.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "h_A.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839622.1820805
+ },
+ {
+  "out": "h_B.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839656.0354147
+ },
+ {
+  "out": "h_B.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1797839700.5216177
  }
 ]

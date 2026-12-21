@@ -384,10 +384,12 @@
   }
 
   // žemėlapio dalys: P – pastato planas, A – Kauno centras, B – Šančiai, Panemunė, Petrašiūnai
-  const SECN = { P: 'Pastato planas', A: 'Kaunas: centras', B: 'Šančiai · Panemunė · Petrašiūnai' };
-  const geoOf = (l) => (((GAME.assets || {}).geo || {})[CUR.id] || {})[l.id];
+  const SECN = { P: 'Pastato planas', C: 'Senamiestis · Naujamiestis', A: 'Visas Kaunas', B: 'Šančiai · Panemunė · Petrašiūnai' };
+  // C – priartintas centras (A dalies iškarpa 540,415, plotis 600): centro vietos rodomos ten, kad nesusilietų su orientyrais
+  const CROP = [540, 415, 600];
+  const geoOf = (l) => { const g = (((GAME.assets || {}).geo || {})[CUR.id] || {})[l.id]; if (!g || g[0] !== 'A') return g; const s = 1600 / CROP[2], X = (g[1] - CROP[0]) * s, Y = (g[2] - CROP[1]) * s; return X > 60 && X < 1540 && Y > 60 && Y < 840 ? ['C', Math.round(X), Math.round(Y)] : g; };
   const secOf = (l) => { const g = geoOf(l); return g ? g[0] : (CUR.map.kind === 'plan' ? 'P' : 'A'); };
-  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } return ['P', 'A', 'B'].filter((k) => o.includes(k)); }
+  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } return ['P', 'C', 'A', 'B'].filter((k) => o.includes(k)); }
   function vMap() {
     const m = CUR.map; const secs = mapSecs();
     if (!CS.msec || !secs.includes(CS.msec)) CS.msec = secs[0];

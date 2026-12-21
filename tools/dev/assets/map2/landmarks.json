@@ -1,0 +1,174 @@
+{
+"A": [
+[
+"Kauno pilis",
+580,
+542,
+"castle"
+],
+[
+"Rotušė",
+591,
+573,
+"townhall"
+],
+[
+"Arkikatedra",
+621,
+565,
+"cathedral"
+],
+[
+"Karo muziejus",
+816,
+545,
+"museum"
+],
+[
+"„Romuva“",
+804,
+579,
+"cinema"
+],
+[
+"„Britanika“ (griaučiai)",
+875,
+596,
+"skeleton"
+],
+[
+"Funikulierius",
+836,
+527,
+"funicular"
+],
+[
+"Soboras",
+946,
+582,
+"sobor"
+],
+[
+"„Respublikos“ griaučiai",
+958,
+593,
+"skeleton"
+],
+[
+"Prisikėlimo bažnyčia",
+862,
+496,
+"resurrection"
+],
+[
+"Sporto halė",
+1029,
+587,
+"hall"
+],
+[
+"Ąžuolynas",
+1053,
+481,
+null
+],
+[
+"Geležinkelio stotis",
+990,
+735,
+"station"
+],
+[
+"Šančių kareivinės",
+1129,
+772,
+"barracks"
+],
+[
+"Petrašiūnų kapinės",
+1440,
+688,
+null
+],
+[
+"Petrašiūnų elektrinė",
+1538,
+795,
+"power"
+]
+],
+"B": [
+[
+"Karo muziejus",
+149,
+31,
+"museum"
+],
+[
+"„Romuva“",
+138,
+65,
+"cinema"
+],
+[
+"„Britanika“ (griaučiai)",
+208,
+82,
+"skeleton"
+],
+[
+"Soboras",
+279,
+68,
+"sobor"
+],
+[
+"„Respublikos“ griaučiai",
+292,
+79,
+"skeleton"
+],
+[
+"Sporto halė",
+363,
+72,
+"hall"
+],
+[
+"Geležinkelio stotis",
+324,
+221,
+"station"
+],
+[
+"Šančių kareivinės",
+462,
+258,
+"barracks"
+],
+[
+"Petrašiūnų kapinės",
+773,
+174,
+null
+],
+[
+"Petrašiūnų elektrinė",
+871,
+281,
+"power"
+],
+[
+"Pažaislis",
+1094,
+379,
+"monastery"
+],
+[
+"Kauno HE",
+929,
+412,
+"dam"
+]
+]
+}

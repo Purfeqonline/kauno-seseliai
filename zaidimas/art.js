@@ -723,23 +723,29 @@
   /* =========================================================
      ŽEMĖLAPIAI
      ========================================================= */
-  ART.MAPLAB = {"A": [["d", "Šilainiai", 430, 124], ["d", "Eiguliai", 1180, 108], ["d", "Vilijampolė", 498, 381], ["d", "Žaliakalnis", 871, 373], ["d", "Senamiestis", 640, 632], ["x", "Naujamiestis", 756, 519], ["d", "Dainava", 1333, 250], ["d", "Gričiupis", 1262, 458], ["d", "Aleksotas", 400, 722], ["d", "Šančiai", 955, 742], ["d", "Petrašiūnai", 1470, 432], ["l", "Kauno pilis", 580, 545], ["l", "Rotušė", 585, 576], ["l", "Soboras", 830, 556], ["l", "Prisikėlimo bažnyčia", 908, 481], ["l", "Žalgirio arena", 843, 674], ["l", "Ąžuolynas", 1053, 473], ["w", "Nemunas", 249, 673], ["w", "Neris", 676, 250], ["w", "Nemunas", 650, 708]], "B": [["d", "Šančiai", 436, 258], ["d", "Žemieji Šančiai", 280, 419], ["d", "Panemunė", 560, 596], ["d", "Petrašiūnai", 1250, 112], ["d", "Aleksotas", 89, 504], ["l", "Pažaislis", 1120, 376], ["l", "Petrašiūnų kapinės", 773, 174], ["l", "Elektrinė", 871, 281], ["l", "Panemunės šilas", 827, 611], ["l", "Žalgirio arena", 176, 160], ["w", "Nemunas", 227, 312], ["w", "Nemunas", 671, 473], ["w", "Kauno marios", 1422, 619]]};
+  ART.MAPLAB = {"A": [["d", "Šilainiai", 430, 124], ["d", "Eiguliai", 1180, 108], ["d", "Vilijampolė", 498, 381], ["d", "Žaliakalnis", 871, 373], ["d", "Senamiestis", 640, 632], ["x", "Naujamiestis", 756, 519], ["d", "Dainava", 1333, 250], ["d", "Gričiupis", 1262, 458], ["d", "Aleksotas", 400, 722], ["d", "Šančiai", 955, 742], ["d", "Petrašiūnai", 1470, 432], ["l", "Ąžuolynas", 1053, 473], ["w", "Nemunas", 249, 673], ["w", "Neris", 676, 250], ["w", "Nemunas", 650, 708], ["b", "Kauno pilis", 580, 573, 50], ["b", "Rotušė", 591, 602, 44], ["b", "Arkikatedra", 621, 594, 46], ["b", "Karo muziejus", 816, 576, 50], ["b", "„Romuva“", 804, 605, 38], ["b", "„Britanika“", 875, 625, 46], ["b", "Soboras", 946, 612, 48], ["b", "„Respublika“", 958, 619, 38], ["b", "Prisikėlimo bažnyčia", 862, 533, 66], ["b", "Sporto halė", 1029, 620, 56], ["b", "Geležinkelio stotis", 990, 775, 74], ["b", "Šančių kareivinės", 1129, 808, 64]], "B": [["d", "Šančiai", 436, 258], ["d", "Žemieji Šančiai", 280, 419], ["d", "Panemunė", 560, 596], ["d", "Petrašiūnai", 1250, 112], ["d", "Aleksotas", 89, 504], ["l", "Petrašiūnų kapinės", 773, 174], ["l", "Panemunės šilas", 827, 611], ["w", "Nemunas", 227, 312], ["w", "Nemunas", 671, 473], ["w", "Kauno marios", 1422, 619], ["l", "Elektrinė", 990, 330], ["b", "Karo muziejus", 149, 62, 50], ["b", "„Romuva“", 138, 91, 38], ["b", "„Britanika“", 208, 111, 46], ["b", "Soboras", 279, 98, 48], ["b", "„Respublika“", 292, 105, 38], ["b", "Sporto halė", 363, 105, 56], ["b", "Geležinkelio stotis", 324, 261, 74], ["b", "Šančių kareivinės", 462, 294, 64], ["b", "Pažaislis", 1094, 420, 76], ["b", "Kauno HE", 929, 454, 78]], "C": [["b", "Prisikėlimo bažnyčia", 859, 291, 132], ["b", "Kauno pilis", 107, 398, 100], ["b", "Karo muziejus", 736, 398, 100], ["b", "Arkikatedra", 216, 455, 92], ["b", "Rotušė", 136, 472, 88], ["b", "„Romuva“", 704, 479, 76], ["b", "Soboras", 1083, 503, 96], ["b", "Sporto halė", 1304, 501, 112], ["b", "„Respublika“", 1115, 529, 76], ["b", "„Britanika“", 893, 538, 92], ["w", "Nemunas", 267, 760], ["d", "Senamiestis", 160, 520], ["l", "Ąžuolynas", 1368, 155]]};
   // tikras Kauno žemėlapis (seniūnijų ribos ir upės – OpenStreetMap duomenys), dvi dalys: A – centras, B – Šančiai, Panemunė, Petrašiūnai
   ART.cityMap = function (sec, busy) {
-    sec = sec === 'B' ? 'B' : 'A';
+    sec = sec === 'B' || sec === 'C' ? sec : 'A';
     // užrašai neturi lįsti po žymėmis, meniu ar „Vietos“ langeliu (busy – žymių dėžutės ekrano taškais, žemėlapis ×1.2)
-    const occ = (busy || []).map(([x, y, w, h]) => [x / 1.2, y / 1.2, w / 1.2, h / 1.2]).concat([[0, 0, 1600, 82], [1030, 748, 570, 152], [0, 762, 530, 138], [1516, 640, 84, 96]]);
+    const occ = (busy || []).map(([x, y, w, h]) => [x / 1.2, y / 1.2, w / 1.2, h / 1.2]).concat([[0, 0, 1600, 108], [1030, 748, 570, 152], [0, 762, 530, 138], [1516, 640, 84, 96]]);
     const free = (r) => !occ.some((b) => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
     const T = (t, x, y, o) => { o = o || {}; return `<text x="${x}" y="${y}" text-anchor="middle" font-family="${o.f || "'Playfair Display',serif"}" font-size="${o.s || 22}" font-weight="${o.w || 700}" ${o.i ? 'font-style="italic"' : ''} letter-spacing="${o.ls || 0}" fill="${o.c || '#e8dcc0'}" opacity="${o.o || 1}" stroke="#0b0f13" stroke-width="${o.sw || 5}" stroke-linejoin="round" paint-order="stroke" ${o.r ? `transform="rotate(${o.r} ${x} ${y})"` : ''}>${t}</text>`; };
     let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="mapvig" cx="50%" cy="50%" r="75%"><stop offset="62%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>`;
     s += `<image href="${ART.base}img/s/map_${sec}.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/><rect width="1600" height="900" fill="url(#mapvig)"/>`;
-    for (const [k, n, x, y] of ART.MAPLAB[sec]) {
+    for (let [k, n, x, y] of ART.MAPLAB[sec]) {
       const bw = k === 'd' ? n.length * 17 + 8 : k === 'w' ? n.length * 13 : n.length * 9.4 + 6;
-      const r = k === 'd' || k === 'w' ? [x - bw / 2, y - 24, bw, 30] : [x - bw / 2, y - 8, bw, 40];
+      let r = k === 'd' || k === 'w' ? [x - bw / 2, y - 24, bw, 30] : k === 'b' ? [x - bw / 2, y - 14, bw, 20] : [x - bw / 2, y - 8, bw, 40];
+      if (k === 'b' && !free(r)) { // pastato užrašas: bandome virš pastato, dešinėje, kairėje – kad nedingtų po žymėmis
+        const h = (ART.MAPLAB[sec].find((e) => e[1] === n) || [])[4] || 50;
+        const alt = [[x, y - h - 10], [x + h / 2 + bw / 2 + 4, y - h / 2], [x - h / 2 - bw / 2 - 4, y - h / 2]].map(([ax, ay]) => [ax - bw / 2, ay - 14, bw, 20]).find(free);
+        if (alt) { r = alt; x = alt[0] + bw / 2; y = alt[1] + 14; }
+      }
       if (!free(r)) continue;
       occ.push(r);
       if (k === 'd') s += T(n.toUpperCase(), x, y, { o: 0.85, s: 21, ls: 4, c: '#dfe4e8' });
       else if (k === 'w') s += T(n, x, y, { i: 1, s: n.length > 8 ? 30 : 26, w: 400, c: '#a9cbe0' });
+      else if (k === 'b') s += T(n, x, y, { f: "'Courier Prime',monospace", s: 15, w: 700, c: '#ffe6b0', sw: 4 });
       else s += `<circle cx="${x}" cy="${y}" r="6" fill="#fff4dc" stroke="#0b0f13" stroke-width="3"/>` + T(n, x, y + 24, { f: "'Courier Prime',monospace", s: 15, w: 700, c: '#fff4dc', sw: 4 });
     }
     s += `<g transform="translate(1558,692)"><circle r="34" fill="#0d1216" fill-opacity=".8" stroke="#5a6a76" stroke-width="3"/><path d="M0,-28 L8,0 L0,28 L-8,0 Z" fill="#c0392b"/><text y="-38" text-anchor="middle" font-size="17" font-weight="700" fill="#cfd6dc" font-family="'Courier Prime',monospace">Š</text></g>`;
