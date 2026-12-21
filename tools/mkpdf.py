@@ -3,8 +3,8 @@ from playwright.sync_api import sync_playwright
 import sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 outdir = os.path.join(ROOT, 'out'); thumbs = os.path.join(outdir, 'puslapiai'); os.makedirs(thumbs, exist_ok=True); os.makedirs(outdir, exist_ok=True)
-parts = sys.argv[1:] or ['setup', 'c0', 'c1', 'c2', 'c3', 'c4']
-names = {'setup': 'KaunoSeseliai_Paruosimas.pdf', 'c0': 'KaunoSeseliai_Byla0_Bandomoji.pdf', 'c1': 'KaunoSeseliai_Byla1.pdf', 'c2': 'KaunoSeseliai_Byla2.pdf', 'c3': 'KaunoSeseliai_Byla3.pdf', 'c4': 'KaunoSeseliai_Byla4.pdf'}
+parts = sys.argv[1:] or ['setup', 'c0', 'c1', 'c2', 'c3', 'c4', 'cut']
+names = {'setup': 'KaunoSeseliai_Paruosimas.pdf', 'c0': 'KaunoSeseliai_Byla0_Bandomoji.pdf', 'c1': 'KaunoSeseliai_Byla1.pdf', 'c2': 'KaunoSeseliai_Byla2.pdf', 'c3': 'KaunoSeseliai_Byla3.pdf', 'c4': 'KaunoSeseliai_Byla4.pdf', 'cut': 'KaunoSeseliai_Karpymui_Bylos2-4.pdf'}
 def split(part, pdf, envs):
     """Kiekvienam vokui – atskiras PDF (out/spausdinimui/BylaN/), kad spausdinant nereikėtų žiūrėti į lapus."""
     from pypdf import PdfReader, PdfWriter
@@ -43,5 +43,5 @@ with sync_playwright() as p:
             path = f'{thumbs}/{part}_{i+1:02d}.png'; el.screenshot(path=path); shots.append(path)
         pg.emulate_media(media='screen')
         print(part, 'pages', n, 'overflow', over)
-        if part != 'setup': split(part, f'{outdir}/{names[part]}', envs)
+        if part not in ('setup', 'cut'): split(part, f'{outdir}/{names[part]}', envs)
     b.close()

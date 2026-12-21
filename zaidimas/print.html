@@ -42,6 +42,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <script src="assets.js"></script>
 <script>
 (function () {
+  const esc0 = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const q = new URLSearchParams(location.search);
   const part = q.get('part') || 'setup';
   const out = document.getElementById('out');
@@ -52,7 +53,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     h += `<div class="page pr setup"><div class="dh"><div class="emb">${DOCS.emblem()}</div><div class="org"><b>KAUNO ŠEŠĖLIAI</b><span>Detektyvų bylos · 1 sezonas</span></div><div class="no">PARUOŠIMAS</div></div>
       <h1>Kaip paruošti žaidimą</h1>
       <ol>
-        <li><b>Reikės ${total} vokų B4</b> (250 × 353 mm – telpa A4 lapai nesulankstyti). „Vokeliams“ (sulenktiems lapams voke) atskirų vokų nereikia.</li>
+        <li><b>Reikės ${total} vokų B4</b> (250 × 353 mm – telpa A4 lapai nesulankstyti). Vokeliai 2–4 byloms – iš trafaretų (failas „Karpymui“).</li>
         <li><b>Spausdinkite spalvotai ant kreminio popieriaus, A4, mastelis 100 %</b> (ne „pritaikyti puslapiui“), vienpusiai, be paraščių keitimo. Kiekvienai bylai – atskiras PDF failas (lentelė apačioje).</li>
         <li><b>Nežiūrėkite į lapus.</b> Kiekvienas vokas prasideda viršeliu „VOKAS 1-A“ ir t. t., ant jo parašyta, kiek lapų eina po juo. Jei spausdintuvas lapus išmeta atverstus, įjunkite „Atvirkštinė tvarka“ – tada viršuje bus viršelis. Viršelį su po juo einančiais lapais dėkite į voką.</li>
         <li><b>Užklijuokite etiketes.</b> Kitame lape – ${total} etiketės. Iškirpkite ir užklijuokite ant vokų (arba tiesiog užrašykite kodą flomasteriu).</li>
@@ -91,6 +92,46 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
       <div class="scode"><span>Sezono kodas</span><b>KS94 – ____ – ____ / ____</b><i>Rodomas paskutinio skyriaus pabaigoje</i></div>
       <table><tr><th>Ką sužinojome (savais žodžiais)</th></tr>${blankRows(6, [1])}</table>
       <div class="sign"><span>Bylas uždarė</span><i class="hand">&nbsp;</i></div></div>`;
+  } else if (part === 'cut') {
+    // Karpymo lapai ir vokelių trafaretai: suplėšytas nuotraukas iškerpa žaidimo ruošėjas ir sudeda į mažus vokelius
+    const ids = (q.get('cases') || 'c2,c3,c4').split(',');
+    const jobs = [];
+    GAME.cases.filter((c) => ids.includes(c.id)).forEach((c) => c.envelopes.forEach((e) => e.docs.forEach((d) => { if (d.t === 'tornphoto') jobs.push({ c, e, d }); })));
+    const hd = (t) => `<div class="dh"><div class="emb">${DOCS.emblem()}</div><div class="org"><b>KAUNO ŠEŠĖLIAI</b><span>Detektyvų bylos · 1 sezonas</span></div><div class="no">${t}</div></div>`;
+    const fm0 = (x) => esc0(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    h += `<div class="page pr setup">${hd('KARPYMUI')}<h1>Skiautės ir vokeliai</h1><div class="sub">Šiame faile – suplėšytos nuotraukos, kurias reikia iškirpti iš anksto, ir vokelių trafaretai joms. Vokų failuose šių lapų nebėra.</div>
+      <ol class="steps"><li><b>Spausdinkite visą failą</b> ant A4, mastelis 100 %, vienpusiškai. Lapai eina poromis: karpymo lapas, po jo – jo vokelio trafaretas.</li>
+      <li><b>Karpymo lapas.</b> Iškirpkite visas skiautes tiksliai išilgai pilkos linijos ir įkalčio kortelę – išilgai punktyro. Į vaizdą nesigilinkite: užtenka žiūrėti į liniją.</li>
+      <li><b>Vokelis.</b> Iškirpkite trafaretą išilgai ištisinės linijos, sulenkite visus punktyrus. Šonines ausis užlenkite į vidų, apatinę dalį užlenkite ant jų ir priklijuokite.</li>
+      <li>Į vokelį sudėkite <b>visas to lapo skiautes ir kortelę</b>, užlenkite viršutinę ausį ir užklijuokite lipnia juostele.</li>
+      <li>Vokelį dėkite į voką, kurio raidė parašyta ant vokelio, kartu su kitais to voko lapais.</li></ol>
+      <table><tr><th>Vokelis</th><th>Byla</th><th>Dėti į voką</th><th>Skiaučių</th></tr>${jobs.map((j) => `<tr><td>${j.e.in ? j.e.id : j.e.id + ' · skiautės'}</td><td>Nr. ${j.c.num}</td><td>${j.e.in || j.e.id}</td><td>${j.d.n || 7} + kortelė</td></tr>`).join('')}</table></div>`;
+    jobs.forEach(({ c, e, d }) => {
+      const vid = e.in ? e.id : e.id + ' · skiautės', into = e.in || e.id, n = d.n || 7;
+      const card = `<div class="evcard"><div class="evk">ĮKALČIO KORTELĖ · ${esc0(vid)}</div><b>${fm0(d.title)}</b>${d.sub ? `<div>${fm0(d.sub)}</div>` : ''}<p>${fm0(d.note || '')}</p></div>`;
+      const pieces = DOCS.block(Object.assign({}, d, { title: '', sub: '', note: ' ' }), c);
+      h += `<div class="page pr cutp">${card}<div class="cutw">${pieces}</div><div class="df"><span>✂ Karpymui · vokelis ${esc0(vid)}</span><span>Byla Nr. ${c.num}</span></div></div>`;
+      const rule = e.in ? 'NEATPLĖŠTI, KOL ŽAIDIMAS NENURODYS' : `ATPLĖŠTI KARTU SU VOKU ${into}`;
+      h += `<div class="page pr envtpl"><svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#f6efdf" stroke="#1f1b16" stroke-width=".5">
+          <path d="M35 58 L50 20 L160 20 L175 58 L190 64 L190 152 L175 158 L170 253 L40 253 L35 158 L20 152 L20 64 Z"/></g>
+        <g stroke="#1f1b16" stroke-width=".35" stroke-dasharray="2.2 1.6" fill="none"><path d="M35 58 H175 M35 158 H175 M35 58 V158 M175 58 V158"/></g>
+        <g fill="url(#gl)" stroke="none"><path d="M21 65 L34 59.5 L34 156.5 L21 151 Z"/><path d="M189 65 L176 59.5 L176 156.5 L189 151 Z"/></g>
+        <defs><pattern id="gl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#b6a888" stroke-width="1"/></pattern></defs>
+        <g font-family="Courier Prime, Courier New, monospace" fill="#1f1b16" text-anchor="middle">
+          <text x="27.5" y="110" font-size="3.2" transform="rotate(-90 27.5 110)">KLIJAI</text><text x="182.5" y="110" font-size="3.2" transform="rotate(90 182.5 110)">KLIJAI</text>
+          <text x="105" y="74" font-size="4">KAUNO ŠEŠĖLIAI · BYLA Nr. ${c.num}</text>
+          <text x="105" y="98" font-size="13" font-weight="700">VOKELIS ${esc0(e.in ? e.id : e.id)}</text>
+          <text x="105" y="110" font-size="4.2">${n} skiautės + įkalčio kortelė</text>
+          <text x="105" y="124" font-size="4.6" font-weight="700" fill="#8b1e1e">${rule}</text>
+          <text x="105" y="140" font-size="4.2">Įdėti į voką ${esc0(into)}</text>
+          <g transform="rotate(180 105 39)"><text x="105" y="41" font-size="4">Užklijuoti lipnia juostele</text></g>
+          <g transform="rotate(180 105 205)"><text x="105" y="200" font-size="4">VOKELIS ${esc0(e.id)} · Kauno šešėliai</text><text x="105" y="210" font-size="3.4">Užlenkti ant šoninių ausų ir priklijuoti</text></g>
+          <text x="105" y="266" font-size="3.6">✂ Kirpti išilgai ištisinės linijos · lenkti išilgai punktyro</text>
+          <text x="105" y="273" font-size="3.4">1. Šonines ausis – į vidų. 2. Apačią – aukštyn ant ausų, priklijuoti.</text>
+          <text x="105" y="279" font-size="3.4">3. Sudėti ${n} skiautes ir kortelę. 4. Viršų – žemyn, užklijuoti juostele.</text>
+        </g></svg><div class="df"><span>Vokelio trafaretas · ${esc0(vid)}</span><span>Byla Nr. ${c.num}</span></div></div>`;
+    });
   } else {
     const c = GAME.cases.find((x) => x.id === part);
     c._p = {}; c.people.forEach((p) => (c._p[p.id] = p));
@@ -99,8 +140,11 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     const MAXH = 1123 - 46 - 62 - 6, GAP = 48;
     const sheetsAll = [];
     const ordered = []; c.envelopes.filter((e) => !e.in).forEach((e) => { ordered.push(e); c.envelopes.filter((x) => x.in === e.id).forEach((x) => ordered.push(x)); });
+    const SEPC = q.get('sep') === '0' ? [] : ['c2', 'c3', 'c4']; // šių bylų suplėšytos nuotraukos – atskirame karpymo PDF, vokeliuose
     ordered.forEach((e) => {
-      const blocks = e.docs.map((d) => { const html = `<div class="blk">${DOCS.block(d, c)}</div>`; meas.innerHTML = html; return { html, pack: DOCS.packable(d), h: meas.scrollHeight - 46 - 62 }; });
+      const docs = SEPC.includes(c.id) ? e.docs.filter((d) => d.t !== 'tornphoto') : e.docs;
+      if (!docs.length) return;
+      const blocks = docs.map((d) => { const html = `<div class="blk">${DOCS.block(d, c)}</div>`; meas.innerHTML = html; return { html, pack: DOCS.packable(d), h: meas.scrollHeight - 46 - 62 }; });
       const sheets = []; let cur = null;
       blocks.forEach((b) => {
         if (!b.pack) { sheets.push({ blocks: [b], full: true }); cur = null; return; }
