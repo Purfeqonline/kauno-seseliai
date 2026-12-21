@@ -7,6 +7,7 @@ eval(fs.readFileSync(SRC + '/game.js', 'utf8'));
 const pak = require('./pak').read();
 const want = process.argv.slice(2);
 for (const c of ['c0', 'c1', 'c2', 'c3', 'c4']) { const f = `${SRC}/cases/${c}.js`; eval(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : pak[`zaidimas/cases/${c}.js`]); }
+{ const f = `${SRC}/cases/plus.js`; eval(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : pak['zaidimas/cases/plus.js']); GAME.applyPlus(); }
 const BAN = [
   [/\bSMS\b/i, 'SMS'], [/\bGPS\b/i, 'GPS'], [/internet/i, 'internetas'], [/el\.\s?pa[šs]t/i, 'el. paštas'], [/i[šs]man(us|i|ioj)/i, 'išmanusis'],
   [/\beur(as|ai|ų|o|ais|ui)?\b/i, 'euras'], [/€/, '€'], [/akropol/i, 'Akropolis'], [/[žz]algirio\s+aren/i, 'Žalgirio arena'], [/\bMega\b/, 'Mega'],

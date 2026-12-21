@@ -16,10 +16,15 @@ for (const c of CASES) {
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 let data = '/* Kauno šešėliai – bylų duomenys (užkoduoti, kad netyčia nepamatytumėte sprendimų) */\n';
 for (const c of GAME.cases) data += `GAME.addEnc('${Buffer.from(JSON.stringify(c), 'utf8').toString('base64')}');\n`;
+{ // nuotaikos papildymai (be įkalčių); spausdinimas jų nenaudoja
+  const key = 'zaidimas/cases/plus.js', code = local ? fs.readFileSync(`${SRC}/cases/plus.js`, 'utf8') : pak[key];
+  if (local && code !== pak[key]) console.warn('! plus.js skiriasi nuo bylos.pak – nepamiršk: node tools/pak.js pack');
+  eval(code); data += `GAME.addPlusEnc('${Buffer.from(JSON.stringify(GAME.plus), 'utf8').toString('base64')}');\n`;
+}
 fs.writeFileSync(OUT + '/data.js', data);
 for (const f of ['game.js', 'qr.js', 'art.js', 'docs.js', 'audio.js', 'engine.js', 'assets.js', 'torn.js', 'style.css', 'docs.css', 'fonts.css']) fs.copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
 const html = fs.readFileSync(SRC + '/index.html', 'utf8')
-  .replace(/<script src="cases\/c\d\.js"><\/script>\n/g, '')
+  .replace(/<script src="cases\/(c\d|plus)\.js"><\/script>\n/g, '')
   .replace('<script src="assets.js"></script>', '<script src="data.js"></script>\n<script src="assets.js"></script>');
 fs.writeFileSync(OUT + '/index.html', html);
 const cp = (a, b) => { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) { const s = path.join(a, f); if (fs.statSync(s).isDirectory()) continue; fs.copyFileSync(s, path.join(b, f)); } };

@@ -22,3 +22,10 @@ tools/dev/cine/
 tools/dev/cine2/
 tools/dev/assets/map4/
 tools/dev/wxvar/*.png
+
+tools/dev/jauku/*.png
+tools/dev/jauku/cut/
+tools/dev/jauku/raw/
+tools/dev/jauku/out/
+tools/dev/jauku/src/
+tools/dev/jauku/__pycache__/

@@ -107,7 +107,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 
 /* žemėlapis */
 .mapwrap{position:absolute;left:48px;top:24px;width:1600px;height:900px;border-radius:12px;overflow:hidden;box-shadow:12px 12px 0 rgba(0,0,0,.45)}
-.mapwrap svg{width:1600px;height:900px;display:block}
+.mapwrap>svg{width:1600px;height:900px;display:block}
 .pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:4px}
 .pin .hd{width:76px;height:76px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--red);border:5px solid #fff4dc;box-shadow:6px 6px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
 .pin .hd svg{width:44px;height:44px;transform:rotate(45deg)}
@@ -421,7 +421,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .intr.fs .opt.new{border-color:#8a6a30}
 /* žemėlapis per visą ekraną */
 .hub[data-mode=map] .mapwrap{left:0;top:0;width:1920px;height:1080px;border-radius:0;box-shadow:none}
-.hub[data-mode=map] .mapwrap svg{width:1920px;height:1080px}
+.hub[data-mode=map] .mapwrap>svg{width:1920px;height:1080px}
 .hub[data-mode=map] .mapside{left:34px;right:auto;top:auto;bottom:30px;width:640px;background:rgba(6,8,10,.8);padding:16px 22px;border-radius:12px;font-size:22px;z-index:5}
 /* kinematografinės įžangos */
 .cinewho{-webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,#000 60%,transparent 100%);box-shadow:none;border-radius:0;width:620px;height:830px;top:40px}
@@ -708,3 +708,36 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .film .fsub.on{opacity:1}
 .film .nav{position:absolute;right:60px;bottom:30px;opacity:.55}
 .film .nav:focus-within,.film .nav:hover{opacity:1}
+
+/* 2026-12-21: žymės, laikrodis, pranešimai */
+.pin .hd svg{width:44px!important;height:44px!important}
+.mapwrap>svg.plead{position:absolute;left:0;top:0;pointer-events:none}
+.plead path{stroke:#1b1b1b;stroke-width:4;fill:none;opacity:.75}.plead circle{fill:#d1493b;stroke:#fff4dc;stroke-width:3}
+.mapside{pointer-events:none}
+.wxh{left:20px;top:104px;font-size:25px;opacity:1;color:#efe3c8;background:rgba(6,8,10,.72);padding:5px 16px 4px;border-radius:9px;z-index:6}
+.toastw{right:auto;left:30px;bottom:auto;top:216px}
+.lname2{top:158px!important}
+/* jaukumas */
+.modal.cozy{background:#050608;display:block;padding:0}
+.cozy .czbg{position:absolute;inset:0;overflow:hidden}
+.cozy .czbg img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;animation:czin 2.2s ease-out both}
+.cozy .czbg canvas.wx{position:absolute;inset:0;width:100%;height:100%}
+.cozy.read .czbg:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,8,0) 36%,rgba(5,6,8,.88) 56%,rgba(5,6,8,.93))}
+.cozy.eve .czbg:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,8,0) 44%,rgba(5,6,8,.8) 62%,rgba(5,6,8,.88))}
+.czlamp{position:absolute;left:4%;top:18%;width:560px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,110,.22),rgba(255,196,110,0));animation:czl 5.5s ease-in-out infinite;mix-blend-mode:screen}
+.cozy.eve .czlamp{left:14%;top:12%}
+.steam{position:absolute;width:44px;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.16),rgba(255,255,255,0));animation:stm 5s ease-in infinite}
+.steam.s1{left:35%;top:36%}.steam.s2{left:44.5%;top:35%;animation-delay:2.3s}
+.czbox{position:absolute;right:80px;top:50%;transform:translateY(-50%);width:760px;color:#f3ead8;z-index:2;display:flex;flex-direction:column;gap:16px;font-size:28px;line-height:1.45}
+.czbox h3{font-family:var(--px);font-size:46px;margin:0;font-weight:500}.czbox p{margin:0}
+.czsay{font-family:'Courier Prime',KSSym,monospace;font-size:31px;color:#f2c983}
+.czl{margin:0;padding-left:26px;font-size:25px;line-height:1.4;max-height:360px;overflow:hidden}.czl li{margin-bottom:8px}
+@keyframes czin{from{opacity:0}to{opacity:1}}
+@keyframes czl{0%,100%{opacity:.85}38%{opacity:1}43%{opacity:.78}48%{opacity:1}}
+@keyframes stm{0%{opacity:0;transform:translateY(20px) scaleX(.7)}30%{opacity:1}100%{opacity:0;transform:translateY(-70px) scaleX(1.4)}}
+.vkr{display:flex;gap:22px;align-items:center;background:rgba(255,255,255,.04);border-radius:12px;padding:16px 22px}.vkr .av{width:96px;height:120px;border-radius:9px;overflow:hidden;flex:none}.vkr p{margin:4px 0 0;font-size:29px}
+@media (prefers-reduced-motion:reduce){.czlamp,.steam,.cozy .czbg img{animation:none}}
+
+.setp{max-height:920px;overflow-y:auto;padding-bottom:30px}.setp .vrow{margin-bottom:6px}
+.hub[data-mode=map]~.toastw{left:auto;right:30px;top:216px}
+.anav-u{top:172px!important}

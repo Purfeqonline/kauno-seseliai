@@ -74,13 +74,18 @@
     return arr.every((t) => t.split('|').some((x) => {
       const sy = /^(!?)sym>=(\d+)$/.exec(x); // sym>=5 – pažymėta sezono keistenybių
       if (sy) { const ok = Object.keys(S.syms || {}).length >= +sy[2]; return sy[1] ? !ok : ok; }
+      const xc = /^(!?)(c\d):(.+)$/.exec(x); // c1:p_coop – pasirinkimas ankstesnėje byloje
+      if (xc) { const v = !!(((S.cases[xc[2]] || {}).flags || {})[xc[3]]); return xc[1] ? !v : v; }
       const m = /^(t|w|l)(>=|<|=)(.+)$/.exec(x); // t>=21:30, t<1/07:00, w=sninga, l=naktis
       if (m) { if (m[1] === 't') { const a = now(), b = hm(m[3]); return m[2] === '>=' ? a >= b : m[2] === '<' ? a < b : a === b; } const v = m[1] === 'w' ? wxAt(now()).s : lightAt(now()); return m[2] === '=' ? v === m[3] : v !== m[3]; }
       return x[0] === '!' ? !CS.flags[x.slice(1)] : !!CS.flags[x];
     }));
   }
+  if (GAME.applyPlus) GAME.applyPlus();
+  let fresh = false; // naršyklėje progreso nebuvo – gal yra kopija serveryje
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+    if (!S || !S.cases) fresh = true;
     if (!S || !S.cases) S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: 1, pin: false };
     if (!S.unlocked.includes('c0')) S.unlocked.unshift('c0');
     if (!S.vol) S.vol = { music: 6, sfx: 8, amb: 6 };
@@ -90,7 +95,40 @@
     if (!S.names) S.names = ['Benas', 'Partnerė'];
     try { if (window.AUDIO) window.AUDIO.setVol({ music: S.vol.music / 10, sfx: S.vol.sfx / 10, amb: S.vol.amb / 10 }); } catch (e) { /* be garso */ }
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* TV be saugyklos */ } }
+  function save() { if (CS) CS.tp = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* TV be saugyklos */ } cloudLater(); }
+
+  /* ---------- atsarginė progreso kopija serveryje (api/progresas) ----------
+     Televizoriaus naršyklė gali išsivalyti; kopija išsiunčiama ne dažniau kaip kas 25 s ir vakaro pabaigoje. */
+  const CLOUD = { t: null, last: 0, state: '', off: false };
+  const devId = () => { let d = null; try { d = localStorage.getItem('ks_dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('ks_dev', d); } } catch (e) { /* */ } return d; };
+  const progOf = (x) => Object.values((x || {}).cases || {}).reduce((a, c) => a + Object.keys((c || {}).flags || {}).length, 0) + Object.keys((x || {}).solved || {}).length * 1000;
+  function cloudLater() { if (CLOUD.off || CLOUD.t || !progOf(S)) return; CLOUD.t = setTimeout(() => { CLOUD.t = null; cloudNow(); }, 25000); }
+  function cloudNow() {
+    if (CLOUD.off || !progOf(S)) return Promise.resolve(false);
+    if (CLOUD.t) { clearTimeout(CLOUD.t); CLOUD.t = null; }
+    const dev = devId(); if (!dev) return Promise.resolve(false);
+    return fetch('api/progresas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dev, prog: progOf(S), label: /Web0S|webOS|Tizen|SMART-TV/i.test(navigator.userAgent) ? 'Televizorius' : /iPhone|Android/i.test(navigator.userAgent) ? 'Telefonas' : 'Kompiuteris', data: S }) })
+      .then((r) => { if (r.ok) { CLOUD.last = Date.now(); CLOUD.state = 'ok'; return true; } if (r.status === 503 || r.status === 404) { CLOUD.off = true; CLOUD.state = 'none'; } else CLOUD.state = 'err'; return false; }, () => { CLOUD.state = 'err'; return false; });
+  }
+  const cloudText = () => (CLOUD.state === 'ok' ? 'išsaugota serveryje ' + new Date(CLOUD.last).toTimeString().slice(0, 5) + ' ✓' : CLOUD.state === 'none' ? 'serverio saugykla neprijungta – progresas tik šioje naršyklėje' : CLOUD.state === 'err' ? 'šį kartą nepavyko, bandysiu vėl' : 'dar nesiųsta');
+  function cloudFind(auto) {
+    return fetch('api/progresas').then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const L = ((j && j.items) || []).filter((x) => x.prog > 0).sort((a, b) => b.ts - a.ts);
+      if (!L.length) { if (!auto) toast('note', j ? 'Atsarginių kopijų dar nėra.' : 'Atsarginių kopijų saugykla nepasiekiama.'); return; }
+      if (auto && !stage.querySelector('.title-box')) return;
+      const when = (t) => { const d = new Date(t); return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+      modal(`<div class="mbox" style="width:1100px"><h3>${auto ? 'Radau jūsų tyrimą' : 'Atkurti iš kopijos'}</h3><p>${auto ? 'Šioje naršyklėje progreso nėra, bet serveryje yra atsarginė kopija. Tęsti nuo jos?' : 'Dabartinis progresas šioje naršyklėje bus pakeistas pasirinkta kopija.'}</p>
+        <div style="display:flex;flex-direction:column;gap:14px">${L.slice(0, 4).map((x, i) => `<button class="btn ${i ? '' : 'pri'}" data-a="cloudUse" data-v="${esc(x.dev)}" ${i ? '' : 'data-first="1"'}>${esc(x.label || 'Įrenginys')}${/:senas$/.test(x.dev) ? ' (ankstesnė)' : ''} · ${when(x.ts)}${x.info ? ' · ' + esc(x.info) : ''}</button>`).join('')}</div>
+        <div class="row end"><button class="btn" data-a="closeModal">${auto ? 'Pradėti iš naujo' : 'Atšaukti'}</button></div></div>`);
+    }, () => { if (!auto) toast('note', 'Nepavyko susisiekti su serveriu.'); });
+  }
+  function cloudUse(dev) {
+    fetch('api/progresas?dev=' + encodeURIComponent(dev)).then((r) => r.json()).then((j) => {
+      if (!j || !j.data || !j.data.cases) throw new Error('tuščia kopija');
+      try { localStorage.setItem(KEY, JSON.stringify(j.data)); } catch (e) { /* */ }
+      load(); fresh = false; CUR = null; CS = null; closeModal(); archive(); toast('note', '<b>Progresas atkurtas.</b> Galite tęsti.');
+    }).catch((e) => { logErr('Kopijos atkūrimas: ' + e.message); toast('note', 'Kopijos atkurti nepavyko.'); });
+  }
   function fit() {
     const w = window.innerWidth, h = window.innerHeight, k = Math.min(w / 1920, h / 1080);
     stage.style.transform = `scale(${k})`;
@@ -106,7 +144,8 @@
     CUR._p = {}; (CUR.people || []).forEach((p) => (CUR._p[p.id] = p));
     CUR._l = {}; (CUR.locations || []).forEach((l) => (CUR._l[l.id] = l));
     if (!S.cases[id]) S.cases[id] = { flags: {}, items: [], facts: [], envAvail: [], msgs: [], hints: 0, tries: 0, codes: [], known: [], locs: [], dots: {}, intro: false };
-    CS = S.cases[id];
+    CS = S.cases[id]; CS.tp0 = CS.tp || 0; // kada žaista paskutinį kartą
+    SES = null;
     // atnaujinus bylą (nauji / pašalinti daiktai, vokai, vietos) senas išsaugojimas neturi lūžti
     try {
       const envIds = (CUR.envelopes || []).map((e) => e.id), msgIds = (CUR.messages || []).map((m) => m.id);
@@ -122,9 +161,48 @@
     } catch (e) { logErr('Išsaugojimo tvarkymas: ' + e.message); }
     for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && CUR.num < it.minCase) continue; if (!CUR.items[k]) CUR.items[k] = it; if (!CS.items.includes(k)) { CS.items.unshift(k); CS.flags['i:' + k] = 1; } }
     view = 'byla'; sub = null; dlg = null; hold = null; pendingEnv = []; AUD.last = null;
-    if (!CS.intro) { if (CUR.num === 1 && !S.film) { S.film = 1; save(); film(() => intro(0)); } else intro(0); } else { hub(); checkTriggers(true); resumeLoc(); }
+    SES = sesNow();
+    if (!CS.intro) { if (CUR.num === 1 && !S.film) { S.film = 1; save(); film(() => intro(0)); } else intro(0); } else { const tp = CS.tp0 || 0; hub(); checkTriggers(true); resumeLoc(); if (tp && Date.now() - tp > 3 * 3600e3 && !(S.solved[id] || {}).ok) recapNow(tp); }
   }
   function person(id) { return CUR._p[id] || GAME.cast[id]; }
+
+  /* ---------- jaukumas: „praeitą vakarą“, skaitymo režimas, vakaro pabaiga ---------- */
+  let SES = null; // kas padaryta šį vakarą
+  const sesNow = () => ({ facts: CS.facts.length, clues: clueStat().found, envs: CUR.envelopes.filter((e) => has('e:' + e.id)).length });
+  const SAY = {
+    grizom: ['Na, kur mes sustojome? Atsiverskim užrašus.', 'Kava karšta, lempa dega. Tęskim nuo ten, kur baigėme.', 'Visą naktį apie šitą bylą galvojau. Pažiūrėkim, ką jau turim.'],
+    skaitom: ['Skaitykim ramiai. Lapai niekur neskuba.', 'Paduok man tą lapą. Skaitykim kartu, garsiai.', 'Pirmiausia perskaitom viską. Spėliosim paskui.'],
+    baigiam: ['Šiandienai užteks. Bylos niekur nepabėgs, o žmonėms reikia miego.', 'Gesinam lempą. Rytoj į viską pažiūrėsim kitom akim.', 'Gerai padirbėjom. Eikim namo, kol dar važiuoja troleibusai.'],
+  };
+  const sayNext = (k) => { S.say = S.say || {}; const i = (S.say[k] || 0) % SAY[k].length; S.say[k] = i + 1; return SAY[k][i]; };
+  const cozy = (img, html, cls) => { const line = html.line; AUD.set('hub', cls === 'eve' ? [] : ['clock'], 'room', { ev: [] }); AUD.last = 'cozy';
+    modal(`<div class="czbg"><img src="${ART.base || ''}img/s/${img}.png" alt=""><i class="czlamp"></i>${cls === 'read' ? '<i class="steam s1"></i><i class="steam s2"></i>' : ''}</div><div class="czbox">${html.h}</div>`, 'cozy ' + (cls || ''));
+    if (cls === 'eve') { const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; cv.className = 'wx'; cv.dataset.k = 'snow'; stage.querySelector('.modal.cozy .czbg').appendChild(cv); try { startWx(cv); } catch (e) { /* */ } }
+    if (line) voice('linas', line); };
+  function cozyEnd() { voiceStop(); AUD.last = null; if (CUR && stage.querySelector('.hub')) { try { AUD.scene(); } catch (e) { /* */ } startWx(); } }
+  // grįžus po pertraukos: ką jau radome – tik tai, kas jau užrašuose, be užuominų
+  function recapNow(tp) {
+    const line = sayNext('grizom'); const h = (Date.now() - tp) / 3600e3; const F = CS.facts.slice(-4).map((f) => `<li>${fmt(f.t)}</li>`).join('');
+    const op = CUR.envelopes.filter((e) => has('e:' + e.id)).map((e) => e.id); const l = CS.last && CUR._l[CS.last];
+    cozy('skaitymas', { line, h: `<div class="lbl">${h < 20 ? 'Prieš pertrauką…' : h < 44 ? 'Praeitą vakarą…' : 'Paskutinį kartą…'}</div><h3>${esc(CUR.title)}</h3><p class="czsay">„${esc(line)}“</p>
+      ${F ? `<ul class="czl">${F}</ul>` : ''}<p class="dim">${l ? `Sustojote čia: <b>${esc(l.name)}</b>. ` : ''}${op.length ? `Ant stalo turėtų gulėti vokai: <b>${op.join(', ')}</b>.` : ''}</p>
+      <div class="row end"><button class="btn" data-a="recapNotes">Visi užrašai</button><button class="btn pri" data-a="closeModal" data-first="1">Tęsiame ▸</button></div>` }, 'read');
+  }
+  // atplėšus voką ekranas pritemsta ir laukia, kol perskaitysite
+  function readMode(e) {
+    const n = e.docs.filter((d) => d.t !== 'cover').length; const line = sayNext('skaitom');
+    cozy('skaitymas', { line, h: `<div class="lbl">Vokas ${esc(e.id)}</div><h3>${esc(e.title)}</h3><p class="czsay">„${esc(line)}“</p><p class="dim">Laikas Kaune sustojo. Skaitykite tiek, kiek reikia.</p>
+      <div class="row end"><button class="btn" data-a="readScreen" data-v="${esc(e.id)}">Rodyti lapus ekrane</button><button class="btn pri" data-a="closeModal" data-first="1">Perskaitėme ▸</button></div>` }, 'read');
+    void n;
+  }
+  function evening() {
+    const line = sayNext('baigiam'); const a = SES || sesNow(), b = sesNow(); const d = (k) => Math.max(0, b[k] - a[k]);
+    const bits = [d('clues') ? `įkalčių: <b>${d('clues')}</b>` : '', d('envs') ? `atplėšta vokų: <b>${d('envs')}</b>` : '', d('facts') ? `naujų užrašų: <b>${d('facts')}</b>` : ''].filter(Boolean);
+    cozy('vakaras', { line, h: `<div class="lbl">Vakaro pabaiga</div><p class="czsay">„${esc(line)}“</p><p>${bits.length ? 'Šį vakarą – ' + bits.join(', ') + '.' : 'Šį vakarą daugiausia galvojome. To irgi reikia.'}</p>
+      <p class="dim">Prieš miegą pasakykite vienas kitam, ką šiandien įtariate labiausiai. Kitą kartą pasitikrinsite, ar nuomonė nepasikeitė.</p><p class="dim" id="czs">Progresas saugomas…</p>
+      <div class="row end"><button class="btn" data-a="closeModal">Dar pažaiskime</button><button class="btn pri" data-a="goodnight" data-first="1">Labanakt</button></div>` }, 'eve');
+    save(); cloudNow().then((ok) => { const el = document.getElementById('czs'); if (el) el.textContent = ok ? 'Progresas išsaugotas – ir čia, ir serveryje ✓' : 'Progresas išsaugotas šioje naršyklėje ✓'; });
+  }
   // grįžtame ten, kur baigėme (jei vieta vis dar pasiekiama)
   function resumeLoc() {
     const id = CS.last; if (!id || !CUR._l[id]) return;
@@ -194,7 +272,7 @@
     refreshDots();
   }
   function flushEnv() {
-    if (!pendingEnv.length || stage.querySelector('.modal.envm')) return;
+    if (!pendingEnv.length || stage.querySelector('.modal.envm, .modal.cozy')) return;
     const id = pendingEnv.shift();
     if (!CUR.envelopes.some((x) => x.id === id)) { flushEnv(); return; }
     envModal(id, true);
@@ -237,15 +315,18 @@
     <p><b>Įrankiai.</b> Apačioje kairėje – jūsų įrankiai (prožektorius, vėliau – UV lempa). Pasirinkite įrankį ir spauskite ten, kur jį norite panaudoti. Tamsiose vietose be prožektoriaus nieko nepamatysite. Su įrankiu ar įkalčiu rankoje paspaudę žmogų – parodysite jį jam.</p>
     <p><b>Telefonas.</b> Kai kurie įkalčiai – vaizdo ir garso įrašai ar užrakinti telefonai – atsidaro jūsų telefone: nuskenuokite QR kodą ekrane arba dokumente. Jei nepavyksta, po 10 sekundžių atsiras galimybė juos peržiūrėti televizoriuje.</p>
     <p><b>Apklausos.</b> Klauskite asmenų ir rodykite jiems įkalčius. Stebėkite veidą, kūno kalbą ir <b>įtampos skalę</b>. Bet atsiminkite: žmogus gali nervintis dėl visai kitos paslapties, o ramiausias – meluoti geriausiai.</p>
-    <p><b>Vokai.</b> Kai žaidimas pasako „Atplėškite VOKĄ 2-B“, atplėškite tą fizinį voką su atspausdintais dokumentais. Juose – nuotraukos, išrašai, laiškai. Jei voko neturite po ranka, dokumentus galima peržiūrėti ir ekrane.</p>
+    <p><b>Vokai.</b> Kai žaidimas pasako „Atplėškite VOKĄ 2-B“, atplėškite tą fizinį voką su atspausdintais dokumentais. Juose – nuotraukos, išrašai, laiškai. Skaitykite ramiai: tuo metu laikas žaidime stovi. Jei voko neturite po ranka, dokumentus galima peržiūrėti ir ekrane.</p>
     <p><b>Terminalas.</b> Dokumentuose rasite numerių: telefonų, automobilių, adresų, kodų. Įveskite juos policijos duomenų bazėje. Telefonams užtenka <b>paskutinių 5 skaitmenų</b>, automobiliams – <b>skaičių iš numerio</b>, adresams – <b>namo numerio</b>.</p>
     <p><b>Tyrimo lenta.</b> Skiltyje „Lenta“ smeigtukais prisegti visi sutikti žmonės ir rasti daiktai. Pasirinkite dvi korteles – jas sujungs siūlas. Raudonas siūlas reiškia, kad ryšį patvirtina jūsų surinkti faktai, punktyras – kol kas tik nuojauta.</p>
     <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
-    <p><b>Žemėlapis.</b> Kaunas padalytas į dvi dalis: centrą ir Šančius su Panemune bei Petrašiūnais. Perjungiama mygtukais žemėlapio apačioje kairėje; raudonas taškelis rodo, kad kitoje dalyje atsirado nauja vieta. Rajonų ribos ir upės – pagal tikrus duomenis.</p>
+    <p><b>Žemėlapis.</b> Tai 1994 m. Kauno atlasas. „Visas Kaunas“ rodo miestą, padalytą į lapus: skaičius ant lapo – kiek ten atrakintų vietų, raudonas taškelis – atsirado nauja. Į gretimus lapus einama rodyklėmis ekrano kraštuose.</p>
+    <p><b>Kabinetas.</b> VPK galima užsukti bet kada: laikas ten nebėga. Apsidairykite, išgerkite arbatos, pasikalbėkite su Stase.</p>
+    <p><b>Dviese telefone.</b> Atidarykite programėlę abiejuose telefonuose ir pasirinkite vaidmenis: Stebėtojas mato žmogaus elgesį, Kriminalistas – rankas ir daiktus. Kiekvienas mato tik savo pastebėjimą – papasakokite kitam.</p>
+    <p><b>Vakaro pabaiga.</b> Skiltyje „Byla“ spauskite „Baigiam šiandien“. Kitą kartą žaidimas primins, kur sustojote.</p>
     <p><b>Kaunas.</b> Važiuojant į naują vietą trumpai parodoma kelionė troleibusu ar taksi ir pastatas iš lauko – bet kuriuo pulto mygtuku ją galima praleisti, o Nustatymuose – išjungti. Veikėjai kalba balsu; balsų garsumą galima keisti Nustatymuose.</p>
     <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau.</p>
     <p><b>Laikas ir įkalčiai.</b> Laikas bėga tik kai ką nors darote: keliaujate, klausinėjate, apžiūrite vietas. Kai kurie žmonės išeina, o kai kurie įkalčiai dingsta – ką praleisite, pakeis istorijos eigą. Užuominų nėra.</p>
-    <p><b>Bylos susijusios.</b> Pirmoji byla – atskira. Vėlesnės persipina: saugokite visų vokų dokumentus, jų gali prireikti vėliau.</p>
+    <p><b>Bylos susijusios.</b> Visas sezonas – viena istorija: saugokite visų vokų dokumentus, jų gali prireikti vėliau.</p>
     <p><b>Pultelis:</b> Magic Remote rodykle spauskite tiesiai ant ekrano arba naudokite rodykles + OK. „Atgal“ – grįžti. Spalvoti mygtukai: raudonas – Žemėlapis, žalias – Asmenys, geltonas – Daiktai, mėlynas – Vokai.</p>
     <p><b>Patarimas porai:</b> vienas valdo pultelį, kitas laiko dokumentus. Kalbėkitės garsiai – detektyvai visada dirba poromis.</p>
     </div></div></div>`);
@@ -260,7 +341,7 @@
       <div class="pad diag scroll" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-height:900px;overflow-y:auto">
         <div class="panel" style="padding:26px 30px;font-size:27px;line-height:1.6">
           <div class="lbl">Ekranas</div>Naršyklės dydis: <b>${window.innerWidth} × ${window.innerHeight}</b><br>Pikselių tankis: <b>${window.devicePixelRatio || 1}</b> · mastelis: <b>${k.toFixed(2)}</b>
-          <div class="lbl" style="margin-top:18px">Išsaugojimas</div>${st}
+          <div class="lbl" style="margin-top:18px">Išsaugojimas</div>${st}<br>Atsarginė kopija: <span id="dcl">tikrinama…</span>
           <div class="lbl" style="margin-top:18px">Pultelis</div>Paspauskite bet kurį mygtuką: <b id="dkey" class="amber">—</b>
           <div class="lbl" style="margin-top:18px">Lietuviškos raidės</div>
           <div style="font-family:var(--px)">${L}</div><div>${L}</div><div class="mono">${L}</div><div class="hand" style="font-size:34px">${L}</div>
@@ -281,6 +362,7 @@
           <div class="panel" style="padding:20px 26px;font-size:24px;line-height:1.5"><div class="lbl">Telefonas</div><button class="btn sm" data-a="ptest">Siųsti bandomąjį pranešimą į telefoną</button> <span id="pres" class="dim"></span><div class="dim" style="font-size:20px">Programėlė telefone gali būti uždaryta – pranešimas vis tiek turi ateiti.</div></div>
           <div class="panel" style="padding:20px;font-size:24px;line-height:1.5" class="dim">Jei viskas rodo „✓“, vaizdai matosi ir mygtukai reaguoja – žaidimas šiame televizoriuje veiks. Tada išbandykite <b>bandomąją bylą</b> su atspausdintu voku 0-A.</div>
         </div></div></div>`);
+    fetch('api/progresas').then((r) => { const d = document.getElementById('dcl'); if (d) d.textContent = r.ok ? 'serverio saugykla veikia ✓' : r.status === 503 ? 'serverio saugykla neprijungta ✗' : 'nepasiekiama ✗ (' + r.status + ')'; }, () => { const d = document.getElementById('dcl'); if (d) d.textContent = 'nėra ryšio ✗'; });
     const imgs = [...stage.querySelectorAll('.diag img')]; let ok = 0;
     imgs.forEach((im) => { const f = () => { ok++; const d = document.getElementById('dimg'); if (d) d.textContent = ok >= imgs.length ? 'Vaizdai įkelti ✓' : 'Kraunama…'; }; if (im.complete && im.naturalWidth) f(); else { im.onload = f; im.onerror = () => { const d = document.getElementById('dimg'); if (d) d.textContent = 'Vaizdas neįsikėlė ✗'; }; } });
   }
@@ -288,11 +370,11 @@
   function settings() {
     const sp = ['Lėtas', 'Įprastas', 'Greitas', 'Iškart'];
     setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Atgal</button><h2>Nustatymai</h2></div>
-    <div class="pad"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:40px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
+    <div class="pad scroll setp"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:22px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
     <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka'], ['voice', 'Balsai']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
-    <div class="lbl" style="margin-top:34px">Žaidimas</div>
-    <div class="row"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button></div>
-    <div class="lbl" style="margin-top:34px">Progresas</div><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
+    <div class="lbl" style="margin-top:22px">Žaidimas</div>
+    <div class="row" style="flex-wrap:wrap;gap:14px"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button><button class="btn ${S.mv !== false ? 'pri' : ''}" data-a="mvT">Detektyvo mintys balsu: ${S.mv !== false ? 'taip' : 'ne'}</button><button class="btn ${S.readMode !== false ? 'pri' : ''}" data-a="rdT">Skaitymo režimas: ${S.readMode !== false ? 'taip' : 'ne'}</button><button class="btn ${S.duo !== false ? 'pri' : ''}" data-a="duoT">Vaidmenys telefone: ${S.duo !== false ? 'taip' : 'ne'}</button></div>
+    <div class="lbl" style="margin-top:22px">Progresas</div><p class="dim" style="font-size:24px;margin:6px 0 14px">Atsarginė kopija: ${esc(cloudText())}</p><button class="btn" data-a="cloudFind" style="margin-right:16px">Atkurti iš kopijos</button><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
   }
 
   function archive() {
@@ -395,6 +477,7 @@
     for (const [k] of TABS) { const d = document.getElementById('dot-' + k); if (d) d.classList.toggle('hidden', !(CS.dots[k] && view !== k)); }
   }
   function tab(k) {
+    voiceStop();
     if (typing) finishTyping();
     view = k; sub = null; dlg = null; hold = null; clearTimeout(glintT); CS.dots[k] = 0; save(); SND.play('click');
     stage.querySelectorAll('.tabbtn').forEach((b) => b.classList.toggle('on', b.dataset.v === k));
@@ -424,7 +507,7 @@
     const clues = cs.total ? `<div class="lbl" style="padding:18px 4px 0">Įkalčiai: ${cs.found} iš ${cs.total}${cs.lost ? ` · praleista ${cs.lost}` : ''}</div><div class="cluebar">${CUR.clues.map((c) => `<i class="${cond(c.f) ? 'on' : (c.lost && cond(c.lost) ? 'lost' : '')}"></i>`).join('')}</div>` : '';
     return `<div class="brief pad"><div class="paperbox scroll" style="max-height:900px"><h4>${esc(b.title)}</h4><div class="meta">${esc(b.meta)}</div>${b.paras.map((p) => `<p>${fmt(p)}</p>`).join('')}<div class="task">${fmt(b.task)}</div></div>
       <div style="display:flex;flex-direction:column;gap:18px;min-height:0"><div class="panel scroll" style="flex:1;padding:10px 20px">${clues}<div class="lbl" style="padding:14px 4px 0">Pranešimai</div>${msgs}</div>
-      <div class="row"><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button></div></div></div>`;
+      <div class="row"><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button><button class="btn" data-a="evening">Baigiam šiandien</button></div></div></div>`;
   }
 
   // žemėlapis – 1994 m. Kauno atlasas: P – pastato planas, O – viso miesto apžvalga su lapų tinkleliu, A1…D5 – atlaso lapai
@@ -449,6 +532,11 @@
     let list = [];
     if (sec === 'P') list = open.filter((l) => secOf(l) === 'P' && l.pin).map((l) => ({ l, X: l.pin[0] * 1.2, Y: l.pin[1] * 1.2 }));
     else if (isSheet) { const s = A.sheets[sec]; list = open.filter((l) => geoRaw(l) && inSheet(sec, mpos(geoRaw(l)))).map((l) => { const p = mpos(geoRaw(l)); return { l, X: (p[0] - s[0]) / A.SW * 1920, Y: (p[1] - s[1]) / A.SH * 1080 }; }); }
+    // gretimos vietos (pvz., namas ir jo kiemas) praskleidžiamos, kad kiekvieną būtų galima paspausti
+    list.forEach((q) => { q.ox = q.X; q.oy = q.Y; });
+    for (let it = 0; it < 60; it++) { let mv = false; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; const dx = b.X - a.X, dy = b.Y - a.Y; if (Math.abs(dx) < 118 && Math.abs(dy) < 104) { const sgn = dx > 0 || (dx === 0 && i < j) ? 1 : -1; const d = (118 - Math.abs(dx)) / 2 + 0.5; a.X -= sgn * d; b.X += sgn * d; mv = true; } } if (!mv) break; }
+    list.forEach((q) => { q.X = Math.max(60, Math.min(1860, q.X)); });
+    const lead = list.filter((q) => Math.abs(q.X - q.ox) > 14).map((q) => `<path d="M${q.X},${q.Y - 2} L${q.ox},${q.oy}"/><circle cx="${q.ox}" cy="${q.oy}" r="6"/>`).join('');
     list.sort((a, b) => a.Y - b.Y);
     // žymės ir jų pavadinimai be persidengimų: pavadinimas po žyme, dešinėje, kairėje arba virš jos
     const boxes = list.map((q) => [q.X - 42, q.Y - 90, 84, 90]);
@@ -475,7 +563,7 @@
     const tabs = isSheet ? secs.filter((k) => k === 'P' || k === 'O') : secs;
     const sw = tabs.length > 1 || (isSheet && tabs.length) ? `<div class="msecs">${tabs.map((k) => `<button class="btn sm ${k === sec ? 'pri' : ''}" data-a="msec" data-v="${k}">${esc(SECN(k))}${newIn(k) && k !== sec ? '<i class="mdot"></i>' : ''}</button>`).join('')}</div>` : '';
     const help = sec === 'O' ? 'Visas Kaunas, 1994 m. Pasirinkite atlaso lapą – skaičius rodo, kiek ten atrakintų vietų.' : isSheet ? `Atlaso lapas ${sec}. Gretimi lapai – rodyklėmis ekrano kraštuose, visas miestas – „Visas Kaunas“.` : `${open.length} atrakinta · pilka žymė – jau aplankyta.`;
-    return `<div class="mapwrap">${base}${pins}${extra}</div>${sw}${isSheet ? '' : `<div class="mapside"><div class="lbl">Vietos</div>${open.length} atrakinta · pilka žymė – jau aplankyta. ${help}</div>`}`;
+    return `<div class="mapwrap">${base}${lead ? `<svg class="plead" viewBox="0 0 1920 1080">${lead}</svg>` : ''}${pins}${extra}</div>${sw}${isSheet || sec === 'P' ? '' : `<div class="mapside"><div class="lbl">Vietos</div>${help}</div>`}`;
   }
 
   function spotsOf(l) { return (l.spots || []).filter((s) => cond(s.when)); }
@@ -554,8 +642,9 @@
     if (L.moved) { const sc = document.querySelector('.locfs .scn'); if (sc) { sc.classList.remove('refocus'); void sc.offsetWidth; sc.classList.add('refocus'); } SND.play('steps', { vol: 0.6 }); }
   }
   // detektyvo mintys apačioje: be fono, balti rašomi žodžiai
-  function mono(text, acts, who) {
+  function mono(text, acts, who, vt) {
     const tx = document.getElementById('monotx'); if (!tx) return;
+    if (S.mv !== false && vt !== null) voice('linas', vt || text); else voiceStop();
     document.getElementById('monowho').textContent = who === '' ? '' : (who || 'Tu:');
     const ac = document.getElementById('monoacts'); ac.innerHTML = '';
     document.getElementById('mono').classList.add('on');
@@ -643,25 +732,37 @@
     const wcv = el.querySelector('canvas.trvwx'); if (wcv) startWx(wcv);
   }
   function openLoc(id, quiet) {
-    const from = sub && sub.type === 'loc' ? sub.id : (sub && sub.type === 'talk' ? sub.loc : null);
-    if (CUR && CUR._l[id] && !quiet) { const e = extOf(id), f = extOf(from); if (e && (!f || f[0] !== e[0]) && !CUR._l[id].parent) { tick('travel', (CUR.clock && CUR.clock.trip && CUR.clock.trip[id]) || null); checkTriggers(); } }
+    // iš žemėlapio einame iš ten, kur buvome paskutinį kartą: kitas to paties pastato kambarys – ne kelionė per miestą
+    const from = sub && sub.type === 'loc' ? sub.id : (sub && sub.type === 'talk' && sub.loc) || (CS && CS.last && CUR && CUR._l[CS.last] ? CS.last : null);
+    if (CUR && CUR._l[id] && !quiet) { const e = extOf(id), f = extOf(from); if (e && (!f || f[0] !== e[0]) && !CUR._l[id].parent) { const tp = (x) => { const q = x && CUR._l[x]; return q ? q.parent || q.id : null; }; const ff = from && CUR._l[tp(from)] && CUR._l[tp(from)].free;
+      // jaukus kabinetas (free) laiko nekainuoja: nei užsukti, nei grįžti ten, iš kur atėjote
+      if (CUR._l[id].free) { if (tp(from) !== id) CS.ff = tp(from); } else if (!(ff && CS.ff === tp(id))) tick('travel', (CUR.clock && CUR.clock.trip && CUR.clock.trip[id]) || null); checkTriggers(); } }
     if (!quiet && !trvT) { const go = () => openLoc2(id, quiet); const e = extOf(id); if (e && S.travel && !window.__NOTRAVEL && !(extOf(from) && extOf(from)[0] === e[0]) && !CUR._l[id].parent) { travel(from, id, go); return; } }
     openLoc2(id, quiet);
   }
   function openLoc2(id, quiet) {
     if (!CUR || !CUR._l[id]) return;
+    voiceStop();
     if (!quiet && !(sub && sub.type === 'loc' && sub.id === id)) SND.play(CUR._l[id].sfx || 'steps');
     if (typing) finishTyping();
     sub = { type: 'loc', id }; view = 'map'; CS.last = id;
     const first = !has('v:' + id); CS.flags['v:' + id] = 1;
-    if (first) tick('look', CUR._l[id].min);
+    if (first && !CUR._l[id].free) tick('look', CUR._l[id].min);
     if (wxChanged) { wxChanged = false; checkTriggers(); }
     renderView();
     const l = CUR._l[id];
     if (first && l.arrive) { apply(l.arrive); }
+    duoSend('l', l.parent || l.id);
     if (first && l.desc) mono(l.desc, '', '');
     startGlint();
     checkTriggers();
+  }
+  // vaidmenys dviem: televizorius išsiunčia šios scenos pastebėjimus, telefonai parodo tik savo vaidmens eilutę
+  let duoOff = false, duoLast = '';
+  function duoSend(kind, id) {
+    if (duoOff || S.duo === false || !CUR || !CUR.duo) return; const D = (CUR.duo[kind] || {})[id]; if (!D) return;
+    const o = kind === 'p' ? CUR._p[id] : CUR._l[id]; const key = CUR.id + kind + id; if (key === duoLast || !o) return; duoLast = key;
+    try { fetch('api/duo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: o.name, r: kind === 'p' ? 'Pokalbis' : 'Vieta', s: D.s, k: D.k }) }).then((r) => { if (r.status === 503 || r.status === 404) duoOff = true; }, () => {}); } catch (e) { /* */ }
   }
   function gainHtml(ids) {
     return (ids || []).map((g) => { const it = CUR.items[g]; return it ? `<div class="gain">${ART.icon(it.i)}+ ${esc(it.n)}${it.tool ? ' <small>(naudokite iš juostos apačioje)</small>' : ''}</div>` : ''; }).join('');
@@ -696,7 +797,7 @@
     refreshScene();
     const acts = gainHtml(first ? s.give : null) + `<div class="row">${s.media ? mediaBtn(s.media) : ''}${s.zoom ? `<button class="btn sm ghost" data-a="loc" data-v="${s.zoom}">${ART.icon('magnifier')} Apžiūrėti iš arčiau</button>` : ''}</div>`;
     if (s.radio && Date.now() - lastRadio > 15000) { lastRadio = Date.now(); SND.play(s.radio, { vol: 0.75 }); }
-    mono((used && s.useText ? s.useText + ' ' : '') + s.text, acts);
+    mono((used && s.useText ? s.useText + ' ' : '') + s.text, acts, undefined, s.radio ? null : s.text);
     if (first && !s.radio) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'paper2'));
     if (btn && lastInput === 'key') { const b2 = document.querySelector(`.hot2[data-v="${sid}"]`); if (b2) setKF(b2); }
     save(); checkTriggers();
@@ -738,6 +839,7 @@
     const r = whereIs(p);
     const from = sub && sub.type === 'loc' ? sub.id : (r ? r.loc : null);
     sub = { type: 'talk', id: pid, loc: from, back: from && r && r.loc === from ? from : null }; view = from ? 'map' : 'people';
+    duoSend('p', pid);
     dlg = { pid, q: [], i: 0, emo: p.base || 'calm', ten: null, done: true, line: null };
     renderView();
     if (!has('m:' + pid)) { CS.flags['m:' + pid] = 1; play(p.intro || [[p.base || 'calm', 'Klausau.']], p.introFx); }
@@ -868,7 +970,7 @@
   }
   function ask(tid, agreed) {
     const p = CUR._p[dlg.pid]; const t = p.topics.find((x) => x.id === tid);
-    if (!CS.flags[`t:${p.id}.${tid}`]) tick('talk', t.min);
+    if (!CS.flags[`t:${p.id}.${tid}`] && !(sub && sub.loc && (CUR._l[sub.loc] || {}).free)) tick('talk', t.min);
     if (t.choice && !agreed && S.players === 2) {
       const pair = p.topics.filter((x) => x.choice && cond(x.req) && !(x.unless && cond(x.unless)));
       return vote('Kokiu tonu kalbėsime?', pair.map((x) => [x.id, x.choice, x.q]), (id) => ask(id, true));
@@ -878,7 +980,8 @@
     // pakartotinis klausimas: melagis prisimena, ką sakė; pagautas – reaguoja kitaip (t.again = [{ when, a, fx }])
     const ag = asked && (t.again || []).find((x) => cond(x.when));
     if (ag) { play([['you', ag.q || t.q]].concat(ag.a), ag); return; }
-    play([['you', t.q]].concat(t.a), t);
+    const re = asked && !t.choice && (p.re || []).length ? [p.re[Math.floor(Math.random() * p.re.length)]] : [];
+    play([['you', t.q]].concat(re, t.a), t);
   }
   function showItem(iid) {
     closeModal();
@@ -887,7 +990,11 @@
     CS.flags[`x:${p.id}.${iid}`] = 1;
     const q = ['you', `*Parodau: ${it.n}.*`];
     if (r) play([q].concat(r.a), r);
-    else play([q].concat(p.showDefault || [[p.base || 'calm', 'Nežinau, ką jums apie tai pasakyti.']]));
+    else { // nepažįstamas įkaltis: atsakymai keičiasi iš eilės, kad nesikartotų ta pati frazė
+      const pool = [p.showDefault].concat((p.defs || []).map((x) => [x])).filter((x) => x && x.length);
+      if (!pool.length) pool.push([[p.base || 'calm', 'Nežinau, ką jums apie tai pasakyti.']]);
+      CS.defn = CS.defn || {}; const i = CS.defn[p.id] || 0; CS.defn[p.id] = i + 1; play([q].concat(pool[i % pool.length]));
+    }
   }
 
   /* ---------- daiktai ---------- */
@@ -917,8 +1024,9 @@
   }
   function openEnv(id, view) {
     const e = CUR.envelopes.find((x) => x.id === id);
-    if (!has('e:' + id)) { CS.flags['e:' + id] = 1; apply(e); }
-    closeModal();
+    const firstT = !has('e:' + id);
+    if (firstT) { CS.flags['e:' + id] = 1; apply(e); }
+    closeModal(); if (firstT && !view && e.docs.length && S.readMode !== false) readMode(e);
     if (view) docViewer(e.docs.filter((d) => d.t !== 'cover'), e.id + ' · ' + e.title);
     if (!sub) renderView();
     checkTriggers();
@@ -1005,7 +1113,7 @@
   /* ---------- kaltinimas ---------- */
   let acc = null;
   function vAccuse() {
-    if (!acc) return `<div class="acc"><div class="q">Ar pasiruošę kaltinti?</div><p style="font-size:30px;max-width:1300px;line-height:1.5">Atsakysite į ${CUR.accuse.length} bylos klausimus. Klaidingi atsakymai nepabaigia žaidimo – galėsite tirti toliau, bet įvertinimas mažės. Pasitarkite: ar tikrai turite įrodymų, o ne tik nuojautą?</p>
+    if (!acc) return `<div class="acc"><div class="q">Ar pasiruošę kaltinti?</div><p style="font-size:30px;max-width:1300px;line-height:1.5">Atsakysite į ${CUR.accuse.length} bylos klausimus. Klaidingi atsakymai nepabaigia žaidimo – galėsite tirti toliau. Pasitarkite: ar tikrai turite įrodymų, o ne tik nuojautą?</p>
       <div class="row"><button class="btn pri" data-a="accStart" data-first="1">Pradėti kaltinimą</button><button class="btn" data-a="tab" data-v="notes">Peržiūrėti užrašus</button></div>${CS.tries ? `<p class="dim" style="font-size:26px">Nesėkmingų bandymų: ${CS.tries}</p>` : ''}</div>`;
     const Q = CUR.accuse[acc.i];
     const ops = Q.o.map((o, k) => {
@@ -1025,13 +1133,16 @@
     const ok = CUR.accuse.map((q, i) => acc.a[i] === q.c);
     const all = ok.every(Boolean);
     const okN = ok.filter(Boolean).length;
-    let res = `<div class="mbox" style="width:1300px"><h3>${all ? 'Byla išspręsta!' : 'Prokuroras abejoja…'}</h3><div class="reslist">${CUR.accuse.map((q, i) => `<div class="r"><b class="${ok[i] ? 'ok' : 'bad'}">${ok[i] ? '✓' : '✗'}</b>${esc(q.q)}</div>`).join('')}</div>`;
+    let res = `<div class="mbox" style="width:1300px"><h3>${all ? 'Byla išspręsta!' : 'Prokuroras abejoja…'}</h3>${all ? `<div class="reslist">${CUR.accuse.map((q) => `<div class="r"><b class="ok">✓</b>${esc(q.q)}</div>`).join('')}</div>` : ''}`;
+    // komisaro reakcija; klaidingų klausimų neišduodame – reikia tirti, ne spėlioti
+    const vk = all ? 'Va dabar – byla. Gerai padirbėta. Abu.' : CS.tries >= 2 ? 'Vėl ne. Išgerkit arbatos, išsidėliokit lapus ant stalo ir tik tada eikit pas mane.' : okN === ok.length - 1 ? 'Trūksta vieno siūlo. Vieno! Nedarykit man gėdos prieš prokurorą.' : okN * 2 >= ok.length ? 'Pusę istorijos jau turit. Prokurorui reikia visos.' : 'Čia ne byla, čia spėliojimas. Grįžkit prie įkalčių.';
+    res += `<div class="vkr"><div class="av">${ART.face(GAME.cast.vaitkus, all ? 'smug' : 'sad')}</div><div><b>Komisaras Vaitkus</b><p>„${esc(vk)}“</p></div></div>`; setTimeout(() => voice('vaitkus', vk), all ? 700 : 350);
     SND.play(all ? 'stamp' : 'sting');
     if (all) {
       const cs = clueStat(); acc.clues = cs;
       res += `${cs.total ? `<p class="clueres">Surinkta įkalčių: <b>${cs.found} iš ${cs.total}</b>${cs.lost ? ` · praleista ${cs.lost} – istorija pasisuko kiek kitaip` : ''}</p>` : ''}<div class="row end"><button class="btn pri" data-a="epi" data-first="1">Atskleisti visą tiesą ▸</button></div></div>`;
     } else {
-      res += `<p>Teisingai: ${okN} iš ${ok.length}. Kai kurie atsakymai neatlaikytų teisme. Galite tirti toliau arba sužinoti tiesą.</p><div class="row end"><button class="btn" data-a="giveUp">Atskleisti tiesą</button><button class="btn pri" data-a="accRetry" data-first="1">Tirti toliau</button></div></div>`;
+      res += `<p>Teisme atlaikytų <b>${okN} iš ${ok.length}</b> atsakymų. Kurie – turite nuspręsti patys. Galite tirti toliau arba sužinoti tiesą.</p><div class="row end"><button class="btn" data-a="giveUp">Atskleisti tiesą</button><button class="btn pri" data-a="accRetry" data-first="1">Tirti toliau</button></div></div>`;
     }
     modal(res);
   }
@@ -1277,10 +1388,11 @@
     kf = null; autoFocus();
   }
   function closeModal() {
+    const cz = stage.querySelector('.modal.cozy');
     clearTimeout(mediaT); stopMedia();
     stopPuz();
     if (puz) { const p = puz; puz = null; if (p.won) setTimeout(() => finishPuz(p), 0); }
-    const ms = stage.querySelectorAll('.modal'); ms.forEach((m) => m.remove()); kf = null;
+    const ms = stage.querySelectorAll('.modal'); ms.forEach((m) => m.remove()); kf = null; if (cz) cozyEnd();
     setTimeout(() => { if (!stage.querySelector('.modal')) flushEnv(); }, 60);
   }
   function confirmBox(txt, yes) {
@@ -1643,6 +1755,8 @@
     resetAll: () => confirmBox('Ištrinti visą progresą? To atšaukti negalima.', () => { const o = S; S = { unlocked: ['c0', 'c1'], solved: {}, cases: {}, speed: o.speed == null ? 1 : o.speed, pin: o.pin, vol: Object.assign({ music: 6, sfx: 8, amb: 6, voice: 8 }, o.vol || {}), travel: o.travel == null ? true : o.travel, players: 1 }; save(); closeModal(); titleScreen(); }),
     yes: () => { const f = confirmYes; confirmYes = null; f && f(); },
     closeModal,
+    evening, goodnight: () => { closeModal(); titleScreen(); }, recapNotes: () => { closeModal(); tab('notes'); }, readScreen: (id) => { const e = CUR.envelopes.find((x) => x.id === id); closeModal(); if (e) docViewer(e.docs.filter((d) => d.t !== 'cover'), e.id + ' · ' + e.title); },
+    cloudUse, cloudFind: () => cloudFind(false), mvT: () => { S.mv = S.mv === false; save(); settings(); }, rdT: () => { S.readMode = S.readMode === false; save(); settings(); }, duoT: () => { S.duo = S.duo === false; save(); settings(); },
     case: (id) => openCase(id),
     lockedCase: () => toast('lock', 'Ši byla atsirakins išsprendus ankstesnę.'),
     cineNext: () => { if (finishTyping()) return; const c = cineState; if (c.i < c.slides.length - 1) cine(c.slides, c.i + 1, c.onEnd, c.label); else { voiceStop(); c.onEnd(); } },
@@ -1793,6 +1907,7 @@
   /* ---------- startas ---------- */
   load(); fit();
   if (GAME.config.pin && !S.pin) { stage.innerHTML = '<div class="scr" style="background:#0a0e10"></div>'; pinScreen(); }
-  else titleScreen();
-  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, apply, clueStat, tick, now, openPuzzle: (id) => openPuzzle(id, null), wxAmb, wxAt };
+  else { titleScreen(); if (fresh) cloudFind(true); }
+  window.addEventListener('pagehide', () => { if (CLOUD.t) { try { const b = JSON.stringify({ dev: devId(), prog: progOf(S), label: 'Televizorius', data: S }); if (b.length < 60000) navigator.sendBeacon('api/progresas', new Blob([b], { type: 'application/json' })); } catch (e) { /* */ } } });
+  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, apply, clueStat, tick, now, openPuzzle: (id) => openPuzzle(id, null), wxAmb, wxAt, SAY, recapNow, cloudNow, progOf };
 })();

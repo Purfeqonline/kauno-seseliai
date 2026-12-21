@@ -3,13 +3,15 @@ const fs = require('fs');
 const G = require('path').join(__dirname, '..', 'zaidimas'), PAK = require('./pak').read();
 eval(fs.readFileSync(G + '/game.js', 'utf8'));
 for (const c of ['c0', 'c1', 'c2', 'c3', 'c4']) eval(fs.existsSync(`${G}/cases/${c}.js`) ? fs.readFileSync(`${G}/cases/${c}.js`, 'utf8') : PAK[`zaidimas/cases/${c}.js`]);
+eval(fs.existsSync(`${G}/cases/plus.js`) ? fs.readFileSync(`${G}/cases/plus.js`, 'utf8') : PAK['zaidimas/cases/plus.js']);
 eval(fs.readFileSync(G + '/assets.js', 'utf8'));
+GAME.applyPlus();
 let problems = 0;
 const warn = (c, m) => { problems++; console.log(`[${c}] ${m}`); };
 for (const C of GAME.cases) {
   const F = {}; const items = new Set();
   let MODE = 'early'; // early: žaidėjai greiti (t<… tiesa), late: lėti (t>=… tiesa). Oras / paros metas – abu galimi.
-  const tok = (x) => { if (/^!?sym>=/.test(x)) return true; const m = /^(t|w|l)(>=|<|=)/.exec(x); if (!m) return null; if (m[1] !== 't') return true; return m[2] === '<' ? MODE === 'early' : MODE === 'late'; };
+  const tok = (x) => { if (/^!?sym>=/.test(x) || /^!?c\d:/.test(x)) return true; const m = /^(t|w|l)(>=|<|=)/.exec(x); if (!m) return null; if (m[1] !== 't') return true; return m[2] === '<' ? MODE === 'early' : MODE === 'late'; };
   const cond = (c) => { if (!c) return true; const a = Array.isArray(c) ? c : [c]; return a.every((t) => t.split('|').some((x) => { const v = tok(x); if (v !== null) return v; return x[0] === '!' ? !F[x.slice(1)] : !!F[x]; })); };
   let ROUND = 0; const DUMP = process.env.DUMP === C.id;
   const apply = (fx) => { if (!fx) return; if (DUMP && fx.fact) [].concat(fx.fact).forEach((t) => console.log(`  r${ROUND}: ${t}`)); (fx.set || []).forEach((f) => (F[f] = 1)); [].concat(fx.claim || []).forEach((c) => (F[`claim:${c.p}.${c.id}`] = 1)); [].concat(fx.catch || []).forEach((k) => (F['caught:' + k] = 1)); (fx.give || []).forEach((g) => { if (!C.items[g]) warn(C.id, `give unknown item ${g}`); items.add(g); F['i:' + g] = 1; }); };
@@ -40,7 +42,7 @@ for (const C of GAME.cases) {
   Object.values(C.puzzles || {}).forEach((P) => collect(P.fx)); (C.combos || []).forEach((r) => collect(r.fx || r));
   C.people.forEach((p) => { (p.topics || []).forEach(collect); Object.values(p.show || {}).forEach(collect); collect(p.introFx); });
   C.envelopes.forEach(collect); Object.values(C.codes).forEach(collect); C.messages.forEach((m) => collect(m.fx));
-  const checkCond = (where, c) => { if (!c) return; (Array.isArray(c) ? c : [c]).forEach((t) => t.split('|').forEach((x) => { x = x.replace(/^!/, ''); if (x === '__never' || /^(t|w|l)(>=|<|=)/.test(x) || /^!?sym>=/.test(x)) return; if (!knownFlags.has(x) && !allSets.has(x)) warn(C.id, `${where}: unknown flag '${x}'`); })); };
+  const checkCond = (where, c) => { if (!c) return; (Array.isArray(c) ? c : [c]).forEach((t) => t.split('|').forEach((x) => { x = x.replace(/^!/, ''); if (x === '__never' || /^(t|w|l)(>=|<|=)/.test(x) || /^!?sym>=/.test(x)) return; const xc = /^(c\d):(.+)$/.exec(x); if (xc) { const o = GAME.cases.find((q) => q.id === xc[1]); if (!o || !JSON.stringify(o).includes('"' + xc[2] + '"')) warn(C.id, `${where}: unknown cross flag '${x}'`); return; } if (!knownFlags.has(x) && !allSets.has(x)) warn(C.id, `${where}: unknown flag '${x}'`); })); };
   C.locations.forEach((l) => { checkCond('loc ' + l.id, l.when); l.spots.forEach((s) => { checkCond(`spot ${l.id}.${s.id}`, s.req); checkCond(`spot ${l.id}.${s.id} when`, s.when); }); });
   C.people.forEach((p) => { (p.at || []).forEach((r, i) => checkCond(`person ${p.id} at#${i}`, r.when)); (p.leave || []).forEach((r, i) => checkCond(`person ${p.id} leave#${i}`, r.when)); (p.gone || []).forEach((r, i) => checkCond(`person ${p.id} gone#${i}`, r.when)); });
   C.locations.forEach((l) => (l.imgs || []).forEach((v, i) => checkCond(`loc ${l.id} img#${i}`, v.when)));
