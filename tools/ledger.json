@@ -6976,5 +6976,839 @@
   "cost": 0.42,
   "uuid": "8f7ed8f1-73e8-499a-8a50-8ecde6ef04b6",
   "t": 1797827409.0882564
+ },
+ {
+  "file": "raw/v_8uli11.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001497,
+  "uuid": "4f757b0e-115f-4353-83f4-63ff28092d22"
+ },
+ {
+  "file": "raw/v_1rlo9oq.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002767,
+  "uuid": "f8da5ac9-f049-4e75-9bc3-2aa570fe7aab"
+ },
+ {
+  "file": "raw/v_1k0gfm1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001828,
+  "uuid": "4e3ee237-ee6e-48f9-bc09-b22c6c860575"
+ },
+ {
+  "file": "raw/v_1aplswe.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003783,
+  "uuid": "da7cb58f-d401-4991-be47-2a4c8d8388fd"
+ },
+ {
+  "file": "raw/v_m4drod.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002116,
+  "uuid": "fc418388-01b4-4dc9-9bb4-7fd62e07c0e0"
+ },
+ {
+  "file": "raw/v_p77s4s.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002346,
+  "uuid": "7168089c-9571-4fbf-9ab9-f055e448c785"
+ },
+ {
+  "file": "raw/v_1xnpkjk.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001752,
+  "uuid": "ffa94d45-9ea2-40cb-a871-4be2d6443862"
+ },
+ {
+  "file": "raw/v_1rz4fk3.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00437,
+  "uuid": "6027c37f-d9ab-4244-bd77-c85e297b5f07"
+ },
+ {
+  "file": "raw/v_137hvin.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003386,
+  "uuid": "6423ae23-85eb-42f0-b619-35acc6e06b53"
+ },
+ {
+  "file": "raw/v_1ezylbm.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004951,
+  "uuid": "e67cbe59-d927-4790-8403-1e0290197f0f"
+ },
+ {
+  "file": "raw/v_7xl72o.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001316,
+  "uuid": "d1e5b954-6397-497e-927c-e32fbbcfc615"
+ },
+ {
+  "file": "raw/v_bq6spj.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004754,
+  "uuid": "0250bc34-1294-4b94-a06c-10da8b6aa661"
+ },
+ {
+  "file": "raw/v_1w9j5hr.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001988,
+  "uuid": "7b36c084-9501-4292-ae1a-5dcc663468b7"
+ },
+ {
+  "file": "raw/v_166w2y1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001659,
+  "uuid": "ee4fa6dc-e72f-4167-b482-5e75f5155b31"
+ },
+ {
+  "file": "raw/v_dnjgc4.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002129,
+  "uuid": "e8cb66b2-b6e6-4a26-b8e1-20693546ebd0"
+ },
+ {
+  "file": "raw/v_1c1w3il.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002183,
+  "uuid": "1de2ae5f-4f03-42f0-aa22-e97d43c8112d"
+ },
+ {
+  "file": "raw/v_1waenag.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.000546,
+  "uuid": "95959794-1e18-4ac4-830e-1cb44bf74a3c"
+ },
+ {
+  "file": "raw/v_dmov96.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005898,
+  "uuid": "805f2aa7-499a-46fd-9b76-422f3d0f2169"
+ },
+ {
+  "file": "raw/v_1gwiz6l.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001966,
+  "uuid": "c5c6d93c-e3c3-40e3-9906-dc36651f72df"
+ },
+ {
+  "file": "raw/v_1k75pau.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003591,
+  "uuid": "4d69e314-b340-47ac-824f-91e9aa1f84c3"
+ },
+ {
+  "file": "raw/v_10mzl7u.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003115,
+  "uuid": "5634ec44-771e-44df-8a1a-9d974b00ebc8"
+ },
+ {
+  "file": "raw/v_4n7jae.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00334,
+  "uuid": "5151938b-2432-4ff9-be74-ba455c75aabd"
+ },
+ {
+  "file": "raw/v_ismqk7.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003269,
+  "uuid": "1b7caacb-5f9f-4ac2-a1c7-44467bc9937d"
+ },
+ {
+  "file": "raw/v_ec7vqp.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005296,
+  "uuid": "550fb66c-df70-4cb3-8f1f-87ad19e9497d"
+ },
+ {
+  "file": "raw/v_1ao15lk.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003603,
+  "uuid": "399bfb91-767f-4d1f-823e-b678b5333931"
+ },
+ {
+  "file": "raw/v_l93e5g.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002593,
+  "uuid": "16fd078f-452f-4e40-b5e7-77b4a02c4527"
+ },
+ {
+  "file": "raw/v_146r09k.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00293,
+  "uuid": "16e8fb5c-0816-4a03-87c1-1c07c32a5837"
+ },
+ {
+  "file": "raw/v_qe3ifp.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00386,
+  "uuid": "2056428a-b9db-4687-8cf7-ae2ca1084af3"
+ },
+ {
+  "file": "raw/v_9y61j1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004565,
+  "uuid": "f6bf8eff-a3ae-4480-af6b-464759fff46a"
+ },
+ {
+  "file": "raw/v_1k56obr.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004398,
+  "uuid": "fe8da8c4-dbc6-40ca-927f-6403ff98a92e"
+ },
+ {
+  "file": "raw/v_rolp5i.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00366,
+  "uuid": "72bf8e0e-c231-443d-8c75-a32c1d669ed1"
+ },
+ {
+  "file": "raw/v_1q9tzik.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002327,
+  "uuid": "d9d1102f-f494-4d2f-b8e4-f0a701b680d8"
+ },
+ {
+  "file": "raw/v_1x0bidv.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001787,
+  "uuid": "9e27dd30-a8c9-4192-bc0c-204e1ed1f7cd"
+ },
+ {
+  "file": "raw/v_1rymti7.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00215,
+  "uuid": "08fc451f-f68e-47ae-abdd-5d74aeab2bde"
+ },
+ {
+  "file": "raw/v_ehgeig.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00306,
+  "uuid": "775a1e38-d12b-4fae-949f-cc8e98d1062f"
+ },
+ {
+  "file": "raw/v_1ucxfay.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002731,
+  "uuid": "23a3c6af-8d36-4278-b43c-efc28d0b99c2"
+ },
+ {
+  "file": "raw/v_1948ytj.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.000806,
+  "uuid": "aaffe229-463a-47ee-a78b-b64c1e3ca326"
+ },
+ {
+  "file": "raw/v_1de9w68.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005011,
+  "uuid": "73ffb0af-c9e5-4d31-8c5b-40bc419d338f"
+ },
+ {
+  "file": "raw/v_gbfga2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001172,
+  "uuid": "b77d2ee8-45e9-4aa1-85e6-03ef7821ba2b"
+ },
+ {
+  "file": "raw/v_ul5tam.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001426,
+  "uuid": "5621d8ca-7e1c-470f-a838-68ad3f4e25ae"
+ },
+ {
+  "file": "raw/v_kx2xqx.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005669,
+  "uuid": "f6d43e97-0e0f-4066-9945-a43a55c31752"
+ },
+ {
+  "file": "raw/v_1dxgu9d.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003013,
+  "uuid": "2cc695c7-c6ec-45f8-955b-3e8e985ae724"
+ },
+ {
+  "file": "raw/v_z8cou6.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001521,
+  "uuid": "9b2b6db5-cf2d-4c73-8ce4-15f29d4639dd"
+ },
+ {
+  "file": "raw/v_7puyw9.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002617,
+  "uuid": "a821fd46-d266-4390-9ab2-9d4b8659b3a7"
+ },
+ {
+  "file": "raw/v_pwf5mb.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002641,
+  "uuid": "3d3f4cb1-5397-4c50-98ed-b05d9e201193"
+ },
+ {
+  "file": "raw/v_218ukn.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005123,
+  "uuid": "4270dbd9-8d68-4d2c-95ec-911537b04f7d"
+ },
+ {
+  "file": "raw/v_3hgj19.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005146,
+  "uuid": "8234784d-b711-4ded-a4e1-a88085f57da4"
+ },
+ {
+  "file": "raw/v_12ozxjm.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002532,
+  "uuid": "5c411834-4ad7-4ef3-b136-efecc1064067"
+ },
+ {
+  "file": "raw/v_nwgrhk.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005335,
+  "uuid": "0bce663a-a39f-474c-9403-007b62699dff"
+ },
+ {
+  "file": "raw/v_1sz3ezx.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001897,
+  "uuid": "1b513ccf-fbe2-455a-8c72-97ca87693e90"
+ },
+ {
+  "file": "raw/v_10zmm5t.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001712,
+  "uuid": "a70f90b5-b504-422a-8711-bfa066d97233"
+ },
+ {
+  "file": "raw/v_2cg15r.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002338,
+  "uuid": "54e910c5-2a2b-4c94-8d2c-2e4ed98e86e4"
+ },
+ {
+  "file": "raw/v_8pc5u9.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002352,
+  "uuid": "50c2517f-d09a-4b7a-86c8-882da81db356"
+ },
+ {
+  "file": "raw/v_1modgmx.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003081,
+  "uuid": "71dbaed1-b58d-497a-869e-f28ca1c8f853"
+ },
+ {
+  "file": "raw/v_bgeqvf.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003154,
+  "uuid": "e271932e-d521-4f9f-8c7a-fdbde2badf0e"
+ },
+ {
+  "file": "raw/v_7dz2di.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003944,
+  "uuid": "6ba1d5c8-6d5a-49c8-be72-f765ddb5b029"
+ },
+ {
+  "file": "raw/v_110m8k1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002747,
+  "uuid": "1b8b1fb9-accf-417b-b210-eb5903311b21"
+ },
+ {
+  "file": "raw/v_rs653y.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004692,
+  "uuid": "3a8837e5-dc07-447d-9f57-e18b149c303e"
+ },
+ {
+  "file": "raw/v_sz96ho.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004966,
+  "uuid": "df465db8-9431-4e7f-9c72-95a603d4d8c9"
+ },
+ {
+  "file": "raw/v_q1g5ft.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006074,
+  "uuid": "999494d6-a937-4c0f-83f6-a74e193ddc58"
+ },
+ {
+  "file": "raw/v_xpyct2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00454,
+  "uuid": "d7c66bff-7a02-4712-87e7-48a0417cf1a8"
+ },
+ {
+  "file": "raw/v_p6r465.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002836,
+  "uuid": "e4b9c786-f10d-481e-8eca-70da6b07b90f"
+ },
+ {
+  "file": "raw/v_1r4orez.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.000872,
+  "uuid": "0670dab4-4b15-464d-9ef9-a5f1eba64817"
+ },
+ {
+  "file": "raw/v_q9mp3l.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001492,
+  "uuid": "b3e0b8e6-f17c-4fb4-b196-b11c14db64d3"
+ },
+ {
+  "file": "raw/v_htiaev.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002149,
+  "uuid": "a9a34003-a70f-4ed6-8443-641a05072b2a"
+ },
+ {
+  "file": "raw/v_1xs79io.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006123,
+  "uuid": "3bf1a05c-e105-4480-aaa4-e23764746263"
+ },
+ {
+  "file": "raw/v_vg0pcc.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002416,
+  "uuid": "25bd04d1-c718-4fab-97d5-d851c6008006"
+ },
+ {
+  "file": "raw/v_1of1tpm.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004724,
+  "uuid": "c74fda73-b25e-4552-ac16-dc4f53202f08"
+ },
+ {
+  "file": "raw/v_gxjqwz.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00325,
+  "uuid": "1d337fc0-cf08-43e9-8724-4c243add5ef5"
+ },
+ {
+  "file": "raw/v_18zzm9v.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006051,
+  "uuid": "16a46f6c-4b92-46c2-b0df-bf1752b96938"
+ },
+ {
+  "file": "raw/v_1ew0ig6.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004153,
+  "uuid": "017d5a06-5fd4-4f80-bee8-b57b83dd7b3f"
+ },
+ {
+  "file": "raw/v_i2twml.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003788,
+  "uuid": "7d192c9d-c357-4465-8f75-dbdc30d4f9db"
+ },
+ {
+  "file": "raw/v_1rqblwi.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004029,
+  "uuid": "fd46cffe-342a-4c50-841a-c1c77c4947f0"
+ },
+ {
+  "file": "raw/v_1ukjks4.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001767,
+  "uuid": "406fdde7-1738-490a-ad05-154546014a8d"
+ },
+ {
+  "file": "raw/v_1qaa0kd.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002075,
+  "uuid": "1c59a73f-3f32-4e2a-9acf-8a9a8a104f55"
+ },
+ {
+  "file": "raw/v_13ulk5z.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002109,
+  "uuid": "61a25750-5928-4d7d-b09d-18e6b2273417"
+ },
+ {
+  "file": "raw/v_bojrce.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001631,
+  "uuid": "2fb47353-b2c8-4af0-93b5-79feb45b627c"
+ },
+ {
+  "file": "raw/v_iuonjd.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004771,
+  "uuid": "fb1e7059-e25e-462c-aee6-7e36033e7232"
+ },
+ {
+  "file": "raw/v_af1fca.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003068,
+  "uuid": "4186ed91-e9d7-4bf5-b844-df14d8380af3"
+ },
+ {
+  "file": "raw/v_n2qj4p.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002727,
+  "uuid": "5e0bd13a-f669-4e70-9ee9-02079babff3c"
+ },
+ {
+  "file": "raw/v_1ox5ose.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003344,
+  "uuid": "e3f325c9-da10-40a6-9160-106da3e1665b"
+ },
+ {
+  "file": "raw/v_5fhcxh.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001159,
+  "uuid": "424bb379-1ba6-460f-8adc-4cdfe1009604"
+ },
+ {
+  "file": "raw/v_htjujt.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003837,
+  "uuid": "61df55da-e4c4-4a8f-b484-640035774411"
+ },
+ {
+  "file": "raw/v_18r5mq.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005283,
+  "uuid": "5706498a-f1e8-44f7-a9e7-e43c9b72f789"
+ },
+ {
+  "file": "raw/v_17dexzi.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001843,
+  "uuid": "6193322f-d560-4264-98dd-ded2b754aa55"
+ },
+ {
+  "file": "raw/v_duqp6r.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004614,
+  "uuid": "fbf50c2b-6296-42dd-9d0d-35bfb3fc996a"
+ },
+ {
+  "file": "raw/v_whi46y.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005557,
+  "uuid": "efa6f422-e697-48a5-a115-54a6845d5668"
+ },
+ {
+  "file": "raw/v_17h8iky.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004268,
+  "uuid": "c4228e3e-8987-4231-9a68-2b1429cfc5ff"
+ },
+ {
+  "file": "raw/v_1djp4yi.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003819,
+  "uuid": "64795f7e-d533-4122-9e35-03ef2bc280b6"
+ },
+ {
+  "file": "raw/v_10gs6h5.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001113,
+  "uuid": "2453bdda-63d9-4252-b05f-12b21f8cfba7"
+ },
+ {
+  "file": "raw/v_g1wnx2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.0004,
+  "uuid": "137f0f90-81cb-4278-9be5-6ad3207691a5"
+ },
+ {
+  "file": "raw/v_kh8xau.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003942,
+  "uuid": "530ab3cc-7359-412b-99bc-84ee201922fa"
+ },
+ {
+  "file": "raw/v_18gkg6b.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005357,
+  "uuid": "72746cd7-3e1c-4261-89f6-7dd7dfef128d"
+ },
+ {
+  "file": "raw/v_ajeebx.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004079,
+  "uuid": "bd3dc1fc-2c56-4233-bd57-b1a1521a612a"
+ },
+ {
+  "file": "raw/v_1glok01.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004524,
+  "uuid": "a4cb36c5-aa9b-436c-b8d2-213817eb8b94"
+ },
+ {
+  "file": "raw/v_14lms1f.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004024,
+  "uuid": "8acf4e4a-a096-4873-b9e9-1e02fd90be4b"
+ },
+ {
+  "file": "raw/v_1hy0rwa.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004931,
+  "uuid": "6d53d7f6-9af5-4031-96c4-71e364220a2a"
+ },
+ {
+  "file": "raw/v_czqgin.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003654,
+  "uuid": "6abd0951-dc5f-4ba6-8620-a12ef59a6449"
+ },
+ {
+  "file": "raw/v_1jud7te.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003577,
+  "uuid": "cd1dacac-0d6d-4e90-bb0a-fa21b1f3bf54"
+ },
+ {
+  "file": "raw/v_18uctji.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001743,
+  "uuid": "e33ebb37-42ac-413e-817f-14a882f32771"
+ },
+ {
+  "file": "raw/v_1wa6tot.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.000473,
+  "uuid": "36d6004d-bb2e-42f2-be2d-92b430ef4d16"
+ },
+ {
+  "file": "raw/v_1sw98b2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005779,
+  "uuid": "49447cd5-2c0e-46bd-89d7-d3427d6580ab"
+ },
+ {
+  "file": "raw/v_1bm16md.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002437,
+  "uuid": "2fb83e50-05c9-4645-8e48-1aa41f4c4f4e"
+ },
+ {
+  "file": "raw/v_dfsvpp.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001598,
+  "uuid": "e439a9af-fcc6-44c6-bebf-3fd431658805"
+ },
+ {
+  "file": "raw/v_n25jx5.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001969,
+  "uuid": "efa654e6-617d-4be6-ba45-8ec2faf9a08b"
+ },
+ {
+  "file": "raw/v_1ui36n.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004144,
+  "uuid": "a14f797d-56ef-4b4e-9d18-529deda0bb0c"
+ },
+ {
+  "file": "raw/v_zv76yh.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005581,
+  "uuid": "cbadc1c1-6a1d-4097-a872-49583884fec9"
+ },
+ {
+  "file": "raw/v_1wvizde.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004615,
+  "uuid": "7741c572-72e1-4afe-98f2-a12b52923098"
+ },
+ {
+  "file": "raw/v_w961xk.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003343,
+  "uuid": "60a4c590-6706-4efa-9010-6e3bfbdd83d7"
+ },
+ {
+  "file": "raw/v_hsq1rb.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003752,
+  "uuid": "99f5af78-8036-443a-94b6-f4acb25305e2"
+ },
+ {
+  "file": "raw/v_1k5q351.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002736,
+  "uuid": "1c2c8037-b59c-486b-80a1-61b4d282d68e"
+ },
+ {
+  "file": "raw/v_1om2qu4.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004011,
+  "uuid": "8305e9e3-e7ca-4d63-a038-7a346deefbb1"
+ },
+ {
+  "file": "raw/v_619xm7.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002419,
+  "uuid": "87eaf942-a7ad-4145-a900-e36b15445326"
+ },
+ {
+  "file": "raw/v_1oq5a5j.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001179,
+  "uuid": "e2e80b0a-507f-42a3-b1b1-8a774d1cdd9f"
+ },
+ {
+  "file": "raw/v_i3qgy8.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001636,
+  "uuid": "aa7a6820-7942-487d-9524-2a34180582d9"
+ },
+ {
+  "file": "raw/v_jmbg27.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001056,
+  "uuid": "340a29a3-2b57-4e81-aeb2-6f567de21f28"
+ },
+ {
+  "file": "raw/v_j2srqt.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002382,
+  "uuid": "cc11a205-7817-4ad8-9693-18308fa68419"
+ },
+ {
+  "file": "raw/v_1cwnfle.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003903,
+  "uuid": "6fe6bfec-fff9-45f0-be23-0d8a2581ccc8"
+ },
+ {
+  "file": "raw/v_z8dqe2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004994,
+  "uuid": "14194659-aac4-49fc-91c4-fc3c4ce6601e"
+ },
+ {
+  "file": "raw/v_1cc36xf.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00467,
+  "uuid": "cb495889-443a-4d59-be50-4adb5be4d7da"
+ },
+ {
+  "file": "raw/v_vwkov.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00123,
+  "uuid": "131c04d7-73d8-4085-9887-100e95bfafe7"
+ },
+ {
+  "file": "raw/v_132dues.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001194,
+  "uuid": "bd1120ee-ba96-40eb-b97b-8be0771adf1b"
+ },
+ {
+  "file": "raw/v_1j4ea2u.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001463,
+  "uuid": "3bccf201-f68c-4fd6-92a5-8a66813b800e"
+ },
+ {
+  "file": "raw/v_cbh2w6.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003282,
+  "uuid": "7e461b78-8e65-4549-9f35-ec886fbe7a13"
+ },
+ {
+  "file": "raw/v_1s3dj4v.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002883,
+  "uuid": "fdf68466-c0f4-499a-86dc-42c2161319b5"
+ },
+ {
+  "file": "raw/v_1da0zu6.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001317,
+  "uuid": "858262e7-ed5c-4750-a189-1765223fd384"
+ },
+ {
+  "file": "raw/c3call.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.010471,
+  "uuid": "8759a305-9b21-400f-91cd-61e58b7e7500"
+ },
+ {
+  "file": "raw/c1rasa_v.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.015633,
+  "uuid": "06e3598d-7d5b-4d81-b1ac-9a8695f8b81e"
+ },
+ {
+  "file": "raw/c1voice.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.013632,
+  "uuid": "e3c1b434-e57f-4352-a0b9-b0cff37eeb13"
+ },
+ {
+  "file": "raw/c4usb.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.022153,
+  "uuid": "8ce71928-47b6-4b2c-a5a3-f561d375a60f"
+ },
+ {
+  "out": "c0_desk.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797828512.640408
+ },
+ {
+  "out": "c0_cam_post0.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797828515.5547612
+ },
+ {
+  "out": "c0_cam_post1.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797828515.9968755
+ },
+ {
+  "file": "raw/v_132dues_t1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001353,
+  "uuid": "361056af-d82e-42c2-972b-ed897b6229d1"
+ },
+ {
+  "file": "raw/v_132dues_t2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001389,
+  "uuid": "5f7130c9-9adc-4aa3-b635-e5b4f68758fc"
+ },
+ {
+  "file": "raw/v_132dues_t3.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001479,
+  "uuid": "4ca30154-b6a6-4632-9575-61a70afc85cd"
+ },
+ {
+  "file": "raw/v_htjujt_t3.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002862,
+  "uuid": "7f9f742b-bd24-4bd0-832e-b1f6718f2835"
+ },
+ {
+  "file": "raw/v_htjujt_t2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.0027,
+  "uuid": "bd0b3e46-02f8-4530-951e-4af4e12d9a1f"
+ },
+ {
+  "file": "raw/v_htjujt_t1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002538,
+  "uuid": "b69b9662-1b0f-4657-9baf-fb8ad1ce4c0f"
  }
 ]
