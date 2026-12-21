@@ -10545,5 +10545,17 @@
   "model": "google:4@3",
   "cost": 0.06923,
   "t": 1797863179.581928
+ },
+ {
+  "file": "raw/rd_hq.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003495,
+  "uuid": "a316b0d2-02f7-461e-afe7-ab2a2409cd47"
+ },
+ {
+  "file": "raw/rd_plov.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003446,
+  "uuid": "c555d62a-a39c-406e-84d9-fb8bc904975e"
  }
 ]

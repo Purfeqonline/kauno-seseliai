@@ -665,6 +665,7 @@
   function gainHtml(ids) {
     return (ids || []).map((g) => { const it = CUR.items[g]; return it ? `<div class="gain">${ART.icon(it.i)}+ ${esc(it.n)}${it.tool ? ' <small>(naudokite iš juostos apačioje)</small>' : ''}</div>` : ''; }).join('');
   }
+  let lastRadio = 0; // radijas vietose: paspaudus groja žinios ir muzika, bet ne kelis kartus vienu metu
   function doSpot(sid, codeOk, askCode) {
     if (typing) finishTyping();
     const l = CUR._l[sub.id]; const s = l.spots.find((x) => x.id === sid); if (!s) return;
@@ -693,8 +694,9 @@
     if (first) apply(s);
     refreshScene();
     const acts = gainHtml(first ? s.give : null) + `<div class="row">${s.media ? mediaBtn(s.media) : ''}${s.zoom ? `<button class="btn sm ghost" data-a="loc" data-v="${s.zoom}">${ART.icon('magnifier')} Apžiūrėti iš arčiau</button>` : ''}</div>`;
+    if (s.radio && Date.now() - lastRadio > 15000) { lastRadio = Date.now(); SND.play(s.radio, { vol: 0.75 }); }
     mono((used && s.useText ? s.useText + ' ' : '') + s.text, acts);
-    if (first) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'paper2'));
+    if (first && !s.radio) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'paper2'));
     if (btn && lastInput === 'key') { const b2 = document.querySelector(`.hot2[data-v="${sid}"]`); if (b2) setKF(b2); }
     save(); checkTriggers();
   }
