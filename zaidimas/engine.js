@@ -1297,6 +1297,7 @@
         puz.tilt = T.pieces.map(() => Math.round((Math.random() - 0.5) * 24));
         if (P.rotate && puz.rot.every((x) => !x)) puz.rot[0] = 90;
         puz.k = Math.min(720 / T.W, 820 / T.H);
+        if (!document.getElementById('pzs')) return; // langas jau uždarytas
         document.getElementById('pzs').innerHTML = `<p class="dim">Pasirinkite skiautę dešinėje, tada – vietą lentoje, kurios kontūras jai tinka.${P.rotate ? ' Dar kartą paspaudus pasirinktą skiautę – ji pasisuka.' : ''}</p><p id="pzmsg" class="dim" style="min-height:40px"></p>`;
         tornDraw();
       }, 30);
