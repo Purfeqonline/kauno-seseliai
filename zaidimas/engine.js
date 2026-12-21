@@ -278,6 +278,7 @@
             <div id="dres" style="margin-top:14px;font-size:26px" class="dim">Dar nieko nepaspausta.</div></div>
           <div class="panel" style="padding:20px 26px;font-size:24px;line-height:1.5"><div class="lbl">Garsas ir balsai</div><button class="btn sm" data-a="vtest">Patikrinti balsą</button> <span id="vres" class="dim">Garso būsena: ${window.AUDIO ? window.AUDIO.state : 'nėra'}</span><div class="dim" style="font-size:20px">Naršyklė: ${esc(((navigator.userAgent.match(/(Chrome|Chromium)\/[\d.]+/) || [])[0]) || navigator.userAgent.slice(0, 60))}${/Web0S|webOS/i.test(navigator.userAgent) ? ' · webOS' : ''}</div>
             <div class="lbl" style="margin-top:14px">Klaidų žurnalas</div><div id="elog" class="mono" style="font-size:19px;max-height:170px;overflow:auto">${ERR.length ? ERR.slice(-8).reverse().map((x) => esc(x)).join('<br>') : 'Klaidų nėra ✓'}</div></div>
+          <div class="panel" style="padding:20px 26px;font-size:24px;line-height:1.5"><div class="lbl">Telefonas</div><button class="btn sm" data-a="ptest">Siųsti bandomąjį pranešimą į telefoną</button> <span id="pres" class="dim"></span><div class="dim" style="font-size:20px">Programėlė telefone gali būti uždaryta – pranešimas vis tiek turi ateiti.</div></div>
           <div class="panel" style="padding:20px;font-size:24px;line-height:1.5" class="dim">Jei viskas rodo „✓“, vaizdai matosi ir mygtukai reaguoja – žaidimas šiame televizoriuje veiks. Tada išbandykite <b>bandomąją bylą</b> su atspausdintu voku 0-A.</div>
         </div></div></div>`);
     const imgs = [...stage.querySelectorAll('.diag img')]; let ok = 0;
@@ -1625,6 +1626,12 @@
     title: titleScreen, archive, howto, settings, diag,
     dtest: (v) => { const d = document.getElementById('dres'); if (d) d.textContent = 'Paspaustas mygtukas ' + v + ' ✓'; },
     speed: (v) => { S.speed = +v; save(); settings(); },
+    ptest: () => {
+      const r = document.getElementById('pres'); if (r) r.textContent = 'Siunčiama…';
+      fetch('api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ send: { title: 'Kauno šešėliai', body: 'Bandymas iš televizoriaus: telefonas paruoštas tyrimui.', url: '/telefonas', tag: 'ks-test' } }) })
+        .then((x) => x.json()).then((j) => { if (r) r.textContent = !j.ok ? 'Nepavyko ✗' : j.phones ? `Išsiųsta ✓ (telefonų: ${j.phones}, pristatyta: ${j.sent})` : 'Nė vienas telefonas neįjungęs pranešimų ✗'; })
+        .catch((e) => { if (r) r.textContent = 'Klaida ✗ ' + e.message; });
+    },
     vtest: () => { const r = document.getElementById('vres'); const V = (GAME.assets || {}).vset; const k = V && [...V][0]; if (!k) { if (r) r.textContent = 'Balsų sąrašo nėra ✗'; return; } if (r) r.textContent = 'Groja…'; playVoiceUrl(`snd/v_${k}.mp3`, Math.min(1, ((S.vol && S.vol.voice) || 8) / 10)).then((st) => { if (r) r.textContent = 'Balsas groja ✓ (' + st + ')'; }, (e) => { if (r) r.textContent = 'Balsas negroja ✗ ' + ((e && e.message) || ''); }); },
     dvSym: () => {
       const D0 = dv && dv.docs[dv.i]; if (!D0) return;

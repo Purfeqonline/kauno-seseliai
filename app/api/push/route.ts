@@ -1,4 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
+
+export const maxDuration = 45;
 import { createHash } from "node:crypto";
 import { sendPush, vapidPublicKey, type Sub } from "../../../lib/webpush";
 import { hdel, hgetall, hset, storeReady } from "../../../lib/store";
@@ -30,8 +32,17 @@ export async function POST(request: NextRequest) {
   }
   if (typeof b.off === "string") { await hdel(KEY, idOf(b.off)); return NextResponse.json({ ok: true }); }
 
-  if (b.send) {
-    const m = b.send as Record<string, unknown>;
+  if (b.send && typeof b.delay === "number" && b.delay > 0) {
+    // atidėtas bandymas: atsakome iškart, o pranešimą siunčiame po kelių sekundžių (telefono programėlė jau gali būti uždaryta)
+    const delay = Math.min(30, Math.max(1, b.delay)) * 1000, send = b.send;
+    after(async () => { await new Promise((ok) => setTimeout(ok, delay)); await deliver(send as Record<string, unknown>); });
+    return NextResponse.json({ ok: true, delayed: delay / 1000 });
+  }
+  if (b.send) return NextResponse.json({ ok: true, ...(await deliver(b.send as Record<string, unknown>)) });
+  return NextResponse.json({ ok: false }, { status: 400 });
+}
+
+async function deliver(m: Record<string, unknown>) {
     const data = {
       title: String(m.title ?? "Kauno šešėliai").slice(0, 80),
       body: String(m.body ?? "").slice(0, 240),
@@ -47,7 +58,5 @@ export async function POST(request: NextRequest) {
         else console.warn("[KS-PUSH]", st);
       } catch (e) { console.warn("[KS-PUSH]", (e as Error).message); }
     }
-    return NextResponse.json({ ok: true, sent, phones: Object.keys(all).length });
-  }
-  return NextResponse.json({ ok: false }, { status: 400 });
+    return { sent, phones: Object.keys(all).length };
 }
