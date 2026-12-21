@@ -1223,36 +1223,100 @@
     }
     return out;
   }
+  // Suplėšytas lapas: netaisyklingos skiautės (Voronojus + triukšmas, be salelių), kaip tikras plėštas popierius.
+  // Kairėje – lenta su skiaučių kontūrais, dešinėje – išbarstytos skiautės. Pasirinkite skiautę, tada vietą lentoje.
+  function tearCanvas(c, n, seed) {
+    let sd = seed >>> 0 || 7; const R = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const W = c.width, H = c.height, S = 2, w = Math.ceil(W / S), h = Math.ceil(H / S);
+    const vnoise = (cell) => { const gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, g = new Float32Array(gw * gh); for (let i = 0; i < g.length; i++) g[i] = R() * 2 - 1;
+      const o = new Float32Array(w * h); for (let y = 0; y < h; y++) { const fy = y / cell, y0 = fy | 0, ty = fy - y0; for (let x = 0; x < w; x++) { const fx = x / cell, x0 = fx | 0, tx = fx - x0;
+        const a = g[y0 * gw + x0], b = g[y0 * gw + x0 + 1], cc = g[(y0 + 1) * gw + x0], d = g[(y0 + 1) * gw + x0 + 1];
+        const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty); o[y * w + x] = (a + (b - a) * sx) + ((cc + (d - cc) * sx) - (a + (b - a) * sx)) * sy; } } return o; };
+    const amp = Math.min(w, h), nx1 = vnoise(Math.max(8, amp / 5)), nx2 = vnoise(Math.max(4, amp / 14)), ny1 = vnoise(Math.max(8, amp / 5)), ny2 = vnoise(Math.max(4, amp / 14)), fx = vnoise(3), fy = vnoise(3);
+    const cols = Math.max(2, Math.round(Math.sqrt(n * w / h))), rows = Math.max(1, Math.ceil(n / cols)), pts = [];
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols && pts.length < n; q++) pts.push([(q + 0.5 + (R() - 0.5) * 0.66) * w / cols, (r + 0.5 + (R() - 0.5) * 0.66) * h / rows]);
+    const N = pts.length, lab = new Int8Array(w * h), lab2 = new Int8Array(w * h);
+    for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k++) {
+      const X = x + (nx1[k] * 0.06 + nx2[k] * 0.02) * amp + fx[k] * 1.5, Y = y + (ny1[k] * 0.06 + ny2[k] * 0.02) * amp + fy[k] * 1.5;
+      let b1 = 1e9, b2 = 1e9, i1 = 0, i2 = 0; for (let i = 0; i < N; i++) { const dx = X - pts[i][0], dy = Y - pts[i][1], d = dx * dx + dy * dy; if (d < b1) { b2 = b1; i2 = i1; b1 = d; i1 = i; } else if (d < b2) { b2 = d; i2 = i; } }
+      lab[k] = i1; lab2[k] = i2;
+    }
+    // salelės → kaimynui (paliekama didžiausia vientisa dalis)
+    const seen = new Int32Array(w * h).fill(-1), st = new Int32Array(w * h);
+    for (let i = 0; i < N; i++) { let best = -1, bestN = 0, comp = 0; const comps = [];
+      for (let k = 0; k < w * h; k++) { if (lab[k] !== i || seen[k] >= 0) continue; let sp = 0, cnt = 0; st[sp++] = k; seen[k] = comp;
+        while (sp) { const z = st[--sp]; cnt++; const zx = z % w; for (const nb of [z - 1, z + 1, z - w, z + w]) { if (nb < 0 || nb >= w * h || (nb === z - 1 && zx === 0) || (nb === z + 1 && zx === w - 1)) continue; if (lab[nb] === i && seen[nb] < 0) { seen[nb] = comp; st[sp++] = nb; } } }
+        comps.push(comp); if (cnt > bestN) { bestN = cnt; best = comp; } comp++; }
+      for (let k = 0; k < w * h; k++) if (lab[k] === i && seen[k] !== best) lab[k] = lab2[k];
+      seen.fill(-1);
+    }
+    const src = c.getContext('2d').getImageData(0, 0, W, H).data, pieces = [];
+    const edgeAt = (x, y) => { const k = y * w + x, l = lab[k]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && lab[yy * w + xx] !== l) return true; } return false; };
+    for (let i = 0; i < N; i++) {
+      let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, sx = 0, sy = 0, cnt = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lab[y * w + x] === i) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; sx += x; sy += y; cnt++; }
+      const px0 = x0 * S, py0 = y0 * S, pw = (x1 - x0 + 1) * S, ph = (y1 - y0 + 1) * S;
+      const pc = document.createElement('canvas'); pc.width = pw; pc.height = ph; const g = pc.getContext('2d'), id = g.createImageData(pw, ph), o = id.data;
+      for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const X = px0 + x, Y = py0 + y; if (X >= W || Y >= H) continue; const lx = (X / S) | 0, ly = (Y / S) | 0; if (lab[ly * w + lx] !== i) continue;
+        const so = (Y * W + X) * 4, oo = (y * pw + x) * 4;
+        if (edgeAt(lx, ly) && fx[ly * w + lx] > -0.35) { o[oo] = 246; o[oo + 1] = 242; o[oo + 2] = 230; } else { o[oo] = src[so]; o[oo + 1] = src[so + 1]; o[oo + 2] = src[so + 2]; }
+        o[oo + 3] = 255; }
+      g.putImageData(id, 0, 0);
+      // vieta lentoje paspaudimui – taškas skiautės viduje, arčiausiai svorio centro
+      let cx = sx / cnt, cy = sy / cnt; if (lab[(cy | 0) * w + (cx | 0)] !== i) { let bd = 1e9; for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) if (lab[y * w + x] === i && !edgeAt(x, y)) { const d = (x - cx) ** 2 + (y - cy) ** 2; if (d < bd) { bd = d; var bx = x, by = y; } } if (bd < 1e9) { cx = bx; cy = by; } }
+      pieces.push({ url: pc.toDataURL('image/png'), x: px0, y: py0, w: pw, h: ph, cx: cx * S, cy: cy * S });
+    }
+    // lentos kontūrai
+    const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const og = oc.getContext('2d'), oid = og.createImageData(W, H), od = oid.data;
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const k = (Y * W + X) * 4, lx = (X / S) | 0, ly = (Y / S) | 0, e = edgeAt(lx, ly) || X < 2 || Y < 2 || X > W - 3 || Y > H - 3;
+      od[k] = e ? 150 : 34; od[k + 1] = e ? 140 : 31; od[k + 2] = e ? 120 : 27; od[k + 3] = 255; }
+    og.putImageData(oid, 0, 0);
+    return { pieces, board: oc.toDataURL('image/png'), W, H };
+  }
   function tornOpen() {
-    const P = puz.P, cols = P.cols || 3, rows = P.rows || 2, n = cols * rows;
+    const P = puz.P, n = (P.cols || 3) * (P.rows || 2);
     puzShell('<div class="dim" style="font-size:30px">Ruošiama…</div>', 'torn');
     paperCanvas(P, (c) => {
       if (!puz || puz.P !== P) return;
-      puz.full = c.toDataURL('image/png'); puz.pieces = slicePieces(c, cols, rows);
-      let perm; do { perm = [...Array(n).keys()].sort(() => Math.random() - 0.5); } while (n > 1 && perm.every((x, i) => x === i));
-      puz.perm = perm; puz.rot = perm.map(() => (P.rotate ? Math.floor(Math.random() * 4) : 0));
-      if (P.rotate && puz.rot.every((x) => !x)) puz.rot[0] = 1;
-      const maxW = 1150, maxH = 860, k = Math.min(maxW / c.width, maxH / c.height);
-      puz.pw = Math.floor(c.width / cols * k); puz.ph = Math.floor(c.height / rows * k);
-      document.getElementById('pzs').innerHTML = `<p class="dim">Paspauskite skiautę, tada kitą – jos susikeis vietomis.${P.rotate ? ' Dar kartą paspaudus pažymėtą skiautę – ji pasisuka.' : ''}</p><div class="row"><button class="btn" data-a="pzDesel">Atžymėti</button></div>`;
-      tornDraw();
+      setTimeout(() => {
+        if (!puz || puz.P !== P) return;
+        let T; try { T = tearCanvas(c, n, (P.seed || 0) + 7 + Math.floor(Math.random() * 1000)); } catch (e) { logErr('Skiautės: ' + e.message); T = null; }
+        if (!T) { puzWin(); return; }
+        puz.full = c.toDataURL('image/png'); puz.T = T; puz.placed = T.pieces.map(() => false); puz.sel = -1;
+        puz.order = T.pieces.map((_, i) => i).sort(() => Math.random() - 0.5);
+        puz.rot = T.pieces.map(() => (P.rotate ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : 0));
+        puz.tilt = T.pieces.map(() => Math.round((Math.random() - 0.5) * 24));
+        if (P.rotate && puz.rot.every((x) => !x)) puz.rot[0] = 90;
+        puz.k = Math.min(720 / T.W, 820 / T.H);
+        document.getElementById('pzs').innerHTML = `<p class="dim">Pasirinkite skiautę dešinėje, tada – vietą lentoje, kurios kontūras jai tinka.${P.rotate ? ' Dar kartą paspaudus pasirinktą skiautę – ji pasisuka.' : ''}</p><p id="pzmsg" class="dim" style="min-height:40px"></p>`;
+        tornDraw();
+      }, 30);
     });
   }
-  function tornDraw(focusI) {
-    const P = puz.P, cols = P.cols || 3, el = document.getElementById('pzl'); if (!el) return;
-    el.innerHTML = `<div class="board" style="grid-template-columns:repeat(${cols},${puz.pw}px)">${puz.perm.map((pi, i) => `<button class="pc ${puz.sel === i ? 'sel' : ''}" data-a="pzPiece" data-v="${i}" style="width:${puz.pw}px;height:${puz.ph}px"><img src="${puz.pieces[pi]}" alt="" draggable="false" style="transform:rotate(${puz.rot[i] * 90}deg)"></button>`).join('')}</div>`;
-    if (focusI != null && lastInput === 'key') { const b = el.querySelector(`.pc[data-v="${focusI}"]`); if (b) setKF(b); }
+  function tornDraw(focus) {
+    const el = document.getElementById('pzl'); if (!el || !puz || !puz.T) return; const T = puz.T, k = puz.k;
+    const bw = Math.round(T.W * k), bh = Math.round(T.H * k);
+    const board = `<div class="tboard" style="width:${bw}px;height:${bh}px"><img class="tbg" src="${T.board}" alt="" style="width:${bw}px;height:${bh}px">${T.pieces.map((p, i) => puz.placed[i] ? `<img class="tput" src="${p.url}" alt="" style="left:${Math.round(p.x * k)}px;top:${Math.round(p.y * k)}px;width:${Math.round(p.w * k)}px;height:${Math.round(p.h * k)}px">` : '').join('')}${T.pieces.map((p, i) => puz.placed[i] ? '' : `<button class="tslot" data-a="pzSlot" data-v="${i}" aria-label="Vieta ${i + 1}" style="left:${Math.round(p.cx * k) - 34}px;top:${Math.round(p.cy * k) - 34}px"></button>`).join('')}</div>`;
+    const tk = Math.min(1, 190 / Math.max(...T.pieces.map((p) => Math.max(p.w, p.h) * k)));
+    const tray = `<div class="ttray">${puz.order.filter((i) => !puz.placed[i]).map((i) => { const p = T.pieces[i]; return `<button class="tpc ${puz.sel === i ? 'sel' : ''}" data-a="pzPiece" data-v="${i}"><img src="${p.url}" alt="" draggable="false" style="width:${Math.round(p.w * k * tk)}px;height:${Math.round(p.h * k * tk)}px;transform:rotate(${puz.rot[i] + puz.tilt[i]}deg)"></button>`; }).join('')}</div>`;
+    el.innerHTML = `<div class="twrap">${board}${tray}</div>`;
+    if (focus && lastInput === 'key') { const b = el.querySelector(focus); if (b) setKF(b); }
   }
+  function tornMsg(t) { const m = document.getElementById('pzmsg'); if (m) m.textContent = t; }
   function tornPiece(i) {
-    if (puz.won) return;
-    i = +i;
-    if (puz.sel === -1) { puz.sel = i; SND.play('tick'); }
-    else if (puz.sel === i) { if (puz.P.rotate) { puz.rot[i] = (puz.rot[i] + 1) % 4; SND.play('paper2'); } else puz.sel = -1; }
-    else { const a = puz.sel; [puz.perm[a], puz.perm[i]] = [puz.perm[i], puz.perm[a]]; [puz.rot[a], puz.rot[i]] = [puz.rot[i], puz.rot[a]]; puz.sel = -1; SND.play('paper2'); }
-    tornDraw(i);
-    if (puz.perm.every((x, k) => x === k) && puz.rot.every((x) => x === 0)) {
-      setTimeout(() => { const el = document.getElementById('pzl'); if (el) el.innerHTML = `<div class="whole"><img src="${puz.full}" alt="" style="max-width:1150px;max-height:860px"></div>`; puzWin(); }, 350);
-    }
+    if (puz.won) return; i = +i;
+    if (puz.sel === i && puz.P.rotate) { puz.rot[i] = (puz.rot[i] + 90) % 360; SND.play('paper2'); tornDraw(`.tpc[data-v="${i}"]`); return; }
+    puz.sel = i; SND.play('tick'); tornMsg('Dabar pasirinkite vietą lentoje.'); tornDraw('.tslot');
+  }
+  function tornSlot(j) {
+    if (puz.won) return; j = +j;
+    if (puz.sel < 0) { tornMsg('Pirmiausia pasirinkite skiautę dešinėje.'); return; }
+    const i = puz.sel;
+    if (i !== j) { SND.play('tick'); tornMsg('Netinka – kontūras kitoks.'); return; }
+    if (puz.rot[i] % 360) { SND.play('tick'); tornMsg('Vieta ta, bet skiautė apversta – pasukite ją.'); return; }
+    puz.placed[i] = true; puz.sel = -1; SND.play('paper2'); tornMsg('');
+    tornDraw('.tpc');
+    if (puz.placed.every(Boolean)) setTimeout(() => { const el = document.getElementById('pzl'); if (el) el.innerHTML = `<div class="whole"><img src="${puz.full}" alt="" style="max-width:1150px;max-height:860px"></div>`; puzWin(); }, 450);
   }
 
   // --- vaizdo kameros įrašas ---
@@ -1444,7 +1508,7 @@
     giveUp: () => { CS.tries++; save(); epilogue(); },
     epi: epilogue,
     itemPuz: (id) => openPuzzle(CUR.items[id].puzzle, null),
-    pzPiece: (v) => tornPiece(v), pzDesel: () => { if (puz) { puz.sel = -1; tornDraw(); } },
+    pzPiece: (v) => tornPiece(v), pzSlot: (v) => tornSlot(v), pzDesel: () => { if (puz) { puz.sel = -1; tornDraw(); } },
     pzF: (v) => cctvStep(v), pzPlay: () => cctvPlay(), pzMark: () => cctvMark(),
     pzDot: (v) => patDot(v), pzClr: () => { if (puz && !puz.won) { puz.seq = []; patDraw(); } }, pzUnlock: () => patUnlock(),
     pzDone, media: mediaModal, mediaDone, mediaTv, mtv,

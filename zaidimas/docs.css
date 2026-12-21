@@ -251,3 +251,5 @@
 .page .jsv .jtx{font-family:'IBM Plex Sans',KSSym,sans-serif;font-weight:700}
 .page .sym3{position:absolute;pointer-events:none;z-index:6;opacity:.9}
 .page .blk{position:relative}
+.page .tornw{position:relative;margin:4mm auto}
+.page .tornw img{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 .4mm .5mm rgba(0,0,0,.25))}

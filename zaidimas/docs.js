@@ -147,6 +147,22 @@
     return `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}<svg class="jsv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW.toFixed(1)} ${SH.toFixed(1)}" style="width:${(SW * k).toFixed(1)}mm;height:${(SH * k).toFixed(1)}mm"><defs>${defs.join('')}</defs>${body}</svg><p class="tnote">${fmt(d.note || '✂ Iškirpkite gabalėlius išilgai punktyro ir sudėliokite nuotrauką.')}</p>`;
   };
 
+  // Suplėšyta nuotrauka: netaisyklingos skiautės (sugeneruotos tools/torn.py), išbarstytos ir pasuktos.
+  T.tornphoto = (d, c) => {
+    const key = d.key || `${c ? c.id : 'x'}_${d.img}`; const M = (window.TORN || {})[key];
+    const head = `<h1>${esc(d.title)}</h1>${d.sub ? `<div class="sub">${esc(d.sub)}</div>` : ''}`;
+    if (!M) return head + `<p class="tnote">(Skiautės dar nesugeneruotos: python3 tools/torn.py)</p>`;
+    const R = rng(d.seed || 7), mm = d.mm || (M.pieces.length > 6 ? 128 : 150), k = mm / M.w, AW = d.areaW || 186, gap = 5;
+    const ps = M.pieces.map((p) => ({ p, w: p.w * k, h: p.h * k, r: (R() - 0.5) * 36 })).sort(() => R() - 0.5);
+    let x = 0, y = 0, rowH = 0; const placed = [];
+    for (const q of ps) {
+      const a = Math.abs(q.r) * Math.PI / 180, bw = q.w * Math.cos(a) + q.h * Math.sin(a), bh = q.w * Math.sin(a) + q.h * Math.cos(a);
+      if (x + bw > AW && x > 0) { x = 0; y += rowH + gap; rowH = 0; }
+      placed.push({ q, x: x + (bw - q.w) / 2 + R() * 3, y: y + (bh - q.h) / 2 + R() * 3 }); x += bw + gap; rowH = Math.max(rowH, bh);
+    }
+    const H = y + rowH;
+    return head + `<div class="tornw" style="width:${AW}mm;height:${H.toFixed(1)}mm">${placed.map((o) => `<img src="${ART.base}img/torn/${o.q.p.f}" alt="" style="left:${o.x.toFixed(1)}mm;top:${o.y.toFixed(1)}mm;width:${o.q.w.toFixed(1)}mm;height:${o.q.h.toFixed(1)}mm;transform:rotate(${o.q.r.toFixed(1)}deg)">`).join('')}</div><p class="tnote">${fmt(d.note || '✂ Iškirpkite skiautes išilgai pilkos linijos ir sudėkite į vientisą nuotrauką.')}</p>`;
+  };
   T.qr = (d, c) => {
     const url = `${(G.GAME.config && G.GAME.config.url) || 'https://d.pivor.lt'}/m?k=${encodeURIComponent(d.key)}`;
     return `<div class="qrdoc"><div class="qrc">${G.QR ? G.QR.svg(url, 132, '#1f1b16') : ''}</div><div class="qri"><div class="qrl">Skaitmeninis įkaltis${d.n ? ' Nr. ' + esc(d.n) : ''}</div><b>${esc(d.title)}</b><p>${fmt(d.cap || '')}</p><p class="qrh">Nuskenuokite telefono kamera. Pirmą kartą įveskite tą patį PIN.</p></div></div>`;

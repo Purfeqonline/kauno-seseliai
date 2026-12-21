@@ -647,3 +647,14 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .phonepz.keypad{border-radius:10px;border:14px solid #5d6064;background:linear-gradient(160deg,#3b3e42,#26292c);box-shadow:inset 0 0 0 3px #77797c,0 20px 60px #000a}
 .phonepz.keypad .ph-top{font-family:'Courier Prime',monospace;letter-spacing:3px;text-transform:uppercase;color:#cfc8b8}
 .phonepz.keypad .ph-clock{font-size:34px;color:#9a9488}
+.twrap{display:flex;gap:26px;align-items:center;justify-content:center;width:100%;height:100%;padding:18px}
+.tboard{position:relative;flex:none;box-shadow:0 0 0 2px #3a332a}
+.tboard .tbg{position:absolute;left:0;top:0;image-rendering:auto}
+.tboard .tput{position:absolute;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.tslot{position:absolute;width:68px;height:68px;border-radius:50%;border:3px dashed rgba(230,200,140,.55);background:rgba(230,200,140,.08)}
+.tslot:hover,.tslot.kf,.tslot:focus-visible{border-color:var(--amber);background:rgba(227,168,73,.25);outline:none}
+.ttray{display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center;width:430px;max-height:840px;overflow:auto}
+.tpc{background:transparent;border:3px solid transparent;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center;min-width:120px;min-height:110px}
+.tpc img{filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));transition:transform .2s}
+.tpc.sel{border-color:var(--amber);background:rgba(227,168,73,.12)}
+.tpc:hover,.tpc.kf,.tpc:focus-visible{border-color:rgba(227,168,73,.6);outline:none}
