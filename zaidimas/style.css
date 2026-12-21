@@ -700,3 +700,11 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .vhs .vhsc{max-width:1280px;font-size:28px;color:#e8dcc0;text-align:center}
 .vhs .vhsb{display:flex;gap:18px;align-items:center}
 @media (prefers-reduced-motion:reduce){.vhs .vhsn,.vhs .vhsn::after{animation:none}}
+
+/* sezono įžanga */
+.film{position:absolute;inset:0;background:#000}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.film .fsub{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);width:max-content;max-width:1720px;text-align:center;font-size:40px;line-height:1.35;color:#f3ead8;text-shadow:0 2px 6px #000,0 0 18px #000;opacity:0;transition:opacity .4s}
+.film .fsub.on{opacity:1}
+.film .nav{position:absolute;right:60px;bottom:30px;opacity:.55}
+.film .nav:focus-within,.film .nav:hover{opacity:1}

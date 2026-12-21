@@ -9615,5 +9615,917 @@
   "model": "google:gemini@3.8-flash-tts",
   "cost": 0.01364,
   "uuid": "7fda1bf0-bd67-4d35-b5c8-c1c70dc4f0d6"
+ },
+ {
+  "file": "raw/amb_blizzard.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.1,
+  "uuid": "a5011925-363a-4c6d-97e5-a40c9df23012"
+ },
+ {
+  "file": "raw/amb_thaw.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.1,
+  "uuid": "c69b2690-3375-4ae4-b9be-7d2a62b618fb"
+ },
+ {
+  "file": "raw/amb_wind.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.1,
+  "uuid": "037cd824-d0b5-410a-8f2e-70d4316db983"
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_soboras_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857781.6360545
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_prisikelimo_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857782.9333103
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_britanika_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857785.5918243
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_respublika_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857793.6336682
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_karo_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857796.6491883
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_romuva_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857797.3754003
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_hale_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857798.3314028
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_stotis_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857804.649341
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_pazaislis_1k.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797857814.1462142
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_hq__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857868.6373434
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_sanciai__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857884.134133
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_hq__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857886.5804915
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_hq__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857886.6033475
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_sanciai__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857894.0256307
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_sanciai__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857896.2396073
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_aidas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857897.8411405
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_aidas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857902.8607435
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_aidas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857904.0652728
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_sanciai__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857905.5477216
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_hq__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857908.5387013
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_aidas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857909.0464368
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_ratas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857914.0936084
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_ratas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857915.1799548
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_ratas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857915.9212484
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_butas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857918.8600686
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_butas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857921.1922722
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_savivaldybe__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857923.573277
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_savivaldybe__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857923.98441
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_butas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857924.6395962
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_archyvas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857929.9463115
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_savivaldybe__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857929.9720604
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_archyvas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857933.139436
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_archyvas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857933.3966286
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_skydas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857933.4815223
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_skydas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857937.9807806
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_skydas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857938.1634724
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_linkuvos__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857941.7463546
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_linkuvos__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857942.0880618
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_linkuvos__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857945.1195838
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_plovykla__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857946.5949893
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_plovykla__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857947.1407645
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_plovykla__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857949.9627984
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_zaliakalnis__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857951.4062917
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_zaliakalnis__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857953.9404154
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_zaliakalnis__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857955.9183555
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_kairys__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857956.7722962
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_kairys__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857958.8546553
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_kairys__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857959.382031
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_degaline__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857962.080506
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_degaline__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857965.6327617
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_degaline__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857966.7562578
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_restoranas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857967.5571256
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_restoranas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857967.9737618
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_restoranas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857970.0275288
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_restoranas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857974.8210614
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_notaras__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857976.6664352
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_notaras__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857977.4105701
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_notaras__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857977.584282
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_notaras__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857977.969701
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_slezai__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857983.024852
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_slezai__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857986.4326031
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_slezai__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857987.8680818
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_slezai__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857989.6423411
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/k_c2_intro__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857991.5154877
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/k_c2_intro__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857992.6643746
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/k_c2_intro__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857995.1109216
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/k_c2_intro__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857997.711484
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_taxi__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797857998.4989352
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_taxi__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858001.696661
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_highway__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858004.997856
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_taxi__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858005.092694
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_highway__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858006.411134
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_highway__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858008.4613328
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c1_yard__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858009.7804036
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c1_yard__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858013.56788
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c1_yard__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858013.778594
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c1_yard__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858014.5269732
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_skydas__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858017.1692212
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_skydas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858018.2791553
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_skydas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858021.8373775
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_gas__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858022.1184428
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_gas__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858022.2538128
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_gas__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858026.1574466
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_dealer__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858026.4441864
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_dealer__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858031.5290632
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_dealer__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858031.672028
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_dealer__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858034.2000473
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_hale__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858034.289382
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_hale__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858036.5376155
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_hale__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858040.658274
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_hale__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858040.7779603
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_britanika__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858042.0547931
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_britanika__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858042.1475484
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_britanika__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858045.7601922
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_britanika__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858048.9358203
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_prisikelimo__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858050.6917174
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_prisikelimo__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858051.9696033
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_prisikelimo__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858052.0736122
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_prisikelimo__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858057.0889292
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_soboras__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858058.485122
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_soboras__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858058.861566
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_soboras__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858061.7019248
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_soboras__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858062.144977
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_respublika__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858065.277791
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_respublika__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858066.9162054
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_respublika__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858068.2926123
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_romuva__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858070.6001167
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_respublika__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858071.7668135
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_romuva__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858073.787705
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_romuva__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858075.8835278
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_karo__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858078.4574041
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_romuva__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858078.579634
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_karo__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858080.3707745
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_karo__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858082.7108166
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_karo__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858084.1450949
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_stotis__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858086.4295442
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_stotis__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858086.7510822
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_stotis__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858088.6628237
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_stotis__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858090.7341695
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_pazaislis__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858092.805122
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_pazaislis__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858096.0278196
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_pazaislis__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858098.5502217
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/lm_pazaislis__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858099.4316912
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_darius__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858100.9369452
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_darius__naktis.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858101.7552533
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_darius__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858104.9623046
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/ext_darius__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858108.3419685
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_garden__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858109.0733316
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_garden__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858110.2379427
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c3_garden__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858110.6605942
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_lake__naktis.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858114.4161766
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_lake__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858116.2654796
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_lake__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858117.21714
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/c2_lake__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858118.6361983
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_trolley__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858118.772885
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_day__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858123.1698394
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/wxvar/tr_day__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797858126.4028175
+ },
+ {
+  "file": "raw/rd_04.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002552,
+  "uuid": "d2a1d48b-4f1f-40e7-b41c-38eb1b97576a"
+ },
+ {
+  "file": "raw/rd_02.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003047,
+  "uuid": "2fecf509-3ce2-46fd-adfc-ca53d4ee53e5"
+ },
+ {
+  "file": "raw/rd_03.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003244,
+  "uuid": "571d1621-9eb6-4687-ac66-c32845e575f3"
+ },
+ {
+  "file": "raw/rd_05.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00199,
+  "uuid": "7981cb23-012c-41eb-8fc9-d67198461797"
+ },
+ {
+  "file": "raw/rd_01.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001698,
+  "uuid": "adcdd891-8ea2-4231-b50b-86ffdf598c62"
+ },
+ {
+  "file": "raw/rd_08.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001624,
+  "uuid": "d5c3a632-665f-4c22-bb88-54a7c246b0e9"
+ },
+ {
+  "file": "raw/rd_06.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002807,
+  "uuid": "40a29eaa-fa9a-4797-b54d-624c7f6c50da"
+ },
+ {
+  "file": "raw/rd_09.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002988,
+  "uuid": "f80073b5-a62d-4b19-9ace-5f4b5b8e29fb"
+ },
+ {
+  "file": "raw/rd_10.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002007,
+  "uuid": "106d0fa2-592c-4e3f-bcbe-9659dab5373d"
+ },
+ {
+  "file": "raw/rd_07.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002571,
+  "uuid": "9f3c75c9-943b-4560-813a-2b3964ab6e7b"
+ },
+ {
+  "file": "raw/radio2.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "549f1ba1-1a3d-4e75-b548-2818ba714bb5"
+ },
+ {
+  "file": "raw/radio1.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "b594d9eb-f1c7-4f91-a7a0-6f86b906f06b"
  }
 ]

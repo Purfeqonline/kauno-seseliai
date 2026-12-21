@@ -25,7 +25,7 @@
     flat: ['ev_radiator', 'ev_creak', 'ev_glass', 'ev_trolley', 'ev_car', 'ev_dog', 'ev_bells', 'ev_neighbors', 'ev_tv', 'ev_lift'],
     hall: ['ev_door2', 'ev_creak', 'ev_cough', 'ev_radiator'], backstage: ['ev_door2', 'ev_creak', 'ev_cough'], lobby: ['ev_glass', 'ev_door2', 'ev_trolley2', 'ev_car', 'ev_busker'], cafe: ['ev_glass', 'ev_trolley2', 'ev_car', 'ev_busker', 'ev_soboras'],
     archive: ['ev_creak', 'ev_radiator', 'ev_door2', 'ev_typing'], basement: ['ev_drip', 'ev_creak', 'ev_radiator'],
-    yard: ['ev_dog', 'ev_crow', 'ev_wind', 'ev_car', 'ev_siren', 'ev_soboras', 'ev_trolley2', 'ev_arena', 'ev_pigeons'], garden: ['ev_crow', 'ev_dog', 'ev_wind', 'ev_bells', 'ev_arena'], ruins: ['ev_crow', 'ev_wind', 'ev_creak', 'ev_siren', 'ev_bells'],
+    yard: ['ev_dog', 'ev_crow', 'ev_wind', 'ev_car', 'ev_siren', 'ev_soboras', 'ev_trolley2', 'ev_pigeons'], garden: ['ev_crow', 'ev_dog', 'ev_wind', 'ev_bells'], ruins: ['ev_crow', 'ev_wind', 'ev_creak', 'ev_siren', 'ev_bells'],
     lake: ['ev_ice', 'ev_crow', 'ev_wind', 'ev_gulls', 'ev_bells'], gas: ['ev_car', 'ev_wind', 'ev_siren'], dealer: ['ev_car', 'ev_wind', 'ev_dog'], rain: ['ev_car', 'ev_siren', 'ev_trolley2'],
   };
   const evFor = (amb) => [...new Set((amb || []).flatMap((a) => EVS[a] || []))];
@@ -42,9 +42,19 @@
     if (on0) { try { window.AUDIO.music(pick(pool), rel); } catch (e) { /* */ } } else { try { window.AUDIO.music(null); } catch (e) { /* */ } }
     moodT = setTimeout(step, on0 ? 80000 + Math.random() * 40000 : 50000 + Math.random() * 60000);
   }
+  // oro garsai: lietus, vėjas, pūga, atodrėkis – pagal tą akimirką esantį orą; viduje – tyliau, rūsyje – negirdėti
+  const WXAMB = { rain: ['rain'], sleet: ['rain*0.55', 'thaw*0.6'], blizzard: ['blizzard'], drift: ['wind'], snow: ['wind*0.45'], flurry: ['wind*0.3'] };
+  function wxAmb(room) {
+    try {
+      if (!CUR || !CS || !clk() || room === 'basement') return [];
+      const w = wxAt(now()); const L = w.s === 'atodrėkis' ? ['thaw'] : (WXAMB[w.k] || []);
+      const k = room === 'out' ? 1 : room === 'car' ? 0.5 : room === 'none' ? 0.8 : 0.3;
+      return L.map((x) => { const [n, v] = x.split('*'); const g = Math.round((parseFloat(v) || 1) * k * 100) / 100; return g >= 0.15 ? (g === 1 ? n : n + '*' + g) : null; }).filter(Boolean);
+    } catch (e) { return []; }
+  }
   const AUD = {
     last: null,
-    set(music, amb, room, o) { o = o || {}; if (music !== undefined && !o.mood) { clearTimeout(moodT); AUD.last = null; } try { if (window.AUDIO) { if (music !== undefined) window.AUDIO.music(music, o.rel); window.AUDIO.amb(amb || [], { swell: o.swell }); window.AUDIO.room(room || 'none'); if (window.AUDIO.events) window.AUDIO.events(o.ev || evFor(amb)); } } catch (e) { /* be garso */ } },
+    set(music, amb, room, o) { o = o || {}; if (CUR && CS && clk()) amb = (amb || []).filter((a) => a !== 'rain').concat(o.ev && !o.ev.length ? [] : wxAmb(room)); if (music !== undefined && !o.mood) { clearTimeout(moodT); AUD.last = null; } try { if (window.AUDIO) { if (music !== undefined) window.AUDIO.music(music, o.rel); window.AUDIO.amb(amb || [], { swell: o.swell }); window.AUDIO.room(room || 'none'); if (window.AUDIO.events) window.AUDIO.events(o.ev || evFor(amb)); } } catch (e) { /* be garso */ } },
     scene() {
       if (!CUR) return;
       const where = (k) => { const sw = AUD.last !== k; AUD.last = k; return sw; };
@@ -112,7 +122,7 @@
     } catch (e) { logErr('Išsaugojimo tvarkymas: ' + e.message); }
     for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && CUR.num < it.minCase) continue; if (!CUR.items[k]) CUR.items[k] = it; if (!CS.items.includes(k)) { CS.items.unshift(k); CS.flags['i:' + k] = 1; } }
     view = 'byla'; sub = null; dlg = null; hold = null; pendingEnv = []; AUD.last = null;
-    if (!CS.intro) intro(0); else { hub(); checkTriggers(true); resumeLoc(); }
+    if (!CS.intro) { if (CUR.num === 1 && !S.film) { S.film = 1; save(); film(() => intro(0)); } else intro(0); } else { hub(); checkTriggers(true); resumeLoc(); }
   }
   function person(id) { return CUR._p[id] || GAME.cast[id]; }
   // grįžtame ten, kur baigėme (jei vieta vis dar pasiekiama)
@@ -212,6 +222,7 @@
     setScreen(`<div class="scr"><div class="title-bg">${bg}</div><div class="title-shade"></div>
       <div class="title-box"><h1>KAUNO<br><span>ŠEŠĖLIAI</span></h1><div class="sub">DETEKTYVŲ BYLOS · 1 SEZONAS</div>
       <div class="menu"><button class="btn pri" data-a="archive" data-first="1">${ART.icon('folder')} Bylų archyvas</button>
+      <button class="btn" data-a="film">${ART.icon('tv')} Žiūrėti įžangą</button>
       <button class="btn" data-a="howto">${ART.icon('note')} Kaip žaisti</button>
       <button class="btn" data-a="diag">${ART.icon('tv')} Televizoriaus patikra</button>
       <button class="btn" data-a="settings">${ART.icon('key')} Nustatymai</button></div></div>
@@ -301,6 +312,38 @@
     if (!started.length) return '';
     return `<div class="row" style="padding:0 60px 30px;align-items:center;gap:14px"><span class="dim" style="font-size:22px">Pradėti iš naujo:</span>${started.map((c) => `<button class="btn sm" data-a="caseRestart" data-v="${c.id}">${esc(c.test ? 'Bandomoji' : 'Nr. ' + c.num)}</button>`).join('')}</div>`;
   }
+
+  /* ---------- sezono įžanga: filmas per visą ekraną ----------
+     Vaizdas be garso, o garsas – per tą patį pirmu paspaudimu atrakintą kanalą kaip balsai (LG naršyklė kitaip neleidžia). */
+  const FILM = { src: 'media/prolog.mp4', snd: 'snd/prolog.mp3', subs: [
+    [1.2, 5.3, 'Devyniasdešimt ketvirtieji. Kaunas dar mokosi būti laisvas.'],
+    [5.3, 10.2, 'Naktimis čia sninga tyliau, nei kalba žmonės.'],
+    [11.1, 17.8, 'Kiekvienas kažką slepia. Kaimynas. Kolega. Visas miestas.'],
+    [18.6, 23.2, 'Mano vardas – Linas Vaičiulis. Kriminalinė policija.'],
+    [23.2, 31.2, 'Penkios bylos. Viena žiema. Ir vienas ženklas, kurį kažkas jau matė.'],
+    [33.8, 38.6, 'O kai kurios paslaptys laukia ilgiau nei žmonės.']] };
+  let filmEnd = null;
+  function film(onEnd) {
+    voiceStop(); AUD.set(null, [], 'none'); filmEnd = onEnd || titleScreen;
+    setScreen(`<div class="film"><video id="filmv" src="${FILM.src}" poster="img/s/k_c1_intro.png" muted playsinline preload="auto"></video><div class="fsub" id="fsub"></div>
+      <div class="nav"><button class="btn pri" data-a="filmSkip" data-first="1">Praleisti ▸</button></div></div>`);
+    const v = document.getElementById('filmv'), sb = document.getElementById('fsub');
+    const vol = Math.min(1, ((S && S.vol && S.vol.voice != null ? S.vol.voice : 8) || 8) / 10);
+    let started = false, last = null;
+    const go = () => {
+      if (started || !v.isConnected) return; started = true;
+      playVoiceUrl(FILM.snd, vol).catch(() => {});
+      try { v.currentTime = 0; const pr = v.play(); if (pr && pr.catch) pr.catch((e) => logErr('Įžanga: ' + (e && e.message || e))); } catch (e) { logErr('Įžanga: ' + e.message); }
+    };
+    const pre = (window.AUDIO && window.AUDIO.preload) ? window.AUDIO.preload(FILM.snd).catch(() => null) : Promise.resolve();
+    const ready = new Promise((ok) => { if (v.readyState >= 3) ok(); else { v.addEventListener('canplaythrough', ok, { once: true }); setTimeout(ok, 5000); } });
+    Promise.all([pre, ready]).then(go);
+    const tick = () => { if (!v.isConnected) return; const t = v.currentTime || 0; const c = FILM.subs.find((x) => t >= x[0] && t < x[1]); const tx = c ? c[2] : ''; if (tx !== last) { sb.textContent = tx; sb.classList.toggle('on', !!tx); last = tx; } requestAnimationFrame(tick); };
+    tick();
+    v.addEventListener('ended', filmDone);
+    v.addEventListener('error', () => { logErr('Įžanga: vaizdo įrašas neatsidarė'); filmDone(); });
+  }
+  function filmDone() { const f = filmEnd; filmEnd = null; voiceStop(); if (f) f(); }
 
   /* ---------- įvadas / epilogas ---------- */
   function cine(slides, i, onEnd, label) {
@@ -541,6 +584,22 @@
   function setLight(x, y) { const lf = document.getElementById('locfs'); if (lf) { lf.style.setProperty('--lx', x + 'px'); lf.style.setProperty('--ly', y + 'px'); } }
   // kelionė tarp pastatų: vaizdas pro troleibuso / taksi langą, pirmą kartą – ir pastato išorė su rajonu
   const extOf = (id) => { const E = ((GAME.assets || {}).ext || {})[CUR.id] || {}; const l = id && CUR._l[id]; return l ? E[l.parent || id] : null; };
+  // pro kurį 1994 m. pastatą važiuojame: arčiausiai maršruto (iki ~300 m), nematytas šioje byloje – visada, matytas – kartais
+  function lmOnRoute(from, to) {
+    const LM = (GAME.assets || {}).lm; if (!LM || !from || !CUR._l[from]) return null;
+    const top = (x) => { const l = CUR._l[x]; return l && l.parent ? CUR._l[l.parent] : l; };
+    const ga = geoRaw(top(from)), gb = geoRaw(top(to)); if (!ga || !gb || ga[0] !== 'A' || gb[0] !== 'A') return null;
+    const a = [ga[1], ga[2]], b = [gb[1], gb[2]], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy; if (L2 < 400) return null;
+    let best = null, bd = 1e9;
+    for (const k in LM) {
+      const p = LM[k]; const t = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2; if (t < 0.08 || t > 0.92) continue;
+      const d = Math.hypot(a[0] + t * vx - p[0], a[1] + t * vy - p[1]); if (d > 42) continue;
+      const sc = d + (has('lm:' + k) ? 60 : 0); if (sc < bd) { bd = sc; best = k; }
+    }
+    if (best && has('lm:' + best) && Math.random() > 0.4) return null;
+    return best;
+  }
+  const RADIO = ['rd_01', 'rd_02', 'rd_03', 'rd_04', 'rd_05', 'rd_06', 'rd_07', 'rd_08', 'rd_09', 'rd_10', 'rdm_1', 'rdm_2', 'rdm_3', 'rdm_4', 'rdm_5', 'rdm_6'];
   let trvT = null;
   function travel(from, id, done) {
     const e = extOf(id), f = extOf(from);
@@ -560,9 +619,12 @@
     const gR = geoRaw(CUR._l[id]);
     if (gR) { const p = mpos(gR), sh = sheetOf(p), o = ATL().sheets[sh]; frames.push(['@map', sh, [(p[0] - o[0]) / ATL().SW * 1920, (p[1] - o[1]) / ATL().SH * 1080], 1700]); }
     frames.push([tk, '', '', 1500]);
+    { const k = lmOnRoute(from, id); if (k) { const m = GAME.assets.lm[k]; CS.flags['lm:' + k] = 1; frames.push([lightVar('lm_' + k), m[2], m[3], 2400]); } }
     if (firstExt) frames.push([lightVar(e[0]), l.name, e[1], 2600]);
     CS.flags['ext:' + e[0]] = 1;
     try { SND.play(snd, { vol: 0.8 }); } catch (er) { /* */ }
+    // automobilio / troleibuso radijas: 1994 m. žinių nuotrupos ir to meto muzika
+    if (Math.random() < 0.75) { const R = RADIO.filter((r) => r !== S.rdLast); const r = R[Math.floor(Math.random() * R.length)]; S.rdLast = r; setTimeout(() => { if (trvT) SND.play(r, { vol: 0.5 }); }, 700); }
     stage.appendChild(el);
     let i = 0;
     const cs0 = CS;
@@ -1146,24 +1208,27 @@
     const t0 = now(); CS.min = t0 + add;
     const w0 = wxAt(t0).s, w1 = wxAt(CS.min).s, l0 = lightAt(t0), l1 = lightAt(CS.min);
     if (w0 !== w1 || l0 !== l1) { CS.dots.byla = CS.dots.byla || 0; wxChanged = true; }
-    if (w0 !== w1 && WXMSG[w1]) { const n = WXMSG[w1]; setTimeout(() => { try { toast('snow', esc(n)); } catch (er) { /* */ } }, trvT ? 1900 : 600); }
+    if (w0 !== w1 && WXMSG[w1]) { const n = WXMSG[w1]; setTimeout(() => { try { toast('snow', esc(n)); if (!trvT) AUD.scene(); } catch (er) { /* */ } }, trvT ? 1900 : 600); }
     wxHud();
   }
   let wxChanged = false;
   const isNight = () => lightAt(now()) !== 'diena';
   // vietos vaizdas pagal paros metą ir orą: c1_bar@naktis_sninga → c1_bar@naktis → c1_bar@sninga → c1_bar
   // paros meto / oro variantas (img@diena, img@naktis_sninga…), jei toks sugeneruotas; kitaip – pagrindinis vaizdas
-  function lightVar(img) {
+  // oro klasė vaizdui: saulėta / šlapia / pūga; kitaip – žiemos (sniego) vaizdas
+  const WXC = { 'saulėta': 'sauleta', 'šalčiai': 'sauleta', 'šlapdriba': 'slapia', 'lietus': 'slapia', 'atodrėkis': 'slapia', 'pūga': 'puga' };
+  function varOf(img) {
     const V = (GAME.assets || {}).svar; if (!img || !V || !CUR || !CUR.clock) return img;
-    try { const w = wxAt(now()).s, li = lightAt(now()); for (const k of [img + '@' + li + '_' + w, img + '@' + li, img + '@' + w]) if (V.has(k)) return k; } catch (er) { /* */ }
+    try {
+      const C = WXC[wxAt(now()).s] || '', L = lightAt(now()), Lb = L === 'diena' ? 'diena' : 'naktis';
+      const ks = (C ? [img + '@' + L + '_' + C, img + '@' + Lb + '_' + C] : []).concat([img + '@' + L, img + '@' + Lb]);
+      for (const k of ks) if (V.has(k)) return k;
+    } catch (er) { /* */ }
     return img;
   }
-  function sceneVar(img, l) {
-    const V = (GAME.assets || {}).svar; if (!img || !V || !l || l.room !== 'out') return img;
-    const w = wxAt(now()).s, li = lightAt(now());
-    for (const k of [img + '@' + li + '_' + w, img + '@' + li, img + '@' + w]) if (V.has(k)) return k;
-    return img;
-  }
+  // paros meto ir oro variantas (img@diena, img@naktis_slapia, img@diena_sauleta…), jei toks sugeneruotas; kitaip – pagrindinis vaizdas
+  function lightVar(img) { return varOf(img); }
+  function sceneVar(img, l) { return (!l || l.room !== 'out') ? img : varOf(img); }
 
   // ---- oras lauko vietose: sniegas / šlapdriba ----
   let wxRaf = null;
@@ -1572,7 +1637,9 @@
     case: (id) => openCase(id),
     lockedCase: () => toast('lock', 'Ši byla atsirakins išsprendus ankstesnę.'),
     cineNext: () => { if (finishTyping()) return; const c = cineState; if (c.i < c.slides.length - 1) cine(c.slides, c.i + 1, c.onEnd, c.label); else { voiceStop(); c.onEnd(); } },
-    skipIntro: () => { voiceStop(); cineState.onEnd(); },
+    film: () => film(titleScreen),
+    filmSkip: () => filmDone(),
+    skipIntro: () => { if (stage.querySelector('.film')) { const f = filmEnd; filmEnd = null; voiceStop(); if (f) f(); if (!cineState || !stage.querySelector('.cine')) return; } voiceStop(); cineState.onEnd(); },
     replayIntro: () => intro(0),
     tab,
     loc: (v) => openLoc(v),
@@ -1676,6 +1743,7 @@
     if (stage.querySelector('.docv')) { A.dvClose(); return; }
     if (stage.querySelector('.modal')) { if (stage.querySelector('.modal.envm')) return; if (GAME.config.pin && !S.pin) return; closeModal(); return; }
     if (stage.querySelector('.cine')) return;
+    if (stage.querySelector('.film')) { filmDone(); return; }
     if (CUR && sub) {
       if (sub.type === 'talk' && dlg && !dlg.done) { A.skipTalk(); return; }
       if (sub.type === 'talk') { endTalk(); return; }
@@ -1717,5 +1785,5 @@
   load(); fit();
   if (GAME.config.pin && !S.pin) { stage.innerHTML = '<div class="scr" style="background:#0a0e10"></div>'; pinScreen(); }
   else titleScreen();
-  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, apply, clueStat, tick, now, openPuzzle: (id) => openPuzzle(id, null) };
+  window.__KS = { A, get S() { return S; }, get CS() { return CS; }, get CUR() { return CUR; }, get puz() { return puz; }, openCase, cond, apply, clueStat, tick, now, openPuzzle: (id) => openPuzzle(id, null), wxAmb, wxAt };
 })();

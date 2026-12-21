@@ -104,7 +104,8 @@
     for (const n of Object.keys(st.amb)) if (!want.has(n)) { const a = st.amb[n]; delete st.amb[n]; a.g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.5); setTimeout(() => { try { a.src.stop(); } catch (e) { /* jau sustabdytas */ } }, 2500); }
     for (const n of want) if (!st.amb[n]) {
       const slot = { g: st.ctx.createGain(), src: null }; st.amb[n] = slot; slot.g.gain.value = 0; slot.g.connect(ambG);
-      load('amb_' + n).then((b) => { if (!b || st.amb[n] !== slot) return; const s = st.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.06; s.loopEnd = Math.max(0.2, b.duration - 0.06); s.connect(slot.g); s.start(); slot.src = s; slot.g.gain.setTargetAtTime(1, st.ctx.currentTime, 0.8); });
+      const nm = n.split('*')[0], lv = parseFloat(n.split('*')[1]) || 1;
+      load('amb_' + nm).then((b) => { if (!b || st.amb[n] !== slot) return; const s = st.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.06; s.loopEnd = Math.max(0.2, b.duration - 0.06); s.connect(slot.g); s.start(); slot.src = s; slot.g.gain.setTargetAtTime(lv, st.ctx.currentTime, 0.8); });
     }
     clock(st.want.amb.includes('clock'));
   }
@@ -165,5 +166,5 @@
     if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK; }
     if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel);
   }
-  window.AUDIO = { music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+  window.AUDIO = { preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();

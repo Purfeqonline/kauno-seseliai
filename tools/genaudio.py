@@ -63,6 +63,9 @@ SFX = {  # vardas: (trukmė s, aprašymas)
     'thunder': (6, 'distant rolling thunder over a city at night with light rain'),
 }
 AMB = {
+    'wind': 'cold winter wind blowing through an empty city street at night, soft gusts rising and falling, faint whistle around building corners, dry powdery snow hissing on the ground, continuous seamless ambience, no rain, no music, no voices',
+    'blizzard': 'strong snowstorm blizzard in a city at night, howling wind gusts, snow lashing against walls and windows, loose metal rattling in the wind, continuous seamless ambience, no rain, no music, no voices',
+    'thaw': 'winter thaw in a city street, melting snow dripping from roofs and gutters, water trickling in drainpipes, tyres splashing through slush, continuous seamless ambience, no music, no voices',
     'rain': 'steady light rain on a city street at night, rain hitting pavement and windowsills, distant tyre hiss on wet road, continuous seamless ambience, no music, no voices',
     'hq': 'police station office at night ambience: low fluorescent light hum, air conditioning, faint distant keyboard typing, one distant muffled phone ring, no clear speech, no music',
     'office': 'quiet office room tone at night: fluorescent light hum, soft air conditioning, very faint distant traffic, no voices, no music',
@@ -82,6 +85,8 @@ AMB = {
     'lobby': 'modern office building lobby at night: ventilation hum, quiet reverberant hall, distant elevator hum, no voices',
 }
 MUSIC = {
+    'radio1': 'Early 1990s Eastern European pop-rock radio hit, instrumental only: bright analog synth lead, chorus electric guitar, drum machine with gated snare, bass guitar, upbeat 118 BPM, catchy and slightly naive, sounds like a 1994 FM radio song, no vocals.',
+    'radio2': 'Slow early 1990s synth pop ballad, instrumental only: soft DX7 electric piano, warm synth pads, saxophone melody, drum machine, romantic and a bit melancholic, sounds like late-night 1994 FM radio, no vocals.',
     'title': 'Dark noir mystery main theme for a detective game title screen. Slow, about 70 BPM. Solo melancholic piano melody over deep cinematic drones, distant solo cello, soft vinyl crackle and gentle rain ambience. Minimal, haunting, elegant, premium. Instrumental only, no vocals.',
     'hub': 'Nocturnal city noir ambient for a detective office at night. Soft Rhodes electric piano chords, lonely muted trumpet phrases far away, brushed drums very quiet, warm upright bass, rain on the window. Slow, melancholic, smoky, calm background for reading case files. Instrumental only, no vocals.',
     'investigate': 'Subtle investigation underscore for exploring a crime scene. Around 80 BPM, muted pulsing synth bass, sparse plucked strings, low airy pads, soft ticking clock texture. Mysterious and focused, unobtrusive background for thinking, no dominant melody. Instrumental only, no vocals.',
