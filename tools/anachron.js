@@ -25,7 +25,7 @@ for (const C of GAME.cases) {
   if (!C.clock) console.log(`${C.id}: (nėra laikrodžio/oro plano – oro tikrinimas praleistas)`);
   const walk = (o, at) => {
     if (typeof o === 'string') {
-      for (const [re, n] of BAN) if (re.test(o)) { issues++; console.log(`${C.id} ${at}: ${n} → „${o.slice(0, 110)}“`); }
+      for (const [re, n] of BAN) if (re.test(o) && !(n === 'vėlesni metai' && /^(epilogue|threads)/.test(at) && !/\b(199[5-9]|20(?!26)\d\d)\b/.test(o))) { issues++; console.log(`${C.id} ${at}: ${n} → „${o.slice(0, 110)}“`); }
       if (C.clock) for (const [re, st] of WXW) if (re.test(o) && !wxs.has(st) && !(st === 'sninga' && (wxs.has('pūga')))) { issues++; console.log(`${C.id} ${at}: oras „${st}“, bet bylos oro plane jo nėra → „${o.slice(0, 110)}“`); }
       return;
     }

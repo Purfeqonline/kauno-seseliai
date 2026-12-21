@@ -62,6 +62,8 @@
     if (!c) return true;
     const arr = Array.isArray(c) ? c : [c];
     return arr.every((t) => t.split('|').some((x) => {
+      const sy = /^(!?)sym>=(\d+)$/.exec(x); // sym>=5 – pažymėta sezono keistenybių
+      if (sy) { const ok = Object.keys(S.syms || {}).length >= +sy[2]; return sy[1] ? !ok : ok; }
       const m = /^(t|w|l)(>=|<|=)(.+)$/.exec(x); // t>=21:30, t<1/07:00, w=sninga, l=naktis
       if (m) { if (m[1] === 't') { const a = now(), b = hm(m[3]); return m[2] === '>=' ? a >= b : m[2] === '<' ? a < b : a === b; } const v = m[1] === 'w' ? wxAt(now()).s : lightAt(now()); return m[2] === '=' ? v === m[3] : v !== m[3]; }
       return x[0] === '!' ? !CS.flags[x.slice(1)] : !!CS.flags[x];
