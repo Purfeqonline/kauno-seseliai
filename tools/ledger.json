@@ -13970,5 +13970,35 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797932294.424513
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/respublika_2.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1797932428.1564894
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/respublika__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797932449.9674642
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/respublika__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797932449.993929
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/respublika__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797932453.2459369
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/respublika__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797932453.5873904
  }
 ]
