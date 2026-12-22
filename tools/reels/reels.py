@@ -27,6 +27,10 @@ def beat(x, lo, hi):  # tempas ir pirmo dūžio vieta
             if v > best[0]: best = (v, bpm, ph * h / SR)
     return 60 / best[1], best[2]
 dur = lambda x: len(x) / SR
+def parts(ps, t0, d):  # titrai ranka suskirstytomis frazėmis
+    n = [len(x) + (5 if x[-1] in '.!?…' else 0) for x in ps]; t = t0; r = []
+    for x, k in zip(ps, n): r.append([round(t, 3), x]); t += d * k / sum(n)
+    return r
 def chunks(text, t0, d, n=4):  # titrai po kelis žodžius, laikas – pagal ilgį
     w = text.split(); o = []; cur = []
     for x in w:
@@ -39,7 +43,7 @@ def chunks(text, t0, d, n=4):  # titrai po kelis žodžius, laikas – pagal ilg
 VOICE = 'loudnorm=I=-15:TP=-1.5'
 def metai():
     m = snd(RAW + 'radio7.mp3', 0, 40); b, p = beat(m, 118, 132)
-    it = [dict(img='desk', cam=dict(cx=158, cy=122, z=2.3), tx=['Telefonas, kurio', 'nepasiimsi į vonią'], size=68), dict(img='desk', cam=dict(cx=262, cy=108, z=1.75), tx=['Monitorius,', 'sunkesnis už tave'], size=72), dict(img='admin', cam=dict(cx=165, cy=146, z=2.5), tx=['Klaviatūra', 'be „Delete“'], size=78),
+    it = [dict(img='desk', cam=dict(cx=158, cy=122, z=2.3), tx=['Telefonas, kurio', 'nepasiimsi į vonią'], size=68), dict(img='desk', cam=dict(cx=262, cy=108, z=1.75), tx=['Monitorius,', 'sunkesnis už tave'], size=72), dict(img='admin', cam=dict(cx=158, cy=138, z=1.55), tx=['Rašomoji mašinėlė.', 'Be „Delete“'], size=78),
           dict(img='trol', cam=dict(cx=290, cy=96, z=1.15, dx=-6), tx=['Troleibusas. Kada nors', 'jis atvažiuos'], size=60, snow=1), dict(img='stalas', cam=dict(cx=196, cy=88, z=2.0), tx=['Radijas, kuriam reikia', 'duoti per šoną'], size=60)]
     t = [0, 4 * b]; [t.append(t[-1] + 4 * b) for _ in it]; end = t[-1] + 5 * b; M = Mix(end)
     for x in t[1:]: M.add(snd('stamp'), x - .02, .8)
@@ -60,23 +64,23 @@ def radijas():
     rng = np.random.default_rng(3); M = Mix(60)
     noise = lambda s: (np.convolve(rng.normal(0, 1, int(s * SR)), np.ones(5) / 5, 'same')[:, None] * np.array([1, 1]) * .16 * (.6 + .4 * np.sin(np.linspace(0, 60 * s, int(s * SR))))[:, None]).astype(np.float32)
     songs = [snd(RAW + 'radio6.mp3', 12, 8), snd(RAW + 'radio3.mp3', 20, 8), snd(RAW + 'radio7.mp3', 20, 8)]
-    M.music(songs[0], 0, .45, fout=.05) if False else M.add(songs[0][:int(1.25 * SR)], 0, .5); M.add(snd('click'), 0, .8)
+    M.music(songs[0], 0, .45, fout=.05) if False else M.add(songs[0][:int(.95 * SR)], 0, .55); M.add(noise(.95), .95, .55); M.add(snd('stamp'), .93, .8); M.add(snd('click'), 0, .8)
     for i, k in enumerate(ks):
         seg.append(dict(tune=1, dial0=dials[i], dial=dials[i + 1])); t.append(T); M.add(noise(.42), T, 1); T += .42
         v = snd('rx_' + k, af=AF); L = chunks(R[k][1], .05, dur(v)); 
         for q in L[-(2 if k != 'r07' else 2):]: q.append(1)
-        seg.append(dict(n=i + 1, dial=dials[i + 1], sub=L)); t.append(T); M.add(v, T + .05, 1, True); T += dur(v) + .3
-    seg.append(dict(end=1, dial=.9)); t.append(T); M.add(snd('stamp'), T + .3, .9); M.add(songs[1][:int(2.4 * SR)], T, .42); end = T + 2.4
+        seg.append(dict(n=i + 1, dial=dials[i + 1], sub=L)); t.append(T); M.add(v, T + .05, 1, True); T += dur(v) + .12
+    seg.append(dict(end=1, dial=.9)); t.append(T); M.add(snd('stamp'), T + .3, .9); M.add(songs[1][:int(2.7 * SR)], T, .42); end = T + 2.7
     M.a = M.a[:int(end * SR)]; a = np.abs(M.a.mean(1)); h = SR // 30; amp = a[:len(a) // h * h].reshape(-1, h).mean(1); amp = np.clip(amp / (np.percentile(amp, 92) + 1e-6), 0, 1)
     return dict(id='radijas', img=dict(stalas='stalas.png'), seg=seg, t=t, amp=[round(float(x), 2) for x in amp]), end, M
 def liudytojai():
-    P = '../../zaidimas/img/p/'; W = [('rasa', '14nx99w', 'Sveiki… Per dvidešimt metų čia nieko panašaus nebuvo. Niekada!', 'Salės administratorė', 'nervous'), ('minde', '1c2fv4q', 'Nu, labas. Aš čia tik prie šviesų dirbu, nieko nežinau, rimtai.', 'Scenos technikas', 'nervous'), ('tomas', 'szqgn3', 'Pagaliau. Gal kas nors paaiškins, kodėl mane čia laiko kaip nusikaltėlį?', 'Smuikininkės buvęs vyras', 'angry'), ('paulius', 'dttjel', 'Klauskite, ką tik norite. Labiausiai noriu, kad tas smuikas grįžtų.', 'Pianistas', 'calm')]
-    it = []; t = [0, 2.1]; img = {}; M = Mix(60); M.add(snd('reveal'), 0, .5); M.add(snd('stamp'), .55, .9)
+    P = '../../zaidimas/img/p/'; W = [('rasa', '14nx99w', ['Sveiki…', 'Per dvidešimt metų', 'čia nieko panašaus nebuvo.', 'Niekada!'], 'Salės administratorė', 'nervous'), ('minde', '1c2fv4q', ['Nu, labas.', 'Aš čia tik prie šviesų dirbu,', 'nieko nežinau, rimtai.'], 'Scenos technikas', 'nervous'), ('tomas', 'szqgn3', ['Pagaliau.', 'Gal kas nors paaiškins,', 'kodėl mane čia laiko', 'kaip nusikaltėlį?'], 'Smuikininkės buvęs vyras', 'angry'), ('paulius', 'dttjel', ['Klauskite, ką tik norite.', 'Labiausiai noriu,', 'kad tas smuikas grįžtų.'], 'Pianistas', 'calm')]
+    it = []; t = [0, 2.1]; img = {}; M = Mix(60); M.add(snd('reveal'), 0, .5); M.add(snd('stamp'), .28, .9)
     for pid, k, tx, nm, emo in W:
         v = snd('v_' + k, af='atempo=1.08,' + VOICE); M.add(v, t[-1] + .15, 1, True); M.add(snd('shutter'), t[-1], .5)
-        it.append(dict(id=pid, nm=[nm], sub=chunks(tx, .15, dur(v)), top=.02)); t.append(t[-1] + dur(v) + .35)
+        it.append(dict(id=pid, nm=[nm], sub=parts(tx, .15, dur(v)), top=.02)); t.append(t[-1] + dur(v) + .18)
         img[pid] = P + f'{pid}_{emo}.png'; img.update({pid + '_b': P + f'{pid}_{emo}_b.png'} if os.path.exists(f'{ROOT}/zaidimas/img/p/{pid}_{emo}_b.png') else {})
-    end = t[-1] + 2.6; M.a = M.a[:int(end * SR)]; M.v = M.v[:len(M.a)]; M.add(snd('stamp'), t[-1], .9); M.music(snd('m_ten2', 4, end + 1), 0, .75, .5)
+    end = t[-1] + 2.9; M.a = M.a[:int(end * SR)]; M.v = M.v[:len(M.a)]; M.add(snd('stamp'), t[-1], .9); M.music(snd('m_ten2', 4, end + 1), 0, 1.5, .45)
     return dict(id='liudytojai', img=img, items=it, t=t), end, M
 def render(name, foto):
     from playwright.sync_api import sync_playwright
@@ -94,6 +98,6 @@ def render(name, foto):
         ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp], stdin=subprocess.PIPE)
         for i in range(n): ff.stdin.write(base64.b64decode(pg.evaluate('t=>frame(t)', i / 30)))
         ff.stdin.close(); assert ff.wait() == 0; b.close()
-    o = f'{OUT}Reels_{name}.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-2,alimiter=limit=0.78:level=false', '-ar', str(SR), '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', o], check=True); print(o, round(end, 1), 's', round(os.path.getsize(o) / 1e6, 1), 'MB')
+    o = OUT + 'Reels_' + dict(liudytojai='1_Kuriuo_netiki', metai='2_Ar_atsimeni_1994', radijas='3_1994_radijas', kaunas='4_Kiek_Kauno_vietu')[name] + '.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-2,alimiter=limit=0.78:level=false', '-ar', str(SR), '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', o], check=True); print(o, round(end, 1), 's', round(os.path.getsize(o) / 1e6, 1), 'MB')
 if __name__ == '__main__':
     foto = '--foto' in sys.argv; [render(x, foto) for x in ([a for a in sys.argv[1:] if a[0] != '-'] or ['metai', 'kaunas', 'radijas', 'liudytojai'])]
