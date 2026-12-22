@@ -540,6 +540,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .mbox.mtv{flex-direction:row;align-items:stretch;max-height:none}
 /* dizaino peržiūros pataisymai */
 .hub .top h2{white-space:normal;flex:0 1 270px;font-size:25px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.top h2{padding-top:.28em;margin-top:-.28em}
 .hub .top h2 small{font-size:15px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 .hud .tabbtn{padding:0 13px;font-size:24px}
 .note.nt .tm{width:20px}

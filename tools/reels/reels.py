@@ -85,7 +85,7 @@ def liudytojai():
 def treileris():
     T = ROOT + '/tools/dev/trailer/'; W = '/tmp/tr_kadrai/'; subprocess.run(['rm', '-rf', W])
     # (kadras, nuo kurios sekundės, trukmė, vidurys x iš 1280 pradžioje ir pabaigoje, papildomai)
-    L = [('k4', 1.9, 1.85, 500, 500, dict(vig=.45)), ('k6', .4, 1.0, 830, 800, dict(z=.02)), ('k3', .8, 1.0, 870, 850, dict(z=.03)), ('k1', .5, 1.45, 330, 420, dict()), ('k2', .2, 2.3, 680, 700, dict(hit=1, snow=30)), ('k7', .3, 2.4, 560, 760, dict(z=.01)), (None, 0, 2.4, 0, 0, dict(faces=['rasa', 'minde', 'tomas', 'paulius'], step=.6, vig=.35)), ('k5', .3, 2.35, 440, 480, dict(hit=1, z=.02)), ('k9', .3, 2.5, 560, 500, dict(z=.03)), ('k8', .2, 3.6, 830, 800, dict(snow=40)), ('k4', 0, 5.0, 500, 500, dict(vig=.45))]
+    L = [('k4r', 0, 1.85, 480, 495, dict(vig=.45)), ('k6', .4, 1.0, 830, 800, dict(z=.02)), ('k3', .8, 1.0, 870, 850, dict(z=.03)), ('k1', .5, 1.45, 330, 420, dict()), ('k2', .2, 2.3, 680, 700, dict(hit=1, snow=30)), ('k7', .3, 2.4, 560, 760, dict(z=.01)), (None, 0, 2.4, 0, 0, dict(faces=['rasa', 'minde', 'tomas', 'paulius'], step=.6, vig=.35)), ('k5', .3, 2.35, 440, 480, dict(hit=1, z=.02)), ('k9', .3, 2.5, 560, 500, dict(z=.03)), ('k8', .2, 3.6, 830, 800, dict(snow=40)), ('k4', 0, 5.0, 480, 500, dict(vig=.45))]
     shots = []; t = 0
     for i, (k, ss, d, x0, x1, o) in enumerate(L):
         if k:
@@ -94,16 +94,16 @@ def treileris():
     a = [x['t'] for x in shots]; end = t; V = snd(T + 'voice_t.wav', af='highpass=f=70,loudnorm=I=-15:TP=-1.5'); M = Mix(end); cut = lambda s, e: V[max(0, int((s - .06) * SR)):int((e + .1) * SR)]
     vo = [(9.04, 10.6, .12), (11.22, 11.98, a[1] + .06), (12.61, 13.34, a[2] + .06), (13.97, 14.97, a[3] + .1), (0, 1.95, a[4] + .15), (2.58, 4.84, a[5] - .1), (19.84, 20.87, a[8] + .12), (21.33, 22.3, a[8] + 1.3), (22.6, 26.2, a[9] + .02), (26.79, 29.9, a[10] + .1)]
     for s_, e_, x in vo: M.add(cut(s_, e_), x, 1.15, True)
-    M.add(snd('click'), 0, 1.2); M.add(snd('reveal'), max(0, a[4] - .9), .7); M.add(snd('envelope'), a[7] + .25, 1.1); M.add(snd('stamp'), a[7] + 1.0, .9)
+    M.add(snd(T + 'ziebt_r.wav'), 0, .85); M.add(snd(T + 'ziebt.wav'), a[10], .7); M.add(snd('reveal'), max(0, a[4] - .9), .7); M.add(snd('envelope'), a[7] + .25, 1.1); M.add(snd('stamp'), a[7] + 1.0, .9)
     for q in range(4): M.add(snd('shutter'), a[6] + q * .6, .9)
     M.add(snd('stamp'), a[6] + .02, .8); M.add(snd('sting'), a[8] - .1, .35); M.add(snd('reveal'), a[10] + 1.6, .55)
     M.music(snd(T + 'music.mp3', 24, end + 1), 0, 1.0, .42, fin=.02, fout=1.2)
-    tx = [dict(a=0, b=a[1], tx=['Kiekvienas', 'kažką slepia.'], y=1130, size=104, rot=-1.5, now=1), dict(a=a[1], b=a[2], tx=['Kaimynas.'], y=430, size=120, rot=1), dict(a=a[2], b=a[3], tx=['Kolega.'], y=430, size=120, rot=-1), dict(a=a[3], b=a[4], tx=['Visas miestas.'], y=430, size=108, rot=1, red=1),
+    tx = [dict(a=0, b=a[1], tx=['Kiekvienas', 'kažką slepia.'], y=330, size=104, rot=-1.5, now=1), dict(a=a[1], b=a[2], tx=['Kaimynas.'], y=430, size=120, rot=1), dict(a=a[2], b=a[3], tx=['Kolega.'], y=430, size=120, rot=-1), dict(a=a[3], b=a[4], tx=['Visas miestas.'], y=430, size=108, rot=1, red=1),
           dict(a=a[4], b=a[5], tx=['Kaunas,', '1994-ieji'], y=360, size=128, rot=-1.5), dict(a=a[5], b=a[6], tx=['Miestas dar mokosi', 'būti laisvas'], sub=1) if False else dict(a=a[5], b=a[6], tx=['Kaunas dar mokosi', 'būti laisvas.'], sub=1),
           dict(a=a[6], b=a[7], tx=['Įtariamieji –'], y=1130, size=92, rot=-1.5), dict(a=a[6] + .3, b=a[7], tx=['tavo ekrane'], y=1290, size=100, rot=1, red=1), dict(a=a[7], b=a[8], tx=['Įkalčiai –'], y=330, size=100, rot=1), dict(a=a[7] + .3, b=a[8], tx=['ant tavo stalo'], y=500, size=100, rot=-1, red=1),
           dict(a=a[8] + .12, b=a[8] + 1.25, tx=['Penkios bylos.'], sub=1, size=88), dict(a=a[8] + 1.3, b=a[9], tx=['Viena žiema.'], sub=1, size=88), dict(a=a[9], b=a[9] + 1.95, tx=['Ir vienas ženklas,'], sub=1, size=82), dict(a=a[9] + 1.95, b=a[10], tx=['kurį kažkas jau matė.'], sub=1, size=82), dict(a=a[10] + .1, b=a[10] + 1.7, tx=['O kai kurios paslaptys'], sub=1, size=78), dict(a=a[10] + 1.7, b=a[10] + 3.4, tx=['laukia ilgiau nei žmonės.'], sub=1, size=78)]
     P = '../../zaidimas/img/p/'
-    return dict(id='treileris', img=dict(rasa=P + 'rasa_nervous.webp', minde=P + 'minde_nervous.webp', tomas=P + 'tomas_angry.webp', paulius=P + 'paulius_calm.webp'), shots=shots, txt=tx, end0=a[10] + 1.7, t=a), end, M
+    return dict(id='treileris', img=dict(rasa=P + 'rasa_nervous.webp', minde=P + 'minde_nervous.webp', tomas=P + 'tomas_angry.webp', paulius=P + 'paulius_calm.webp'), shots=shots, txt=tx, end0=a[10] + 1.95, t=a), end, M
 # ——— reelsai su vieta tikriems kadrams. Beno kadrai: /home/claude/reels/kadrai/<nr>.mp4 (kol nėra – kortelė). ———
 KL = ROOT + '/tools/dev/klipai/'; KD = '/home/claude/reels/kadrai/'; PP = '../../zaidimas/img/p/'
 FACES = dict(rasa='rasa_nervous', minde='minde_nervous', tomas='tomas_angry', paulius='paulius_calm')

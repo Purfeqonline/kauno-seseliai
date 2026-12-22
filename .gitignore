@@ -36,3 +36,10 @@ tools/dev/klipai/*_in.jpg
 tools/dev/klipai/r_*.png
 tools/dev/klipai/pending.txt
 tools/dev/klipai/raw/pending*
+tools/dev/hd94/in/
+tools/dev/hd94/out/
+tools/dev/hd94/*_in.jpg
+tools/dev/hd94/pending.txt
+tools/dev/hd94/ext_*.png
+tools/dev/hd94/c?_*.png
+tools/dev/hd94/hq_board.png

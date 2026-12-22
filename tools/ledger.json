@@ -14060,5 +14060,222 @@
   "model": "google:4@3",
   "cost": 0.06923,
   "t": 1797934625.813965
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/zb.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935362.1590352
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_degaline.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935362.4399571
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_slezai.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935362.5155065
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_hq.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935362.5637963
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_darius.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935363.7808805
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/za.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935372.6415043
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c3_hq.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935383.8287103
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c2_hq.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935384.0638041
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c3_hq_n.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935384.2870955
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c2_hq_n.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935384.7159448
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c0_desk.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935394.063553
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c1_room3.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935394.4956331
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/hq_board.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935394.6345928
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c1_room3_b.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935395.559269
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c3_living_burnt.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935404.3474746
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/c4_monitor.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797935405.0287793
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_hq__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935438.7910001
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_hq__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935439.1754143
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_hq__diena_puga.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935439.3517163
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_hq__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935442.6755338
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_slezai__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935447.9074805
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_slezai__diena_puga.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935451.2849321
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_hq__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935451.8634396
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_slezai__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935455.6360557
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_slezai__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935457.7507248
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_slezai__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935462.3891797
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_degaline__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935464.488837
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_degaline__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935465.7852411
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_degaline__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935467.339771
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_degaline__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935471.872794
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_darius__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935477.224886
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_darius__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935478.8039289
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_darius__naktis.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935480.2545907
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_darius__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1797935482.5111275
+ },
+ {
+  "file": "hd94/k4.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "a1324c9e-8d30-4d0b-a2fe-09238c3ad764",
+  "t": 1797935490.694414
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/hd94/ext_degaline__diena_slapia2.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797935523.7229338
  }
 ]
