@@ -31,11 +31,11 @@ for (const C of GAME.cases) {
   C.envelopes.forEach((e) => e.docs.forEach((d) => { if (d.t === 'qr') mref(d.key, 'env ' + e.id); }));
   for (const r of C.combos || []) { knownFlags.add(`k:${r.a}+${r.b}`); if (!C.items[r.a] || !C.items[r.b]) warn(C.id, `combo unknown item ${r.a}+${r.b}`); }
   const L = {}; C.locations.forEach((l) => (L[l.id] = l));
-  const img = (n, where) => { if (n && !fs.existsSync(`${G}/img/s/${n}.png`)) warn(C.id, `${where}: missing image ${n}`); };
+  const img = (n, where) => { if (n && !fs.existsSync(`${G}/img/s/${n}.webp`)) warn(C.id, `${where}: missing image ${n}`); };
   C.locations.forEach((l) => { (l.imgs || []).forEach((v) => img(v.img, 'loc ' + l.id)); (l.amb || []).forEach((a) => { if (a !== 'clock' && !fs.existsSync(`${G}/snd/amb_${a}.mp3`)) warn(C.id, `loc ${l.id}: missing ambience ${a}`); }); l.spots.forEach((sp) => { if (sp.puzzle && !(C.puzzles || {})[sp.puzzle]) warn(C.id, `spot ${l.id}.${sp.id}: unknown puzzle ${sp.puzzle}`); }); });
   Object.entries(C.items).forEach(([k, it]) => { if (it.puzzle && !(C.puzzles || {})[it.puzzle]) warn(C.id, `item ${k}: unknown puzzle ${it.puzzle}`); });
   Object.entries(C.puzzles || {}).forEach(([k, P]) => { if (P.type === 'cctv') P.frames.forEach((f) => img(f.img, 'puzzle ' + k)); if (P.type === 'torn' && P.paper === 'photo') img(P.img, 'puzzle ' + k); if (P.type === 'cctv' && [].concat(P.target).some((t) => t >= P.frames.length)) warn(C.id, `puzzle ${k}: bad target`); });
-  C.people.forEach((p) => { if (!p.at) return; if (!fs.existsSync(`${G}/img/f/${p.id}.png`)) warn(C.id, `no sprite for ${p.id}`); p.at.forEach((r) => { if (r.loc && !L[r.loc]) warn(C.id, `person ${p.id}: unknown loc ${r.loc}`); }); });
+  C.people.forEach((p) => { if (!p.at) return; if (!fs.existsSync(`${G}/img/f/${p.id}.webp`)) warn(C.id, `no sprite for ${p.id}`); p.at.forEach((r) => { if (r.loc && !L[r.loc]) warn(C.id, `person ${p.id}: unknown loc ${r.loc}`); }); });
   const allSets = new Set();
   const collect = (fx) => { if (!fx) return; (fx.set || []).forEach((f) => allSets.add(f)); [].concat(fx.claim || []).forEach((c) => allSets.add(`claim:${c.p}.${c.id}`)); [].concat(fx.catch || []).forEach((k) => allSets.add('caught:' + k)); };
   C.locations.forEach((l) => { collect(l.arrive); l.spots.forEach(collect); });
@@ -108,9 +108,9 @@ for (const C of GAME.cases) {
   // doc profile ids
   C.envelopes.forEach((e) => e.docs.forEach((d) => { if (d.t === 'profiles') d.ids.forEach((id) => { if (!P[id] && !GAME.cast[id]) warn(C.id, `profile unknown ${id}`); }); if (d.t === 'poster' && !P[d.who]) warn(C.id, 'poster who'); }));
   // images exist
-  C.locations.forEach((l) => { if (!l.img) warn(C.id, `no image for location ${l.id}`); else if (!fs.existsSync(`${G}/img/s/${l.img}.png`)) warn(C.id, `missing file ${l.img}`); });
+  C.locations.forEach((l) => { if (!l.img) warn(C.id, `no image for location ${l.id}`); else if (!fs.existsSync(`${G}/img/s/${l.img}.webp`)) warn(C.id, `missing file ${l.img}`); });
   console.log(`${C.id}: items ${items.size}/${Object.keys(C.items).length}, envs ${envs.size}/${C.envelopes.length}, people ${known.size}, locs ${locs.size}/${C.locations.length}, rounds ${rounds}`);
 }
 // portrait files
-for (const [id, es] of Object.entries(GAME.assets.p)) es.forEach((e) => { if (!fs.existsSync(`${G}/img/p/${id}_${e}.png`)) { problems++; console.log('missing portrait', id, e); } });
+for (const [id, es] of Object.entries(GAME.assets.p)) es.forEach((e) => { if (!fs.existsSync(`${G}/img/p/${id}_${e}.webp`)) { problems++; console.log('missing portrait', id, e); } });
 console.log(problems ? `PROBLEMS: ${problems}` : 'ALL OK');

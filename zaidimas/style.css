@@ -30,8 +30,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .title-bg{position:absolute;inset:0}
 .title-bg svg{width:100%;height:100%}
 .title-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.92) 0%,rgba(8,10,12,.75) 45%,rgba(8,10,12,.15) 100%)}
-.title-box{position:absolute;left:140px;top:170px;width:900px}
-.title-box h1{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:132px;line-height:.95;letter-spacing:4px;color:var(--paper);text-shadow:6px 6px 0 rgba(0,0,0,.6)}
+.title-box{position:absolute;left:140px;top:128px;width:900px}
+.title-box h1{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:132px;line-height:1.02;letter-spacing:4px;color:var(--paper);text-shadow:6px 6px 0 rgba(0,0,0,.6)}
 .title-box h1 span{color:var(--amber)}
 .title-box .sub{font-family:'Courier Prime',KSSym,monospace;font-size:32px;color:var(--amber);margin:26px 0 60px;letter-spacing:3px}
 .menu{display:flex;flex-direction:column;gap:20px;width:620px}
@@ -296,8 +296,8 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .intr .pt .pimg{width:660px;height:880px}
 
 /* pikselinis šriftas sąsajai */
-:root{--px:'Pixelify Sans','IBM Plex Sans',KSSym,sans-serif}
-.title-box h1{font-family:var(--px);font-weight:700;letter-spacing:6px;font-size:140px}
+:root{--px:'Kauno pikselis','IBM Plex Sans',KSSym,sans-serif}
+.title-box h1{font-family:'Playfair Display',KSSym,serif;font-weight:900;letter-spacing:4px;font-size:136px;line-height:1.02}
 .top h2,.casecard h3,.h3,.mbox h3,.acc .q,.docv .side .h,.brief .paperbox h4{font-family:var(--px);font-weight:700}
 .btn,.tabbtn,.pin .nm,.spot,.opt,.op,.key,.env .tt,.badge,.pcard .nm,.itm span,.idet h4,.intr .nameplate b{font-family:var(--px)}
 .btn,.tabbtn{letter-spacing:.5px}
@@ -358,7 +358,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 
 /* ================= per visą ekraną ================= */
 .hub{display:block}
-.hub .deskbg{position:absolute;inset:0;background:#07090b url(img/s/hq_board.png) center/cover no-repeat;image-rendering:pixelated;filter:brightness(.24) saturate(.6)}
+.hub .deskbg{position:absolute;inset:0;background:#07090b url(img/s/hq_board.webp) center/cover no-repeat;image-rendering:pixelated;filter:brightness(.24) saturate(.6)}
 .hub[data-mode=scene] .deskbg{display:none}
 .hub .view{position:absolute;left:0;right:0;bottom:0;top:124px}
 .hub[data-mode=scene] .view,.hub[data-mode=map] .view{top:0}
@@ -496,12 +496,12 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .locfs.talk .scn{filter:blur(2px) brightness(.6) saturate(.85);transform:scale(1.02)}
 .locfs.talk .fig.still{pointer-events:none;filter:brightness(.6) blur(1.5px)}
 .locfs.talk .tdim{position:absolute;inset:0;z-index:80;background:linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.1) 38%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.62) 100%),linear-gradient(0deg,rgba(0,0,0,.72) 0%,transparent 42%)}
-.pt2{position:absolute;left:120px;bottom:0;width:700px;height:938px;z-index:90;pointer-events:none;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 20%);mask-image:linear-gradient(0deg,transparent 0,#000 20%)}
+.pt2{position:absolute;left:0;bottom:0;width:700px;height:938px;z-index:90;pointer-events:none;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 20%);mask-image:linear-gradient(0deg,transparent 0,#000 20%)}
 .pt2 .pc{width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;filter:drop-shadow(0 0 26px rgba(0,0,0,.7)) brightness(.97)}
 .pt2 svg{width:100%;height:100%}
 .pt2.enter{animation:ptIn 1s ease-out}
 @keyframes ptIn{0%{opacity:0;filter:blur(12px);transform:translateY(24px)}100%{opacity:1;filter:none;transform:none}}
-.nm2{position:absolute;left:150px;top:146px;z-index:95;text-shadow:0 2px 4px #000,0 0 16px #000;pointer-events:none}
+.nm2{position:absolute;left:640px;top:160px;z-index:95;text-shadow:0 2px 4px #000,0 0 16px #000;pointer-events:none}
 .nm2 b{display:block;font-family:var(--px);font-size:40px;color:#f4e2bc}
 .nm2 span{display:block;font-size:23px;color:#cfc8ba;margin-top:4px}
 .locfs.talk .tension{left:auto;right:40px;top:146px;background:rgba(0,0,0,.4);z-index:120}
@@ -588,13 +588,13 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .board{position:absolute;left:40px;top:120px;width:1500px;height:940px;border-radius:14px;overflow:hidden;background:#6b4a2e radial-gradient(circle at 30% 20%,#8a6440 0,#6b4a2e 55%,#4e3420 100%);box-shadow:inset 0 0 0 14px #3a2616,inset 0 0 60px rgba(0,0,0,.5),12px 12px 0 rgba(0,0,0,.45)}
 .bthreads{position:absolute;left:0;top:0;pointer-events:none;z-index:4}
 .bcard{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;background:#f1e8d2;color:#1b1b1b;border:0;padding:12px 10px 10px;box-shadow:4px 6px 0 rgba(0,0,0,.35);z-index:3;cursor:pointer}
-.bcard.bp{width:170px;height:206px}.bcard.bi{width:132px;height:112px}
+.bcard.bp{width:170px;height:206px}.bcard.bi{width:136px;height:118px;gap:2px;padding:8px 5px 5px}
 .bcard:nth-child(odd){transform:rotate(-1.4deg)}.bcard:nth-child(even){transform:rotate(1.1deg)}
 .bcard .tack{position:absolute;top:-8px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#c62828;box-shadow:2px 3px 0 rgba(0,0,0,.4);z-index:5}
 .bcard .bph{width:130px;height:150px;overflow:hidden;background:#c9ccd0;display:block}
 .bcard .bph img,.bcard .bph svg{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.bcard .bic{width:56px;height:56px;display:block}.bcard .bic svg{width:56px;height:56px}
-.bcard .bn{font-family:var(--px);font-size:15px;line-height:1.1;text-align:center;max-height:34px;overflow:hidden}
+.bcard .bic{width:46px;height:46px;display:block;flex:none}.bcard .bic svg{width:46px;height:46px}
+.bcard .bn{font-family:var(--px);font-size:15.5px;line-height:17px;text-align:center;max-height:51px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;flex:none}
 .bcard.sel,.bcard:focus,.bcard.kf{outline:6px solid var(--amber);outline-offset:3px;z-index:6}
 .bcard.lk .tack{background:#e3c349}
 .bside{position:absolute;right:34px;top:120px;width:330px;display:flex;flex-direction:column;gap:16px;font-size:22px;line-height:1.4;color:var(--dim)}
@@ -642,7 +642,7 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .cine .art .cvid{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;background:#000}
 .cine .art .chcard{z-index:3;position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding:0 180px;background:radial-gradient(ellipse at 30% 40%,#1b2229,#07090b 75%)}
 .chcard small{font:700 30px 'Courier Prime',monospace;letter-spacing:8px;text-transform:uppercase;color:var(--amber)}
-.chcard b{font-family:'Pixelify Sans',KSSym,sans-serif;font-size:120px;line-height:1.05;margin:18px 0 22px;color:#efe7d4}
+.chcard b{font-family:'Kauno pikselis',KSSym,sans-serif;font-size:120px;line-height:1.05;margin:18px 0 22px;color:#efe7d4}
 .chcard span{font:30px 'Courier Prime',monospace;color:#9a9488;letter-spacing:2px}
 .phonepz.keypad{border-radius:10px;border:14px solid #5d6064;background:linear-gradient(160deg,#3b3e42,#26292c);box-shadow:inset 0 0 0 3px #77797c,0 20px 60px #000a}
 .phonepz.keypad .ph-top{font-family:'Courier Prime',monospace;letter-spacing:3px;text-transform:uppercase;color:#cfc8b8}
@@ -752,3 +752,7 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .figs.fin{animation:figSh 1.2s ease-out both}.figs.fout{animation:figSh 1.2s ease-in reverse both}.figs.still{opacity:.5}
 @keyframes figSh{from{opacity:0}to{opacity:1}}
 .hub[data-talk="1"]~.toastw{left:auto;right:40px;top:216px}
+
+/* kelionės užrašas skaitomas ir ant šviesaus dienos vaizdo */
+.trvc{padding:18px 260px 20px 90px!important;left:0!important;background:linear-gradient(90deg,rgba(6,9,12,.86),rgba(6,9,12,.66) 60%,rgba(6,9,12,0))}
+.trvc span{color:#ffd58a}

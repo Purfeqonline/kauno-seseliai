@@ -159,7 +159,7 @@
   const rev = (E, ax, ay) => { const pts = [[ax, ay]]; E.forEach((c) => c.forEach((p) => pts.push(p))); const r = pts.reverse(); const o = []; for (let i = 1; i + 2 < r.length + 1; i += 3) o.push([r[i], r[i + 1], r[i + 2]]); return o; };
   T.jigsaw = (d) => {
     const cols = d.cols || 3, rows = d.rows || 2, W = d.wmm || 180, H = W * (d.ratio || 9 / 16), cw = W / cols, ch = H / rows, R = rng(d.seed);
-    const src = `${ART.base}img/${G.PRINT ? 'print/' : ''}s/${d.img}.png`;
+    const src = `${ART.base}img/${G.PRINT ? 'print/' : ''}s/${d.img}.${G.PRINT ? 'png' : 'webp'}`;
     const sg = () => (R() < 0.5 ? 1 : -1), wb = () => (R() - 0.5) * 0.08;
     const hE = [], vE = []; // hE[r][k] – kraštas tarp eilučių r-1 ir r; vE[r][k] – tarp stulpelių k-1 ir k
     for (let r = 1; r < rows; r++) { hE[r] = []; for (let k = 0; k < cols; k++) hE[r][k] = jEdge(k * cw, r * ch, (k + 1) * cw, r * ch, sg(), wb()); }

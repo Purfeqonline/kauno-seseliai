@@ -118,6 +118,9 @@
     }));
   }
   if (GAME.applyPlus) GAME.applyPlus();
+  // daiktų ikonos pagal 1994 m. (tik ekrane; bylų duomenys nesikeičia)
+  { const IC = { c0: { lekste: 'lekste', tortas: 'tortas' }, c1: { kvepalai: 'kvepalai', sms: 'atsakiklis', rasosvideo: 'kasete', salikas: 'scarfb', kadrai: 'vhs' }, c2: { telefonas: 'diplomatas', puodelis: 'puodelis' }, c3: { degalinekadrai: 'vhs' }, c4: { kadrai4: 'vhs', usb: 'kasete', kuprine: 'kuprine' } };
+    GAME.cases.forEach((c) => { const m = IC[c.id] || {}; for (const k in m) if (c.items[k]) c.items[k].i = m[k]; }); }
   let fresh = false; // naršyklėje progreso nebuvo – gal yra kopija serveryje
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
@@ -212,7 +215,7 @@
   };
   const sayNext = (k) => { S.say = S.say || {}; const i = (S.say[k] || 0) % SAY[k].length; S.say[k] = i + 1; return SAY[k][i]; };
   const cozy = (img, html, cls) => { const line = html.line; AUD.set('hub', cls === 'eve' ? [] : ['clock'], 'room', { ev: [] }); AUD.last = 'cozy';
-    modal(`<div class="czbg"><img src="${ART.base || ''}img/s/${img}.png" alt=""><i class="czlamp"></i>${cls === 'read' ? '<i class="steam s1"></i><i class="steam s2"></i>' : ''}</div><div class="czbox">${html.h}</div>`, 'cozy ' + (cls || ''));
+    modal(`<div class="czbg"><img src="${ART.base || ''}img/s/${img}.webp" alt=""><i class="czlamp"></i>${cls === 'read' ? '<i class="steam s1"></i><i class="steam s2"></i>' : ''}</div><div class="czbox">${html.h}</div>`, 'cozy ' + (cls || ''));
     if (cls === 'eve') { const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; cv.className = 'wx'; cv.dataset.k = 'snow'; stage.querySelector('.modal.cozy .czbg').appendChild(cv); try { startWx(cv); } catch (e) { /* */ } }
     if (line) voice('linas', line); };
   function cozyEnd() { voiceStop(); AUD.last = null; if (CUR && stage.querySelector('.hub')) { try { AUD.scene(); } catch (e) { /* */ } startWx(); } }
@@ -444,7 +447,7 @@
   let filmEnd = null;
   function film(onEnd) {
     voiceStop(); AUD.set(null, [], 'none'); filmEnd = onEnd || titleScreen;
-    setScreen(`<div class="film"><video id="filmv" src="${FILM.src}" poster="img/s/k_c1_intro.png" muted playsinline preload="auto"></video><div class="fsub" id="fsub"></div>
+    setScreen(`<div class="film"><video id="filmv" src="${FILM.src}" poster="img/s/k_c1_intro.webp" muted playsinline preload="auto"></video><div class="fsub" id="fsub"></div>
       <div class="nav"><button class="btn pri" data-a="filmSkip" data-first="1">Praleisti ▸</button></div></div>`);
     const v = document.getElementById('filmv'), sb = document.getElementById('fsub');
     const vol = Math.min(1, ((S && S.vol && S.vol.voice != null ? S.vol.voice : 8) || 8) / 10);
@@ -467,7 +470,7 @@
   /* ---------- įvadas / epilogas ---------- */
   function cine(slides, i, onEnd, label) {
     const s = slides[i];
-    const vid = s.vid && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? `<video class="cvid" src="media/${esc(s.vid)}.mp4" ${s.img ? `poster="img/s/${esc(s.img)}.png"` : ''} autoplay muted playsinline ${s.loop ? 'loop' : ''} preload="auto"></video>` : '';
+    const vid = s.vid && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? `<video class="cvid" src="media/${esc(s.vid)}.mp4" ${s.img ? `poster="img/s/${esc(s.img)}.webp"` : ''} autoplay muted playsinline ${s.loop ? 'loop' : ''} preload="auto"></video>` : '';
     const art = s.card ? `<div class="chcard"><small>${esc(s.card[0])}</small><b>${esc(s.card[1])}</b>${s.card[2] ? `<span>${esc(s.card[2])}</span>` : ''}</div>` : vid || ((s.img || s.scene) ? ART.view(Object.assign({}, s.scene || {}, s.img ? { img: s.img } : {})) : (s.who ? `<div class="cinewho">${ART.face(person(s.who), s.emo || 'calm')}</div>` : ''));
     setScreen(`<div class="cine"><div class="art">${art}</div><div class="grad"></div>${s.stamp ? `<div class="stamp">${esc(s.stamp)}</div>` : ''}
       <div class="txt" id="ctx"></div><div class="prog">${slides.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
@@ -627,14 +630,14 @@
   const ZS = 1920 / 344, zb = ([x, y, w, h]) => `left:${(x * ZS).toFixed(1)}px;top:${(y * 5.625).toFixed(1)}px;width:${(w * ZS).toFixed(1)}px;height:${(h * 5.625).toFixed(1)}px`;
   function figHtml(p, r, cls, delay, img) {
     const i = r.i != null ? r.i : (p.at || []).indexOf(r); const k = `${img}~${p.id}${i}`, z = (GAME.zm || {})[k];
-    const src = (n) => `${ART.base}img/z/${encodeURIComponent(n)}.png`, dl = delay ? `;animation-delay:${delay}ms` : '';
+    const src = (n) => `${ART.base}img/z/${encodeURIComponent(n)}.webp`, dl = delay ? `;animation-delay:${delay}ms` : '';
     if (z && z[0]) return `${z[1] ? `<img class="figs ${cls || ''}" style="${zb(z[1])}${dl}" src="${src(k + '~s')}" alt="">` : ''}<button class="fig zm ${cls || ''}" style="${zb(z[0])};z-index:${71 + Math.round((r.y || 500) / 40)}${dl}" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${src(k)}" alt=""><span class="nm">${esc(p.name)}</span></button>`;
     const h = Math.round(344 * (r.s || 1) * SY);
-    return `<button class="fig ${r.flip ? 'flip' : ''} ${cls || ''}" style="left:${Math.round(r.x * SX)}px;top:${Math.round(r.y * SY)}px;height:${h}px;z-index:${3 + Math.round(r.y / 10)}${dl}" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${ART.base}img/f/${p.id}.png" alt=""><span class="nm">${esc(p.name)}</span></button>`;
+    return `<button class="fig ${r.flip ? 'flip' : ''} ${cls || ''}" style="left:${Math.round(r.x * SX)}px;top:${Math.round(r.y * SY)}px;height:${h}px;z-index:${3 + Math.round(r.y / 10)}${dl}" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${ART.base}img/f/${p.id}.webp" alt=""><span class="nm">${esc(p.name)}</span></button>`;
   }
   // priekinio plano sluoksniai (pvz. stalas), kad žmogus stovėtų UŽ jo: tas pats vaizdas, apkarpytas daugiakampiu
   function fgHtml(l, img) {
-    return (l.fg || []).filter((f) => cond(f.when)).map((f) => f.m ? `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)}"><div class="sv"><img src="${ART.base}img/fg/${f.m}.png" alt=""></div></div>` : `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)};clip-path:polygon(${f.p.map(([x, y]) => `${(x / 10).toFixed(2)}% ${(y / 5.6).toFixed(2)}%`).join(',')})"><div class="sv"><img src="${ART.base}img/s/${img}.png" alt=""></div></div>`).join('');
+    return (l.fg || []).filter((f) => cond(f.when)).map((f) => f.m ? `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)}"><div class="sv"><img src="${ART.base}img/fg/${f.m}.webp" alt=""></div></div>` : `<div class="fgl" style="z-index:${3 + Math.round((f.y || 600) / 10)};clip-path:polygon(${f.p.map(([x, y]) => `${(x / 10).toFixed(2)}% ${(y / 5.6).toFixed(2)}%`).join(',')})"><div class="sv"><img src="${ART.base}img/s/${img}.webp" alt=""></div></div>`).join('');
   }
   // scenos sluoksnis: žmonės (su atsiradimo / dingimo efektu), priekinis planas, nematomi daiktų taškai
   function sceneLayer(l) {
@@ -766,7 +769,7 @@
       const [img, nm, dist, ms] = frames[i++];
       if (img === '@map') { const [x, y] = dist; fbox.innerHTML = `<div class="trvmap"><div class="tmz" style="transform-origin:${Math.round(x)}px ${Math.round(y)}px"><img src="img/s/atlas_${nm}.jpg" alt=""><i class="tpin" style="left:${Math.round(x)}px;top:${Math.round(y)}px"></i></div></div><div class="trvc"><b>${esc(l.name)}</b><span>Atlaso lapas ${esc(nm)}</span></div>`; trvT = setTimeout(show, ms); return; }
       { const wc = el.querySelector('canvas.trvwx'); if (wc) wc.classList.toggle('inveh', img.startsWith('tr_')); }
-      fbox.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.png" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
+      fbox.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.webp" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
       trvT = setTimeout(show, ms);
     };
     A.trvSkip = () => { if (i < frames.length) { clearTimeout(trvT); show(); } else fin(); };
@@ -915,7 +918,7 @@
     el.className = 'pt2 a-' + ((ART.EMO[emo] || ART.EMO.calm).anim || 'none') + (firstShow ? ' enter' : '');
     const src = ART.faceSrc(p, emo);
     const pc = src && src.replace('/p/', '/pc/');
-    el.innerHTML = src ? `<img class="pc" src="${pc}" alt="" draggable="false">${(GAME.assets || {}).blink ? `<img class="pc bl" src="${pc.replace('.png', '_b.png')}" alt="" draggable="false">` : ''}` : ART.face(p, emo);
+    el.innerHTML = src ? `<img class="pc" src="${pc}" alt="" draggable="false">${(GAME.assets || {}).blink ? `<img class="pc bl" src="${pc.replace('.webp', '_b.webp')}" alt="" draggable="false">` : ''}` : ART.face(p, emo);
     startBlink();
   }
   // gyvas portretas: retkarčiais sumirksi (atskiras kadras), kvėpavimas – CSS
@@ -1531,7 +1534,7 @@
       cb(c);
     };
     const fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load(`${P.size || 66}px ${fam}`), document.fonts.load('48px Caveat'), document.fonts.load('48px "IBM Plex Sans"')]).catch(() => 0) : Promise.resolve();
-    if (P.paper === 'photo') { const im = new Image(); im.onload = () => fontsReady.then(() => draw(im)); im.onerror = () => draw(null); im.src = `${ART.base}img/s/${P.img}.png`; }
+    if (P.paper === 'photo') { const im = new Image(); im.onload = () => fontsReady.then(() => draw(im)); im.onerror = () => draw(null); im.src = `${ART.base}img/s/${P.img}.webp`; }
     else fontsReady.then(() => draw());
   }
   function slicePieces(c, cols, rows) {
@@ -1662,7 +1665,7 @@
     const P = puz.P, f = P.frames[puz.i], scr = document.getElementById('cscr'); if (!scr) return;
     const z = f.zoom || P.zoom; const tr = z ? `transform:scale(${z[2]});transform-origin:${z[0]}% ${z[1]}%` : '';
     scr.className = 'cscr ' + (f.fx || '');
-    scr.innerHTML = `<img src="${ART.base}img/s/${f.img}.png" alt="" draggable="false" style="${tr}"><div class="cam">${esc(f.cam || P.cam || 'KAMERA 1')}</div><div class="ts">${esc(P.date || '')} ${esc(f.t || '')}</div><div class="rec">● REC</div><div class="scan"></div>${puz.marked.includes(puz.i) ? '<div class="mk">PAŽYMĖTA</div>' : ''}`;
+    scr.innerHTML = `<img src="${ART.base}img/s/${f.img}.webp" alt="" draggable="false" style="${tr}"><div class="cam">${esc(f.cam || P.cam || 'KAMERA 1')}</div><div class="ts">${esc(P.date || '')} ${esc(f.t || '')}</div><div class="rec">● REC</div><div class="scan"></div>${puz.marked.includes(puz.i) ? '<div class="mk">PAŽYMĖTA</div>' : ''}`;
     const tl = document.getElementById('ctl');
     if (tl) tl.innerHTML = P.frames.map((x, i) => `<i class="${i === puz.i ? 'on' : ''} ${puz.marked.includes(i) ? 'mk' : ''}"></i>`).join('');
     const tg = [].concat(P.target);

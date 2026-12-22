@@ -7,7 +7,7 @@ import json, os, subprocess, sys, glob
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); Z = ROOT + '/zaidimas/'
-W, H = 344, 192
+W, H = 688, 384; Q = 2  # scenos 688×384; koordinatės lentelėse – senais 344×192 taškais, padauginamos iš Q
 # kas stovi priekyje žmogaus (daugiakampiai)
 OCC = {
  'c0_breakroom': [[(147,123),(163,120),(163,114),(173,114),(174,118),(180,118),(180,112),(196,112),(197,116),(204,116),(204,110),(213,110),(214,117),(222,117),(222,119),(240,119),(240,173),(235,173),(235,150),(228,150),(226,173),(223,173),(222,151),(207,151),(207,168),(204,168),(203,145),(191,145),(191,175),(187,175),(187,136),(155,130),(155,166),(152,166),(152,129),(147,127)]],
@@ -59,17 +59,18 @@ P = {
  ('c4_agnesbutas','agne',1): (182,167,99), ('c4_restoranas','algirdas',0): (300,162,94), ('c4_restoranas','jurga',0): (139,141,62),
 }
 def mask(polys):
-    if isinstance(polys, str): return np.asarray(Image.open(f'{Z}img/fg/{polys}.png').convert('RGBA').resize((W, H), 0).getchannel('A'), float) / 255
+    if isinstance(polys, str): return np.asarray(Image.open(f'{Z}img/fg/{polys}.webp').convert('RGBA').resize((W, H), Image.BICUBIC).getchannel('A'), float) / 255
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
-    for p in polys or []: d.polygon(p, fill=255)
+    for p in polys or []: d.polygon([(x * Q + (x > 0), y * Q + (y > 0)) for x, y in p], fill=255)
     return np.asarray(m, float) / 255
 def blur(a, r):  # a: HxWxC float 0..1
     o = np.stack([np.asarray(Image.fromarray((np.clip(a[..., i], 0, 1) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(r)), float) / 255 for i in range(a.shape[2])], -1)
     return o
 lum = lambda c: c @ np.array([.30, .59, .11])
 def bake(scene, base, pid, x, y, h, flip=0):
-    S = np.asarray(Image.open(f'{Z}img/s/{scene}.png').convert('RGB').resize((W, H), 0), float) / 255
-    f = Image.open(f'{Z}img/f/{pid}.png').convert('RGBA'); f = f.crop(f.getbbox())
+    S = np.asarray(Image.open(f'{Z}img/s/{scene}.webp').convert('RGB').resize((W, H), 0), float) / 255
+    x, y, h = x * Q, y * Q, h * Q
+    f = Image.open(f'{Z}img/f/{pid}.webp').convert('RGBA'); f = f.crop(f.getbbox())
     if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
     w = max(1, round(f.width * h / f.height)); pa = np.asarray(f, float) / 255; pm = pa.copy(); pm[..., :3] *= pm[..., 3:]
     im = [Image.fromarray(pm[..., i].astype('float32'), 'F').resize((w, h), Image.BOX if h < f.height else Image.BICUBIC) for i in range(4)]
@@ -77,15 +78,15 @@ def bake(scene, base, pid, x, y, h, flip=0):
     al = np.where(al < .3, 0, np.where(al > .8, 1, al))
     x0, y0 = x - w // 2, y - h
     # netikros normalės iš silueto
-    pad = 8; A = np.pad(al, pad); D = blur(A[..., None], max(2, w / 7))[..., 0]
+    pad = 16; A = np.pad(al, pad); D = blur(A[..., None], max(4, w / 7))[..., 0]
     gy, gx = np.gradient(D); gx, gy = gx[pad:-pad, pad:-pad], gy[pad:-pad, pad:-pad]; n = np.hypot(gx, gy); nm = np.percentile(n[al > 0], 92) + 1e-6
     nx, ny = -gx / nm, -gy / nm; k = np.maximum(1, np.hypot(nx, ny)); nx, ny = np.clip(nx / k, -1, 1), np.clip(ny / k, -1, 1)
     # šviesa – pačios scenos spalvos aplink žmogų (toliau į tą pusę, į kurią atsuktas paviršius)
-    B = blur(S, max(5, h * .13)); BB = blur(S, max(12, h * .4))
-    Y, X = np.mgrid[0:h, 0:w]; R = max(8, h * .3)
+    B = blur(S, max(10, h * .13)); BB = blur(S, max(24, h * .4))
+    Y, X = np.mgrid[0:h, 0:w]; R = max(16, h * .3)
     sx = np.clip((X + x0 + nx * R).round().astype(int), 0, W - 1); sy = np.clip((Y + y0 + ny * R * .6 - h * .1).round().astype(int), 0, H - 1)
     L = .7 * B[sy, sx] + .3 * BB[np.clip(Y + y0, 0, H - 1), np.clip(X + x0, 0, W - 1)]
-    Lm = lum(L)[al > 0].mean(); loc = lum(BB)[max(0, y0):min(H, y), max(0, x0 - 6):min(W, x0 + w + 6)].mean()
+    Lm = lum(L)[al > 0].mean(); loc = lum(BB)[max(0, y0):min(H, y), max(0, x0 - 12):min(W, x0 + w + 12)].mean()
     rel = L / (lum(L)[..., None] + 1e-4); shade = np.clip(lum(L) / (Lm + 1e-4), .45, 1.9)
     tint = 1 + (rel - 1) * .62
     al0 = lum(rgb)[al > .5].mean(); goal = np.clip(loc * .92 + .035, .142, .36)     # žmogus tokio pat šviesumo kaip aplinka
@@ -93,7 +94,7 @@ def bake(scene, base, pid, x, y, h, flip=0):
     hi = np.percentile((lum(rgb) * shade ** .85)[al > .5], 96); gain = np.clip(min(goal / al0, cap / hi), .25, 1.05)
     c = rgb * gain * (shade[..., None] ** .85) * tint
     # tolimesni – blankesni (oro perspektyva), apačia truputį tamsesnė
-    hz = np.clip((70 - h) / 200, 0, .13) if base in ('c2_lake', 'c2_skydas', 'c3_garden', 'c3_dealer', 'c3_gas', 'c1_yard', 'c1_lobby') else 0
+    hz = np.clip((70 - h / Q) / 200, 0, .13) if base in ('c2_lake', 'c2_skydas', 'c3_garden', 'c3_dealer', 'c3_gas', 'c1_yard', 'c1_lobby') else 0
     c = c * (1 - hz) + BB[np.clip(Y + y0, 0, H - 1), np.clip(X + x0, 0, W - 1)] * hz
     c *= (1.05 - .22 * (Y / h) ** 2)[..., None]
     # šviesos kraštelis iš tos pusės, kur šviesiau
@@ -102,7 +103,7 @@ def bake(scene, base, pid, x, y, h, flip=0):
     # veidai ir balti drabužiai neperšviesti: ryškiausios vietos švelniai suspaudžiamos
     cap *= 1.15; l_ = lum(c); kn = cap * .8; nl = np.where(l_ > kn, kn + (cap - kn) * np.tanh((l_ - kn) / (cap - kn)), l_); c = c * (nl / np.maximum(l_, 1e-4))[..., None]
     # sumažintas spalvų skaičius – kaip pačioje scenoje
-    q = Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')).quantize(40, dither=0).convert('RGB'); c = np.asarray(q, float) / 255
+    q = Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')).quantize(120, dither=0).convert('RGB'); c = np.asarray(q, float) / 255
     ed = (al > 0) & ((np.pad(al, 1)[:-2, 1:-1] == 0) | (np.pad(al, 1)[2:, 1:-1] == 0) | (np.pad(al, 1)[1:-1, :-2] == 0) | (np.pad(al, 1)[1:-1, 2:] == 0))
     al = np.where(ed, np.minimum(al, .82), al)
     occ = mask(OCC.get(base))
@@ -110,9 +111,9 @@ def bake(scene, base, pid, x, y, h, flip=0):
     ys = slice(max(0, y0), min(H, y)); xs = slice(max(0, x0), min(W, x0 + w)); F[ys, xs, :3] = c[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]; F[ys, xs, 3] = al[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
     F[..., 3] *= 1 - occ
     # šešėlis: tamsi dėmė po kojomis + siluetas, nukritęs į priešingą pusę nei šviesa
-    lx = lum(BB)[max(0, y - h // 2), min(W - 1, x + 26)] - lum(BB)[max(0, y - h // 2), max(0, x - 26)]; sh = float(np.clip(-lx * 9, -1.1, 1.1))
-    G = np.zeros((H, W)); foot = np.where(al[int(h * .93):].max(0) > 0)[0]; fx = x0 + (foot.min() + foot.max()) / 2 if len(foot) else x; fw = (foot.max() - foot.min() + 1) / 2 + 2 if len(foot) else w / 3
-    YY, XX = np.mgrid[0:H, 0:W]; G = np.maximum(G, .62 * np.clip(1.25 - np.hypot((XX - fx) / (fw * 1.15), (YY - y + 1) / max(1.6, h * .032)), 0, 1))
+    lx = lum(BB)[max(0, y - h // 2), min(W - 1, x + 52)] - lum(BB)[max(0, y - h // 2), max(0, x - 52)]; sh = float(np.clip(-lx * 9, -1.1, 1.1))
+    G = np.zeros((H, W)); foot = np.where(al[int(h * .93):].max(0) > 0)[0]; fx = x0 + (foot.min() + foot.max()) / 2 if len(foot) else x; fw = (foot.max() - foot.min() + 1) / 2 + 4 if len(foot) else w / 3
+    YY, XX = np.mgrid[0:H, 0:W]; G = np.maximum(G, .62 * np.clip(1.25 - np.hypot((XX - fx) / (fw * 1.15), (YY - y + 1) / max(3.2, h * .032)), 0, 1))
     K = .2
     for j in range(h):
         yy = y - 1 + int((h - j) * K); 
@@ -121,25 +122,25 @@ def bake(scene, base, pid, x, y, h, flip=0):
         for i in np.where(al[j] > 0)[0]:
             q_ = x0 + i + off
             if 0 <= q_ < W: G[yy, q_] = max(G[yy, q_], v)
-    G = blur(G[..., None], 1.1)[..., 0]; G[G < .035] = 0
+    G = blur(G[..., None], 2.2)[..., 0]; G[G < .035] = 0
     SH = np.zeros((H, W, 4)); SH[..., :3] = BB * .12; SH[..., 3] = G * (1 - occ) * (1 - (F[..., 3] >= .99))
     return F, SH, S
 def save(a, name):
     ys, xs = np.where(a[..., 3] > .02)
     if not len(ys): return None
     b = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-    Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('uint8'), 'RGBA').crop(b).save(f'{Z}img/z/{name}.png'); return [b[0], b[1], b[2] - b[0], b[3] - b[1]]
+    Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('uint8'), 'RGBA').crop(b).save(f'{Z}img/z/{name}.webp', 'WEBP', quality=94, method=6, alpha_quality=100, use_sharp_yuv=True); return [b[0] / Q, b[1] / Q, (b[2] - b[0]) / Q, (b[3] - b[1]) / Q]
 if __name__ == '__main__':
     pv = sys.argv[1] if len(sys.argv) > 1 else None
     INFO = json.loads(subprocess.run(['node', ROOT + '/tools/zmones-vietos.js'], capture_output=True, text=True, check=True).stdout)
     need = {(k, p, i) for k, v in INFO.items() for p, i in v['people']}; miss = need - set(P); extra = set(P) - need
     if miss or extra: sys.exit(f'trūksta: {miss}  nereikalingi: {extra}')
-    os.makedirs(Z + 'img/z', exist_ok=True); [os.remove(f) for f in glob.glob(Z + 'img/z/*.png')]
+    os.makedirs(Z + 'img/z', exist_ok=True); [os.remove(f) for f in glob.glob(Z + 'img/z/*')]
     out = {}; shots = {}
     for (loc, pid, i), v in P.items():
         inf = INFO[loc]; base = inf['img']; vs = [base] + [q['img'] for q in inf.get('imgs') or []]
         if inf['room'] == 'out':
-            for b in list(vs): vs += [os.path.basename(f)[:-4] for f in glob.glob(f'{Z}img/s/{b}@*.png')]
+            for b in list(vs): vs += [os.path.basename(f)[:-5] for f in glob.glob(f'{Z}img/s/{b}@*.webp')]
         for sc in vs:
             F, SH, S = bake(sc, base, pid, *v); nm = f'{sc}~{pid}{i}'
             out[nm] = [save(F, nm), save(SH, nm + '~s')]
@@ -149,4 +150,4 @@ if __name__ == '__main__':
     print(len(P), 'vietų,', len(out), 'variantų')
     if pv:
         os.makedirs(pv, exist_ok=True)
-        for (loc, sc), a in shots.items(): Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).resize((1032, 576), 0).save(f'{pv}/{loc}__{sc}.png')
+        for (loc, sc), a in shots.items(): Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).resize((1376, 768), 0).save(f'{pv}/{loc}__{sc}.png')

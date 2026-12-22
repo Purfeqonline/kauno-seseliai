@@ -661,7 +661,7 @@
     key: '<circle cx="22" cy="24" r="11" fill="none" stroke="#c9a64a" stroke-width="6"/><path d="M30 31l20 20M42 43l6-6M47 48l5-5" stroke="#c9a64a" stroke-width="6" stroke-linecap="round"/>',
     photo: '<rect x="10" y="12" width="44" height="40" rx="2" fill="#f7f4ec"/><rect x="15" y="17" width="34" height="24" fill="#5a7a8a"/><path d="M15 41l10-12 8 8 6-6 10 10z" fill="#3f5a3f"/>',
     receipt: '<path d="M16 8h32v48l-4-3-4 3-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#f7f4ec"/><path d="M22 18h20M22 25h16M22 32h20M22 42h12" stroke="#777" stroke-width="2.5"/>',
-    phone: '<rect x="18" y="6" width="28" height="52" rx="5" fill="#222"/><rect x="21" y="12" width="22" height="36" fill="#2f5d86"/><circle cx="32" cy="53" r="2.5" fill="#888"/>',
+    phone: '<path d="M8 22c0-10 12-13 24-13s24 3 24 13l-2 6h-9l-2-8H21l-2 8h-9z" fill="#2b2622"/><path d="M20 26h24l9 22v8H11v-8z" fill="#3a332d"/><circle cx="32" cy="40" r="11" fill="#d9ccae"/><circle cx="32" cy="40" r="4.5" fill="#3a332d"/><g fill="#5a4d40"><circle cx="32" cy="32.5" r="1.7"/><circle cx="38" cy="35.5" r="1.7"/><circle cx="39.5" cy="41.5" r="1.7"/><circle cx="25.5" cy="35.5" r="1.7"/><circle cx="24.5" cy="41.5" r="1.7"/><circle cx="28" cy="46.5" r="1.7"/></g>',
     fob: '<rect x="14" y="20" width="36" height="26" rx="10" fill="#2a6fb0"/><circle cx="20" cy="33" r="3.5" fill="#fff"/><path d="M28 30h14M28 36h10" stroke="#cfe3f5" stroke-width="2.5"/><path d="M14 33 C4 33 6 18 18 20" fill="none" stroke="#888" stroke-width="3"/>',
     book: '<rect x="14" y="8" width="34" height="48" rx="2" fill="#7a2f35"/><rect x="18" y="8" width="4" height="48" fill="#5a1f25"/><rect x="26" y="18" width="16" height="6" fill="#e3c77a"/>',
     doc: '<path d="M16 6h24l10 10v42H16z" fill="#f7f4ec"/><path d="M40 6v10h10" fill="#ddd3b4"/><path d="M22 24h22M22 31h22M22 38h22M22 45h14" stroke="#777" stroke-width="2.5"/>',
@@ -674,10 +674,10 @@
     violin: '<path d="M28 18c-8 2-10 10-4 14-8 4-8 16 0 20 4 2 12 2 16 0 8-4 8-16 0-20 6-4 4-12-4-14z" fill="#a0521e"/><rect x="30" y="2" width="4" height="18" fill="#2a1a12"/><path d="M26 34q-2 4 0 8M38 34q2 4 0 8" stroke="#2a1a12" stroke-width="2" fill="none"/>',
     hair: '<path d="M8 50 C20 30 36 40 56 12" stroke="#e8dcc0" stroke-width="2" fill="none"/><path d="M10 54 C24 36 40 44 56 18" stroke="#d8ccb0" stroke-width="2" fill="none"/><path d="M12 56 C26 40 44 48 58 24" stroke="#efe4c8" stroke-width="2" fill="none"/>',
     boot: '<path d="M16 8h18v30l18 6c4 2 4 6 4 10v4H16z" fill="#2a2a2a"/><path d="M16 54h40" stroke="#666" stroke-width="4"/>',
-    scarf: '<path d="M10 20c14-8 30-8 44 0l-4 10c-12-6-24-6-36 0z" fill="#c0392b"/><path d="M36 26l-6 30h10l4-28z" fill="#a03024"/>',
+    scarf: '<path d="M14 12c10-7 26-7 36 0 5 5 3 12-3 15-9 4-21 4-30 0-6-3-8-10-3-15z" fill="#b5352b"/><path d="M20 15c7-4 17-4 24 0 2 2 1 5-2 6-6 2-14 2-20 0-3-1-4-4-2-6z" fill="#5a1510"/><path d="M26 25l-6 32h11l4-31z" fill="#a02d24"/><path d="M36 26l3 27h11l-6-30z" fill="#8c251e"/><path d="M21 57v4M25 57v4M29 57v4M41 53v4M45 53v4M49 53v4" stroke="#b5352b" stroke-width="2"/>',
     cap: '<path d="M10 40c0-18 12-26 24-26s22 8 22 26z" fill="#f2f2f2"/><path d="M30 38h32c0 6-8 6-32 6z" fill="#cfcfcf"/>',
     gps: '<path d="M32 6c-11 0-18 8-18 18 0 14 18 34 18 34s18-20 18-34c0-10-7-18-18-18z" fill="#c0392b"/><circle cx="32" cy="24" r="7" fill="#fff"/>',
-    laptop: '<rect x="12" y="12" width="40" height="28" rx="2" fill="#333"/><rect x="15" y="15" width="34" height="22" fill="#2f5d86"/><path d="M6 46h52l-4 6H10z" fill="#666"/>',
+    laptop: '<rect x="9" y="6" width="46" height="36" rx="3" fill="#cfc4a6"/><rect x="14" y="11" width="36" height="25" rx="2" fill="#10261a"/><path d="M18 17h16M18 22h22M18 27h12" stroke="#63d48a" stroke-width="2.5"/><rect x="24" y="42" width="16" height="4" fill="#a99e82"/><path d="M8 48h48l4 9H4z" fill="#bdb294"/><path d="M12 51h40M10 54h44" stroke="#8b8069" stroke-width="1.8"/>',
     ring: '<circle cx="32" cy="38" r="14" fill="none" stroke="#d4af37" stroke-width="6"/><path d="M26 22l6-10 6 10z" fill="#bfe6f5"/>',
     cigarette: '<rect x="8" y="30" width="40" height="8" fill="#f2f2f2"/><rect x="8" y="30" width="12" height="8" fill="#d98c3a"/><path d="M50 26c6-6 0-10 6-16" stroke="#aaa" stroke-width="3" fill="none"/>',
     envelope: '<rect x="8" y="16" width="48" height="34" fill="#e8dcc0"/><path d="M8 16l24 20 24-20" fill="none" stroke="#a08a60" stroke-width="3"/>',
@@ -699,7 +699,7 @@
     tape: '<rect x="8" y="16" width="48" height="32" rx="3" fill="#333"/><circle cx="22" cy="32" r="7" fill="#ddd"/><circle cx="42" cy="32" r="7" fill="#ddd"/><rect x="18" y="40" width="28" height="6" fill="#555"/>',
     folder: '<path d="M6 16h18l6 6h28v32H6z" fill="#c9a64a"/><path d="M6 24h52v30H6z" fill="#e3c77a"/>',
     flower: '<path d="M22 58l-4-20h28l-4 20z" fill="#a0522d"/><path d="M32 38c-6-10-14-14-12-24 8 0 12 10 12 24zM32 38c6-12 14-16 14-26-8 0-14 10-14 26z" fill="#3f7a4a"/>',
-    tv: '<rect x="6" y="12" width="52" height="34" rx="3" fill="#333"/><rect x="10" y="16" width="44" height="26" fill="#2f5d86"/><path d="M24 52h16M32 46v6" stroke="#888" stroke-width="4"/>',
+    tv: '<path d="M22 4l9 10M44 3L33 14" stroke="#9a9a9a" stroke-width="2.5"/><rect x="6" y="14" width="52" height="40" rx="4" fill="#6a4326"/><rect x="11" y="19" width="33" height="29" rx="5" fill="#9fc3cf"/><path d="M15 24h12M15 29h20" stroke="#d9eef2" stroke-width="2.5"/><circle cx="51" cy="24" r="3" fill="#d9ccae"/><circle cx="51" cy="33" r="3" fill="#d9ccae"/><path d="M48 41h6M48 45h6" stroke="#3a2414" stroke-width="2"/><path d="M14 54v5M50 54v5" stroke="#3a2414" stroke-width="4"/>',
     rosin: '<rect x="10" y="20" width="44" height="30" rx="6" fill="#6b4a32"/><ellipse cx="32" cy="34" rx="16" ry="10" fill="#d9952a"/><ellipse cx="28" cy="31" rx="6" ry="3" fill="#f5c76b"/><circle cx="52" cy="54" r="3" fill="#f2efe6"/><circle cx="44" cy="58" r="2" fill="#f2efe6"/><circle cx="56" cy="46" r="2" fill="#f2efe6"/>',
     snow: '<path d="M32 6v52M9 19l46 26M9 45l46-26" stroke="#bfe0f5" stroke-width="5" stroke-linecap="round"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6" stroke="#bfe0f5" stroke-width="4" fill="none"/>',
     burn: '<path d="M32 6c4 12 16 16 16 30a16 16 0 01-32 0c0-8 6-12 8-18 2 6 4 8 6 8-2-8 0-14 2-20z" fill="#e67e22"/><path d="M32 30c2 6 8 8 8 14a8 8 0 01-16 0c0-4 4-6 4-10 2 2 3 3 4 3z" fill="#f9d36a"/>',
@@ -710,6 +710,16 @@
     pencil: '<path d="M12 52l6-16 28-28 10 10-28 28z" fill="#e8b84a"/><path d="M12 52l6-16 10 10z" fill="#f2dcb0"/><path d="M12 52l3-8 5 5z" fill="#333"/><path d="M46 8l10 10 4-4-10-10z" fill="#d98a8a"/>',
     torn: '<path d="M10 14h20l-3 8 4 6-3 8 3 6-2 8H10z" fill="#f4eed8"/><path d="M34 10h20v44H36l3-8-4-6 3-8-3-6 3-8z" fill="#e9e1c8"/><path d="M14 22h10M14 30h12M40 20h10M40 28h8M14 40h10" stroke="#5a6a8a" stroke-width="2.5"/>',
     stencil: '<rect x="8" y="10" width="48" height="44" rx="2" fill="#c9b894"/><g fill="#2a2a2a"><rect x="14" y="16" width="7" height="7"/><rect x="35" y="16" width="7" height="7"/><rect x="24" y="28" width="7" height="7"/><rect x="44" y="34" width="7" height="7"/><rect x="16" y="42" width="7" height="7"/></g>',
+    scarfb: '<path d="M14 12c10-7 26-7 36 0 5 5 3 12-3 15-9 4-21 4-30 0-6-3-8-10-3-15z" fill="#2c2c33"/><path d="M20 15c7-4 17-4 24 0 2 2 1 5-2 6-6 2-14 2-20 0-3-1-4-4-2-6z" fill="#0c0c10"/><path d="M26 25l-6 32h11l4-31z" fill="#24242a"/><path d="M36 26l3 27h11l-6-30z" fill="#1b1b20"/><path d="M21 57v4M25 57v4M29 57v4M41 53v4M45 53v4M49 53v4" stroke="#4a4a55" stroke-width="2"/><path d="M17 18c9 6 21 6 30 0" stroke="#565663" stroke-width="2" fill="none"/>',
+    atsakiklis: '<rect x="6" y="18" width="52" height="34" rx="4" fill="#2d2a28"/><rect x="11" y="23" width="28" height="18" rx="2" fill="#151311"/><rect x="14" y="26" width="22" height="12" rx="1.5" fill="#d9ccae"/><circle cx="20" cy="32" r="3" fill="#2d2a28"/><circle cx="30" cy="32" r="3" fill="#2d2a28"/><circle cx="49" cy="27" r="3" fill="#e74c3c"/><path d="M44 35h10M44 40h10" stroke="#8b8069" stroke-width="3"/><path d="M12 47h40" stroke="#5a5450" stroke-width="2.5"/>',
+    kasete: '<rect x="8" y="15" width="48" height="34" rx="3" fill="#3a3633"/><rect x="13" y="20" width="38" height="17" fill="#e6dcc0"/><circle cx="23" cy="30" r="5" fill="#3a3633"/><circle cx="41" cy="30" r="5" fill="#3a3633"/><circle cx="23" cy="30" r="2" fill="#e6dcc0"/><circle cx="41" cy="30" r="2" fill="#e6dcc0"/><path d="M17 23h30" stroke="#b5352b" stroke-width="2"/><path d="M20 49l3-7h18l3 7z" fill="#24211f"/>',
+    vhs: '<rect x="5" y="15" width="54" height="35" rx="2" fill="#1f1e22"/><rect x="11" y="20" width="42" height="13" fill="#efe6d0"/><path d="M15 24h26M15 29h18" stroke="#5a6a8a" stroke-width="2"/><rect x="19" y="37" width="26" height="9" rx="2" fill="#0d0d10"/><circle cx="25" cy="41.5" r="3.5" fill="#d8d8d8"/><circle cx="39" cy="41.5" r="3.5" fill="#d8d8d8"/>',
+    kvepalai: '<path d="M8 26l24-7 24 7v26l-24 7-24-7z" fill="#241f2b"/><path d="M8 26l24 7 24-7" stroke="#6d5b86" stroke-width="2" fill="none"/><path d="M32 33v26" stroke="#6d5b86" stroke-width="2"/><rect x="27" y="4" width="10" height="7" fill="#c9a64a"/><rect x="22" y="11" width="20" height="17" rx="3" fill="#d79a8a"/><rect x="26" y="16" width="12" height="7" fill="#f4e6d8"/>',
+    diplomatas: '<path d="M24 18v-6h16v6" stroke="#3a2414" stroke-width="4" fill="none"/><rect x="6" y="18" width="52" height="36" rx="3" fill="#5a3a22"/><path d="M6 34h52" stroke="#3a2414" stroke-width="3"/><rect x="14" y="30" width="8" height="8" fill="#c9a64a"/><rect x="42" y="30" width="8" height="8" fill="#c9a64a"/>',
+    kuprine: '<path d="M22 14c0-10 20-10 20 0" stroke="#2a2f35" stroke-width="4" fill="none"/><rect x="13" y="12" width="38" height="46" rx="9" fill="#23282e"/><path d="M16 26h32" stroke="#4a525b" stroke-width="3"/><rect x="19" y="34" width="26" height="18" rx="3" fill="#30363d"/><path d="M19 40h26" stroke="#59626c" stroke-width="2.5"/><path d="M32 40v4" stroke="#c9ced4" stroke-width="3"/>',
+    lekste: '<ellipse cx="32" cy="38" rx="28" ry="14" fill="#c9ced4"/><ellipse cx="32" cy="36" rx="27" ry="13" fill="#f4f1ea"/><ellipse cx="32" cy="36" rx="18" ry="8" fill="#dcd6c8"/><g fill="#6b3a22"><circle cx="26" cy="35" r="2.5"/><circle cx="35" cy="38" r="2"/><circle cx="38" cy="33" r="1.8"/><circle cx="30" cy="39" r="1.6"/></g>',
+    tortas: '<path d="M8 36l40-18 8 18v18H8z" fill="#6b3a22"/><path d="M8 36l40-18 8 18z" fill="#f4e6d8"/><path d="M8 44h48" stroke="#f4e6d8" stroke-width="3"/><circle cx="42" cy="21" r="5" fill="#c0392b"/><path d="M6 56h52" stroke="#c9ced4" stroke-width="4"/>',
+    puodelis: '<path d="M44 26h6c8 0 8 16 0 16h-6" stroke="#dfe5ea" stroke-width="5" fill="none"/><path d="M12 18h34v32c0 5-4 8-8 8H20c-4 0-8-3-8-8z" fill="#eef2f5"/><path d="M29 27l9 4v7c0 6-5 9-9 11-4-2-9-5-9-11v-7z" fill="#2f5d86"/>',
     dvr: '<rect x="6" y="18" width="52" height="30" rx="3" fill="#2b2f33"/><rect x="12" y="24" width="26" height="18" fill="#3c6e5a"/><circle cx="48" cy="28" r="3" fill="#e74c3c"/><path d="M44 38h8" stroke="#888" stroke-width="3"/><path d="M18 50l-4 6M46 50l4 6" stroke="#2b2f33" stroke-width="4"/>',
   };
   ART.ICONS = Object.keys(I);
@@ -791,7 +801,7 @@
     if (!av) return null;
     const g = EMO_GROUP[emo] || 'calm';
     const e = (FALLBACK[g] || ['calm']).find((x) => av.includes(x)) || av[0];
-    return `${ART.base}img/${G.PRINT ? 'print/' : ''}p/${id}_${e}.png`;
+    return `${ART.base}img/${G.PRINT ? 'print/' : ''}p/${id}_${e}.${G.PRINT ? 'png' : 'webp'}`;
   };
   ART.face = function (p, emo, opt) {
     const src = ART.faceSrc(p, emo);
@@ -809,7 +819,7 @@
       ov += `<rect x="${W - 336}" y="${H - 50}" width="320" height="34" fill="#000" opacity=".6"/><text x="${W - 26}" y="${H - 26}" text-anchor="end" font-family="'Courier Prime',monospace" font-size="21" fill="#e8f0e0" font-weight="700">${esc(sc.cctv.ts || '')}</text>`;
       ov += `<circle cx="${W - 40}" cy="34" r="9" fill="#e74c3c"/><text x="${W - 56}" y="41" text-anchor="end" font-family="'Courier Prime',monospace" font-size="20" fill="#e8f0e0">REC</text>`;
     }
-    return `<div class="sv"><img src="${ART.base}img/${(o.print || G.PRINT) ? 'print/' : ''}s/${key}.png" alt="" draggable="false">${ov ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${ov}</svg>` : ''}</div>`;
+    return `<div class="sv"><img src="${ART.base}img/${(o.print || G.PRINT) ? 'print/' : ''}s/${key}.${(o.print || G.PRINT) ? 'png' : 'webp'}" alt="" draggable="false">${ov ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${ov}</svg>` : ''}</div>`;
   };
 
   G.ART = ART;
