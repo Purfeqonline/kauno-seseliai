@@ -201,6 +201,7 @@
       ['facts', 'codes'].forEach((k) => { if (!Array.isArray(CS[k])) CS[k] = []; });
       if (!CS.flags) CS.flags = {}; if (!CS.dots) CS.dots = {};
       if (CS.last && !CUR._l[CS.last]) CS.last = null;
+      if (!CS.svm) { CS.svm = 1; for (const p of CUR.people || []) { const w = CS.known.includes(p.id) && whereIs(p); if (w && has('v:' + w.loc)) CS.flags['sv:' + p.id] = 1; } } // senesni išsaugojimai
       CS.cv = CUR.version || 1;
     } catch (e) { logErr('Išsaugojimo tvarkymas: ' + e.message); }
     for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && CUR.num < it.minCase) continue; if (!CUR.items[k]) CUR.items[k] = it; if (!CS.items.includes(k)) { CS.items.unshift(k); CS.flags['i:' + k] = 1; } }
@@ -394,7 +395,7 @@
         if (!l.parent && !CS.locs.includes(l.id) && cond(l.when)) { CS.locs.push(l.id); CS.dots.map = 1; if (!silent && l.when) toast('gps', '<b>Nauja vieta:</b> ' + esc(l.name)); changed = true; }
       }
     }
-    save();
+    markSeen(); save();
     if (!dlg || dlg.done) flushEnv();
     refreshDots();
   }
@@ -983,10 +984,15 @@
   }
 
   function vPeople() {
-    const ps = CUR.people.filter((p) => CS.known.includes(p.id));
+    const ps = CUR.people.filter((p) => CS.known.includes(p.id) && shown(p));
+    if (!ps.length) return `<div class="people nobody"><p>Dar nieko nesutikote.</p><p class="dim">Čia atsiras žmonės, kuriuos pamatysite arba apie kuriuos sužinosite tyrimo metu.</p><button class="btn pri" data-a="tab" data-v="map" data-first="1">Atverti žemėlapį</button></div>`;
     const where = (p) => { if (!p.at) return ''; const r = whereIs(p); if (r) { const l = CUR._l[r.loc]; return `<div class="wh">${esc(l ? l.name : '')}</div>`; } return `<div class="wh gone">${esc(goneText(p))}</div>`; };
     return `<div class="people scroll">${ps.map((p) => `<button class="pcard" data-a="person" data-v="${p.id}">${has('m:' + p.id) ? '' : '<span class="badge">NAUJAS</span>'}<div class="ph">${ART.face(p, p.base || 'calm')}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)}</div>${where(p)}</button>`).join('')}</div>`;
   }
+
+  // Asmenų sąraše ir lentoje – tik tie, kuriuos jau matėte, kalbinote arba apie kuriuos sužinojote tyrime
+  function shown(p) { return !!p && (has('m:' + p.id) || has('sv:' + p.id) || !!(p.when && CS.known.includes(p.id))); }
+  function markSeen() { if (!sub || sub.type !== 'loc') return; for (const [p] of figsAt(sub.id)) if (!has('sv:' + p.id)) { const nw = !shown(p); CS.flags['sv:' + p.id] = 1; if (nw) CS.dots.people = 1; } }
 
   function goneText(p) { for (const g of p.gone || []) if (cond(g.when)) return g.text; return 'Dabar nežinoma, kur yra'; }
   // Paspaudus asmens kortelę: jei žmogus kažkur yra – einame pas jį; jei sena tvarka (be p.at) – kalbamės iš karto.
@@ -1343,7 +1349,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
   /* ---------- kaltinimas ---------- */
   let acc = null;
   function vAccuse() {
-    if (!acc) return `<div class="acc"><div class="q">Ar pasiruošę kaltinti?</div><p style="font-size:30px;max-width:1300px;line-height:1.5">Atsakysite į ${CUR.accuse.length} bylos klausimus. Klaidingi atsakymai nepabaigia žaidimo – galėsite tirti toliau. Pasitarkite: ar tikrai turite įrodymų, o ne tik nuojautą?</p>
+    if (!acc) return `<div class="acc"><div class="q">Ar pasiruošę kaltinti?</div><p style="font-size:30px;max-width:1300px;line-height:1.5">Atsakysite į ${CUR.accuse.length} bylos klausimus. Klaidingi atsakymai nepabaigia žaidimo – galėsite tirti toliau. Pasitarkite: ar tikrai turite įrodymų, o ne tik nuojautą?</p>${CUR.accuse.some((q) => q.type === 'person' && q.o.some((o) => CUR._p[o] && !shown(CUR._p[o]))) ? '<p class="accwarn">Dar ne visus su byla susijusius žmones sutikote. Klausimuose pamatysite jų vardus.</p>' : ''}
       <div class="row"><button class="btn pri" data-a="accStart" data-first="1">Pradėti kaltinimą</button><button class="btn" data-a="tab" data-v="notes">Peržiūrėti užrašus</button></div>${CS.tries ? `<p class="dim" style="font-size:26px">Nesėkmingų bandymų: ${CS.tries}</p>` : ''}</div>`;
     const Q = CUR.accuse[acc.i];
     const ops = Q.o.map((o, k) => {
@@ -1431,7 +1437,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
   const stems = (txt) => (txt || '').toLowerCase().replace(/[„“"().,:;!?«»]/g, ' ').split(/\s+/).filter((w) => w.length >= 4 && !/^(mėlyn|raudon|juod|balt|pilk|didel|mažas|senas|nauj)/.test(w)).map((w) => w.slice(0, Math.max(4, w.length - 2)));
   function bCards() {
     const c = [];
-    for (const id of CS.known) { const p = CUR._p[id]; if (p) c.push({ k: 'p:' + id, n: p.name, st: stems(p.name), p }); }
+    for (const id of CS.known) { const p = CUR._p[id]; if (shown(p)) c.push({ k: 'p:' + id, n: p.name, st: stems(p.name), p }); }
     for (const id of CS.items) { const it = CUR.items[id]; if (it && !it.tool) c.push({ k: 'i:' + id, n: it.n, st: stems(it.n.replace(/\(.*?\)/g, '')), it }); }
     return c;
   }
@@ -2086,6 +2092,8 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
   function move(dir) {
     const els = focusables(); if (!els.length) return;
     if (!kf || !els.includes(kf)) { setKF(els.find((x) => x.dataset.first) || els[0]); return; }
+    if (dir === 'R' && kf.classList.contains('prn')) { const q = els.find((x) => x.classList.contains('prq')); if (q) { setKF(q); return; } } // protokolai: iš žmonių sąrašo – į atsakymus ir atgal
+    if (dir === 'L' && kf.classList.contains('prq')) { const q = els.find((x) => x.classList.contains('prn') && x.classList.contains('on')); if (q) { setKF(q); return; } }
     const a = kf.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     let best = null, bd = 1e12;
     for (const el of els) {
