@@ -10,7 +10,9 @@
   const SFXV = { click: 0.35, tick: 0.5, beep: 0.6, page: 0.8, paper2: 0.8, steps: 0.7, door: 0.7, item: 0.9, phone: 0.8, reveal: 0.8, sting: 0.8, heart: 0.8 };
   const DRY = { click: 1, tick: 1, beep: 1, phone: 1, solve: 1, reveal: 1, sting: 1, stamp: 0.9 }; // be patalpos aido (sąsajos garsai)
   const st = { ctx: null, on: false, vol: { music: 0.6, sfx: 0.85, amb: 0.55 }, want: { music: null, amb: [], room: 'none' }, buf: {}, loading: {}, amb: {}, mus: null, clock: null, roomK: 'none' };
-  let master, sfxG, ambG, wet, conv, lp;
+  let master, sfxG, ambG, wet, conv, lp, out, comp;
+  // naktinis garsas: tylūs balsai pakeliami, trenksmai, muzika ir aplinka prislopinami
+  let nakt = false; const NK = { music: 0.5, sfx: 0.6, amb: 0.65 }; const nk = (k) => (nakt ? NK[k] : 1);
   const AMBK = 0.75;
 
   function load(name) {
@@ -34,16 +36,19 @@
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     try { st.ctx = new C(); } catch (e) { return false; }
     const x = st.ctx;
-    master = x.createGain(); master.connect(x.destination);
+    out = x.createGain(); comp = x.createDynamicsCompressor(); comp.threshold.value = -36; comp.knee.value = 18; comp.ratio.value = 7; comp.attack.value = 0.004; comp.release.value = 0.22; comp.connect(x.destination); outTo();
+    master = x.createGain(); master.connect(out);
     sfxG = x.createGain(); ambG = x.createGain(); wet = x.createGain(); conv = x.createConvolver(); lp = x.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 9000;
     sfxG.connect(lp); lp.connect(master); sfxG.connect(conv); conv.connect(wet); wet.connect(master);
     ambG.connect(master);
-    sfxG.gain.value = st.vol.sfx; ambG.gain.value = st.vol.amb * AMBK; wet.gain.value = 0;
+    sfxG.gain.value = st.vol.sfx * nk('sfx'); ambG.gain.value = st.vol.amb * AMBK * nk('amb'); wet.gain.value = 0;
     setRoom(st.want.room, true);
     ['click', 'tick', 'paper', 'page', 'item', 'beep', 'wrong', 'steps', 'door', 'phone', 'reveal'].forEach(load);
     return true;
   }
+  function outTo() { if (!out) return; try { out.disconnect(); } catch (e) { /* */ } out.connect(nakt ? comp : st.ctx.destination); }
+  function night(on) { nakt = !!on; outTo(); setVol({}); }
   function unlock() {
     if (st.on) { if (st.ctx && st.ctx.state === 'suspended') st.ctx.resume().catch(() => {}); return; }
     if (!init()) return;
@@ -71,7 +76,7 @@
     return vLoad(url).then((b) => {
       if (my !== vSeq) return 'praleista';
       const s = st.ctx.createBufferSource(); s.buffer = b; const g = st.ctx.createGain(); g.gain.value = vol;
-      s.connect(g); g.connect(st.ctx.destination); s.start(); vSrc = s; rdGain(); s.onended = () => { if (vSrc === s) { vSrc = null; rdGain(); } };
+      s.connect(g); g.connect(out); s.start(); vSrc = s; rdGain(); s.onended = () => { if (vSrc === s) { vSrc = null; rdGain(); } };
       return st.ctx.state;
     });
   }
@@ -79,7 +84,7 @@
   /* --- kabineto radijas: eilę sudaro žaidimas (next() grąžina { n: failas, at: nuo kurios sekundės }), garsas – kaip iš seno „VEF“;
      kai kas nors kalba, radijas pats pritilsta --- */
   const rd = { next: null, vol: 0.5, src: null, g: null, inp: null, tok: 0, t: null };
-  function rdGain() { if (!rd.g) return; const v = rd.next ? rd.vol * (vSrc ? 0.22 : 1) * Math.min(1.2, st.vol.amb / 0.55) : 0; rd.g.gain.setTargetAtTime(v, st.ctx.currentTime, vSrc ? 0.12 : 0.45); }
+  function rdGain() { if (!rd.g) return; const v = rd.next ? rd.vol * (vSrc ? 0.22 : 1) * Math.min(1.2, st.vol.amb / 0.55) * nk('amb') : 0; rd.g.gain.setTargetAtTime(v, st.ctx.currentTime, vSrc ? 0.12 : 0.45); }
   function rdChain() {
     if (rd.g) return; const x = st.ctx; rd.inp = x.createGain();
     const hp = x.createBiquadFilter(), pk = x.createBiquadFilter(), lo = x.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 230; pk.type = 'peaking'; pk.frequency.value = 1400; pk.Q.value = 0.8; pk.gain.value = 4; lo.type = 'lowpass'; lo.frequency.value = 4200;
@@ -115,21 +120,21 @@
     st.want.music = name || null; st.musRel = rel == null ? 1 : rel;
     if (!st.on) return;
     const file = name && MUS[name];
-    if (st.mus && st.mus.name === name) { fade(st.mus.el, st.vol.music * st.musRel, 1500); return; }
+    if (st.mus && st.mus.name === name) { fade(st.mus.el, st.vol.music * st.musRel * nk('music'), 1500); return; }
     const old = st.mus; st.mus = null;
     if (old) fade(old.el, 0, 1500, () => { old.el.pause(); old.el.src = ''; });
     if (!file) return;
     const el = new Audio(`${base()}snd/${file}.mp3`); el.loop = true; el.volume = 0; el.preload = 'auto';
     const p = el.play(); if (p && p.catch) p.catch(() => {});
     st.mus = { name, el };
-    fade(el, st.vol.music * st.musRel, 2200);
+    fade(el, st.vol.music * st.musRel * nk('music'), 2200);
   }
   /* --- aplinka --- */
   // swell: įėjus į naują vietą aplinkos garsas trumpam garsesnis, po kelių sekundžių nurimsta iki malonaus lygio
   function amb(list, o) {
     st.want.amb = (list || []).slice();
     if (!st.on) return;
-    if (o && o.swell) { const t = st.ctx.currentTime; ambG.gain.cancelScheduledValues(t); ambG.gain.setValueAtTime(st.vol.amb * 1.35, t); ambG.gain.linearRampToValueAtTime(st.vol.amb * AMBK, t + 7); }
+    if (o && o.swell) { const t = st.ctx.currentTime; ambG.gain.cancelScheduledValues(t); ambG.gain.setValueAtTime(st.vol.amb * (nakt ? AMBK : 1.35) * nk('amb'), t); ambG.gain.linearRampToValueAtTime(st.vol.amb * AMBK * nk('amb'), t + 7); }
     const want = new Set(st.want.amb.filter((n) => n !== 'clock'));
     for (const n of Object.keys(st.amb)) if (!want.has(n)) { const a = st.amb[n]; delete st.amb[n]; a.g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.5); setTimeout(() => { try { a.src.stop(); } catch (e) { /* jau sustabdytas */ } }, 2500); }
     for (const n of want) if (!st.amb[n]) {
@@ -164,7 +169,7 @@
       if (o && o.rate) s.playbackRate.value = o.rate;
       const g = st.ctx.createGain(); g.gain.value = (SFXV[name] || 1) * ((o && o.vol) || 1);
       s.connect(g);
-      if (DRY[name]) { g.gain.value *= st.vol.sfx; g.connect(master); } else g.connect(sfxG);
+      if (DRY[name]) { g.gain.value *= st.vol.sfx * nk('sfx'); g.connect(master); } else g.connect(sfxG);
       s.start();
     });
   }
@@ -194,9 +199,9 @@
   function applyWant() { if (rd.next) { const n = rd.next; rd.next = null; radio(n); } music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); if (st.want.ev) events(st.want.ev); }
   function setVol(v) {
     Object.assign(st.vol, v || {});
-    if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK; }
+    if (sfxG) { sfxG.gain.value = st.vol.sfx * nk('sfx'); ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK * nk('amb'); }
     rdGain();
-    if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel);
+    if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel) * nk('music');
   }
-  window.AUDIO = { preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, radio, radioNext: () => rdStep(true), get radioOn() { return !!(rd.next && rd.src); }, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+  window.AUDIO = { night, preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, radio, radioNext: () => rdStep(true), get radioOn() { return !!(rd.next && rd.src); }, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();

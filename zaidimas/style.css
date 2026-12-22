@@ -836,3 +836,96 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .term2 .tpick:not(.k0){gap:9px 14px}
 .term2 .tpick:not(.k0) .tp{height:60px}
 .term2 .tside>.btn:last-child{height:58px;font-size:26px}
+
+/* ===== Kaip žaisti – 5 paveikslėliai ===== */
+.howto5{background:radial-gradient(ellipse at 50% 30%,#141c22 0,#080b0d 75%)}
+.hw{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;padding:44px 50px 0}
+.hwc{display:flex;flex-direction:column}
+.hwi{position:relative;height:420px;border-radius:10px;overflow:hidden;border:3px solid #2c373f;background:#101619}
+.hwi>img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.hwi>b{position:absolute;left:14px;top:12px;width:64px;height:64px;border-radius:50%;background:var(--amber);color:#1b1408;font:700 40px/68px var(--px);text-align:center}
+.hwf{position:absolute;left:50%;bottom:0;width:290px;height:388px;transform:translateX(-50%);overflow:hidden}
+.hwf img,.hwf>*{width:100%;height:100%;object-fit:cover}
+.hwv{position:absolute;left:50%;top:54%;width:270px;transform:translate(-50%,-50%) rotate(-5deg);filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+.hwv img{width:100%}
+.hwc h3{font:400 38px/1.15 var(--px);color:var(--amber);margin:24px 0 10px}
+.hwc p{font-size:31px;line-height:1.38;margin:0}
+.hwb{position:absolute;left:50px;right:50px;bottom:44px;display:flex;align-items:center;gap:20px}
+.hwb p{flex:1;margin:0;font-size:28px;line-height:1.5;color:#cfc8ba}
+/* ===== Lapų skaičius ===== */
+.envn{display:flex;align-items:center;gap:16px;margin:4px 0;padding:12px 18px;background:rgba(227,168,73,.12);border-left:5px solid var(--amber);font-size:29px}
+.envn svg,.envn img{width:38px;height:38px;flex:none}
+/* ===== Protokolai ===== */
+.ntabs{display:flex;gap:14px;padding:16px 34px 0}
+.ntabs .btn.sm{min-height:62px;font-size:28px;padding:6px 24px}
+.ntabs+.notes{height:calc(100% - 82px);box-sizing:border-box;padding-top:16px}
+.proto{display:grid;grid-template-columns:470px 1fr;gap:26px;height:calc(100% - 82px);box-sizing:border-box;padding:16px 34px 26px}
+.prs,.prt{min-height:0;overflow-y:auto}
+.prs{display:flex;flex-direction:column;gap:12px}
+.prn{flex:none;display:flex;align-items:center;gap:16px;text-align:left;background:rgba(16,22,26,.86);border:3px solid #33404a;border-radius:10px;padding:8px 14px;color:var(--ink);font-size:29px;line-height:1.2}
+.prn .mini{width:66px;height:84px;border-radius:6px;overflow:hidden;flex:none}
+.prn small{display:block;font-size:26px;color:var(--dim);margin-top:3px}
+.prn.on{border-color:var(--amber);background:rgba(48,38,20,.9)}
+.prt{background:#e9dfc3;border-radius:6px;padding:10px 14px;color:#2a2418;box-shadow:inset 0 0 60px rgba(120,90,40,.25)}
+.prq{display:block;width:100%;text-align:left;background:none;border:3px solid transparent;border-bottom:2px dashed #b9a97e;border-radius:4px;padding:16px 20px;color:inherit;font:29px/1.42 'Courier Prime',KSSym,monospace}
+.prq b{display:block;color:#7a1f1f;margin-bottom:8px}
+.prq span{display:block;margin-bottom:6px}
+.prq i{font-style:normal;font-weight:700}
+.prq em,.prq .pn{color:#6b5d3d;font-style:italic}
+.prq.kf{border-color:#7a1f1f;background:rgba(122,31,31,.08)}
+/* ===== Archyvo apatinės eilutės ===== */
+.arow{padding:0 60px 14px;align-items:center;gap:14px;flex-wrap:nowrap}
+.arow .dim{font-size:26px;min-width:216px}
+.arow .btn.sm{min-height:54px;font-size:26px;padding:4px 18px}
+.btn.okb{border-color:#5f8f5a;color:#b9dcae}
+#dlrow:empty{display:none}
+/* ===== Raidžių dydis televizoriui: ne mažiau 26–28 px ===== */
+.foot{font-size:28px}
+.top h2 small{font-size:26px}
+.casecard .tab,.casecard .kind,.casecard .teaser,.casecard .stars{font-size:27px}
+.lbl{font-size:27px}
+.brief .paperbox .meta{font-size:27px}
+.msg .who{font-size:28px}.msg .tx{font-size:29px}
+.hub .top h2{font-size:29px;flex:0 1 262px}
+.hub .top h2 small{font-size:22px;letter-spacing:0}
+.hud .tabbtn{font-size:27px;gap:5px;padding:0 9px}
+.wxh{font-size:27px}
+.pcard .rl,.pcard .wh{font-size:26px}
+.badge{font-size:25px}
+.itm span{font-size:25px}
+.note{font-size:29px}
+.toast{font-size:28px;width:640px}
+.pin .nm{font-size:25px}
+.msecs .btn{font-size:26px;height:62px}
+.fig .nm,.locfs .hot .nm{font-size:27px}
+.btn.sm{font-size:27px}
+.belt .hl{font-size:27px}
+.mono .gain small{font-size:27px}
+.nm2 span{font-size:27px}
+.say2 .cue{font-size:29px}
+.nx{font-size:29px}
+.opt2.choice small{font-size:25px}
+.tension{font-size:26px}
+.bside,.bmsg{font-size:27px}
+.sheetbtn b{font-size:25px}
+.sheetbtn i:not(.mdot){font-size:23px;min-width:32px;height:32px;line-height:32px;border-radius:16px}
+.anav{font-size:29px}
+.czl{font-size:28px}
+.term2 .tl{font-size:27px}
+.env2 .tag b{font-size:28px}.env2 .tag i{font-size:26px}
+.howto p{font-size:30px}
+
+.nm2{left:884px;top:150px;right:330px;white-space:nowrap}
+.nm2 b,.nm2 span{display:inline}
+.nm2 span{margin:0 0 0 18px}
+.opts2{top:214px;max-height:552px}
+.ntabs{padding-top:26px}
+.ntabs+.notes,.proto{height:calc(100% - 92px)}
+.env3 .envb2{width:330px;margin-top:-18px}.env3 .envb2 .code{font-size:48px;left:22px;bottom:12px}
+.env3{gap:14px}
+.hub .top h2 small{font-size:24px}
+.bcard .bn{font-size:21px;line-height:22px;max-height:44px;-webkit-line-clamp:2}
+.bcard.bp{width:180px;height:214px;padding:12px 4px 8px}.bcard.bi{width:144px;height:120px}
+.term2 .tnote{font-size:26px;line-height:1.3;width:700px;padding:14px 22px}
+.nm2{right:350px;overflow:hidden;text-overflow:ellipsis}
+.itm span{font-size:23.5px}
