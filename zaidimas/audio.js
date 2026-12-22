@@ -174,9 +174,10 @@
     st.want.ev = (list || []).slice();
     clearTimeout(evT);
     if (!st.want.ev.length) return;
+    let firstEv = true, prevEv = '';
     const tick = () => {
       if (st.on && st.want.ev.length && !document.hidden) {
-        const name = st.want.ev[Math.floor(Math.random() * st.want.ev.length)];
+        const pool = st.want.ev.filter((x) => x !== prevEv); const name = firstEv || !pool.length ? st.want.ev[0] : pool[Math.floor(Math.random() * pool.length)]; firstEv = false; prevEv = name;
         load(name).then((b) => {
           if (!b) return;
           const x = st.ctx, s = x.createBufferSource(); s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12;
@@ -188,7 +189,7 @@
       }
       evT = setTimeout(tick, 16000 + Math.random() * 30000);
     };
-    evT = setTimeout(tick, 6000 + Math.random() * 12000);
+    evT = setTimeout(tick, 4500 + Math.random() * 6000);
   }
   function applyWant() { if (rd.next) { const n = rd.next; rd.next = null; radio(n); } music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); if (st.want.ev) events(st.want.ev); }
   function setVol(v) {

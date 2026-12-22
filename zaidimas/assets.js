@@ -30,11 +30,32 @@
     c4: { biuras: ['c4_notary', { desk: [360, 370], pc: [450, 290], safe: [670, 330], drawer: [370, 450], jdesk: [880, 330] }], pastatas: ['c4_lobby', { security: [380, 320], ruler: [720, 300] }], namai: ['c4_home', { study: [700, 340], cabinet: [580, 210], sofa: [410, 360] }], agnesbutas: ['c4_flat', { boxes: [540, 450] }], hq: ['c4_hq', { boss: [480, 260], desk: [680, 340], car: [800, 260] }] },
   };
   // taškų patikslinimai pagal tikrus daiktus paveikslėliuose: [x, y, spindulys]
-  const FIX = {
-    c1: { room3: { phone: [660, 488, 50], mess: [330, 505, 50], floor: [565, 535, 45] }, yard: { under: [565, 340, 55] } },
-    c2: { butas: { desk: [640, 380, 60] }, skydas: { van: [330, 390, 75] }, linkuvos: { basement: [720, 130, 55] } },
-    c3: { kairys: { desk: [790, 375, 55] }, degaline: { shelf: [95, 300, 40], cashier: [195, 335, 45] } },
-    c4: { biuras: { desk: [360, 370, 38], pc: [450, 290, 42], drawer: [370, 452, 38] }, pastatas: { ruler: [775, 300, 40] } },
+// Scenų būsenos (vaizdai – tools/detales.py): [lopas, sąlyga]. Ką paėmėte – dingsta, ką atrakinote – lieka atidaryta, ką užfiksavote – pažymėta numeriu.
+  G.assets.ov = {
+    'c0.postas': [['stalcius', 's:postas.drawer'], ['sakute', 'i:sakute']], 'c0.poilsis': [['lekste', 'i:lekste'], ['zyme1', 's:poilsis.floor']], 'c0.po_stalu': [['saga', 'i:saga'], ['zyme2', 's:po_stalu.cream']],
+    'c1.room2': [['rastelis', '!i:rastelis'], ['zyme1', 'i:kanifolija']], 'c1.room3': [['diplomatas', 'i:sms'], ['kortele', '!s:room3.mess'], ['skiautes', '!s:room3.floor']], 'c1.yard': [['nuorukos', 'i:nuorukos']],
+    'c2.butas': [['uzrasai', 'i:uzrasai'], ['knyga', 'i:kopijos']], 'c2.savivaldybe': [['lapas', 'i:prokurorui']], 'c2.archyvas': [['zurnalas', 'i:zurnalas']],
+    'c2.marios': [['pedos', 't<14:00'], ['skiautes', '!s:marios.shreds'], ['salikas', 'i:salikas2'], ['zyme1', 'i:pedsakai']], 'c2.linkuvos': [['puodelis', '!i:puodelis']],
+    'c3.vila': [['zyme4', 'i:zidinys']], 'c3.sodas': [['kanistras', 'i:kanistras'], ['skiautes', '!s:sodas.shreds'], ['zyme1', 'i:vezes']], 'c3.pasiure': [['pirstines', 'i:pirstines']], 'c3.kairys': [['sutartis', '!i:sutartis']],
+    'c4.biuras': [['tabletes', 'i:blisteris'], ['stalcius', { c4_notary: 'i:knygele', c4_notary_b: '!i:knygele' }]], 'c4.namai': [['laiskai', 'i:laiskas']],
+  };
+  // savi vietų garsai: pirmasis – vietos „parašas“, pasigirsta pirmas
+  G.assets.ev = {
+    'c0.poilsis': ['ev_fridge', 'ev_radiator', 'ev_door2', 'ev_creak', 'ev_cough', 'ev_neighbors'], 'c0.postas': ['ev_dispatch', 'ev_phone', 'ev_typing', 'ev_radiator', 'ev_door2', 'ev_siren', 'ev_trolley'], 'c0.po_stalu': ['ev_creak', 'ev_fridge'],
+    'c1.room2': ['ev_wind', 'ev_creak', 'ev_door2', 'ev_radiator', 'ev_trolley'], 'c1.room3': ['ev_radiator', 'ev_creak', 'ev_door2', 'ev_neighbors', 'ev_cough'], 'c1.stage': ['ev_creak', 'ev_door2', 'ev_cough', 'ev_wind'], 'c1.admin': ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_copier', 'ev_door2'],
+    'c1.lobby': ['ev_espresso', 'ev_cutlery', 'ev_glass', 'ev_trolley2', 'ev_door2', 'ev_busker'], 'c1.deze': ['ev_creak'], 'c1.sanciai': ['ev_glass', 'ev_tv', 'ev_arena', 'ev_car', 'ev_dog', 'ev_door2'],
+    'c2.butas': ['ev_lift', 'ev_neighbors', 'ev_radiator', 'ev_tv', 'ev_trolley', 'ev_creak', 'ev_dog'], 'c2.savivaldybe': ['ev_copier', 'ev_typing', 'ev_phone', 'ev_door2', 'ev_soboras', 'ev_trolley2'], 'c2.archyvas': ['ev_pages', 'ev_creak', 'ev_copier', 'ev_radiator', 'ev_door2'],
+    'c2.skydas': ['ev_fence', 'ev_dog', 'ev_wind', 'ev_car', 'ev_crow'], 'c2.ratas': ['ev_dispatch', 'ev_car', 'ev_door2', 'ev_phone', 'ev_radiator'], 'c2.linkuvos': ['ev_drip', 'ev_creak', 'ev_mouse', 'ev_wind'], 'c2.van_uv': ['ev_fence', 'ev_wind'],
+    'c3.vila': ['ev_embers', 'ev_wind', 'ev_crow', 'ev_creak', 'ev_siren', 'ev_bells'], 'c3.ona': ['ev_kettle', 'ev_creak', 'ev_dog', 'ev_bells', 'ev_radiator'], 'c3.kairys': ['ev_fax', 'ev_phone', 'ev_car', 'ev_radiator', 'ev_door2'], 'c3.pasiure': ['ev_mouse', 'ev_creak', 'ev_wind', 'ev_crow'],
+    'c3.plovykla': ['ev_washer', 'ev_drip', 'ev_car', 'ev_fence', 'ev_dog'], 'c3.degaline': ['ev_car', 'ev_wind', 'ev_dispatch', 'ev_siren', 'ev_dog'], 'c3.darius': ['ev_fence', 'ev_car', 'ev_wind', 'ev_dog', 'ev_crow'],
+    'c4.biuras': ['ev_creak', 'ev_radiator', 'ev_soboras', 'ev_pigeons', 'ev_trolley2', 'ev_busker'], 'c4.pastatas': ['ev_lift', 'ev_door2', 'ev_radiator', 'ev_phone', 'ev_trolley2'], 'c4.namai': ['ev_fire', 'ev_chime', 'ev_creak', 'ev_wind', 'ev_dog'], 'c4.agnesbutas': ['ev_neighbors', 'ev_lift', 'ev_radiator', 'ev_tv', 'ev_trolley'], 'c4.restoranas': ['ev_cutlery', 'ev_glass', 'ev_fire', 'ev_creak', 'ev_wind'],
+  };
+    const FIX = {
+    c0: { poilsis: { bin: [363, 392, 40], card: [172, 232, 42] }, postas: { desk: [790, 418, 45], phone: [928, 285, 60], drawer: [698, 505, 55] }, po_stalu: { button: [590, 398, 45] } },
+    c1: { room2: { note: [600, 516, 45] }, room3: { phone: [660, 488, 50], mess: [301, 515, 42], floor: [445, 540, 45] }, yard: { under: [565, 340, 55], butts: [918, 514, 45] }, lobby: { tbag: [516, 512, 50] } },
+    c2: { butas: { desk: [640, 380, 60], hall: [252, 222, 50] }, marios: { prints: [548, 455, 42], prints2: [548, 455, 42], shreds: [470, 470, 38] }, skydas: { van: [330, 390, 75] }, linkuvos: { basement: [720, 130, 55], room: [594, 382, 50] } },
+    c3: { kairys: { desk: [672, 386, 45] }, degaline: { shelf: [95, 300, 40], cashier: [195, 335, 45] } },
+    c4: { biuras: { desk: [360, 370, 38], pc: [450, 290, 42], drawer: [532, 430, 45] }, pastatas: { ruler: [775, 300, 40] }, namai: { study: [608, 380, 45], sofa: [676, 300, 48] } },
   };
   const CINE = new Set(['k_c1_intro', 'c1_room2', 'k_c2_intro', 'c2_pier', 'k_c3_intro', 'c3_living_burnt', 'k_c4_intro', 'c1_stage', 'c3_villa_fire', 'c3_villa_ext', 'c4_epi_street', 'c4_notary',
     'c1_window', 'c1_corridor', 'hq_board', 'c2_city_hall', 'c2_basement', 'c4_monitor', 'c2_office', 'c2_lake', 'c3_villa_living', 'c3_redcar', 'court', 'cemetery', 'c4_cctv_hood', 'epi_c3_barrel', 'epi_c4_bridge', 'epi_c4_stone', 'epi_final']);
@@ -57,6 +78,7 @@
   G.applyAssets = function () {
     for (const c of G.cases) {
       const L = LOC[c.id] || {};
+      for (const l of c.locations) { const fx = (FIX[c.id] || {})[l.id]; if (fx) for (const s of l.spots) if (fx[s.id]) { s.x = fx[s.id][0]; s.y = fx[s.id][1]; if (fx[s.id][2]) s.r = fx[s.id][2]; } if (l.id === 'deze') l.imgs = [{ img: 'c1_crate_tuscia', when: ['s:deze.violin'] }]; }
       for (const l of c.locations) {
         const m = L[l.id]; if (!m) continue;
         l.img = m[0];
