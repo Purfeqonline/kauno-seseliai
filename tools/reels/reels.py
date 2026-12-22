@@ -51,7 +51,7 @@ def metai():
     return dict(id='metai', img=dict(desk=S + 'c0_desk.png', admin=S + 'c1_admin.png', trol=S + 'tr_day.png', stalas='stalas.png'), items=it, t=t, beat=b), end, M
 def kaunas():
     m = snd(RAW + 'radio1.mp3', 8, 50); b, p = beat(m, 110, 126)
-    it = [dict(img='lm_soboras', cam=dict(cx=175), tx=['Soboras'], size=104), dict(img='lm_prisikelimo', cam=dict(cx=196), tx=['Prisikėlimo bažnyčia'], size=72), dict(img='lm_karo', cam=dict(cx=158, dx=10), tx=['Karo muziejus'], size=92), dict(img='lm_romuva', cam=dict(cx=142), tx=['„Romuva“'], size=104), dict(img='lm_hale', cam=dict(cx=150, dx=10), tx=['Sporto halė'], size=96), dict(img='lm_britanika', cam=dict(cx=150, dx=18), tx=['„Britanika“'], size=100)]
+    it = [dict(img='lm_soboras', cam=dict(cx=175), tx=['Soboras'], size=104), dict(img='lm_prisikelimo', cam=dict(cx=196), tx=['Prisikėlimo bažnyčia'], size=72), dict(img='lm_karo', cam=dict(cx=158, dx=10), tx=['Karo muziejus'], size=92), dict(img='lm_romuva', cam=dict(cx=142), tx=['„Romuva“'], size=104), dict(img='lm_hale', cam=dict(cx=150, dx=10), tx=['Sporto halė'], size=96), dict(img='lm_pazaislis', cam=dict(cx=196, dx=3), tx=['Pažaislis'], size=104)]
     t = [0, 4 * b]; [t.append(t[-1] + 5 * b) for _ in it]; end = t[-1] + 5 * b; M = Mix(end); G = 3 * b
     for i, x in enumerate(t[1:-1]):
         M.add(snd('stamp'), x + G - .02, .9)

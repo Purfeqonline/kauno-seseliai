@@ -61,7 +61,7 @@ const REELS = {
   kaunas(t, d) {
     const it = d.items, i = at(d.t, t), k = t - d.t[i];
     if (i === 0) { const j = Math.floor(k / (d.beat / 2)) % it.length; bg(it[j].img, it[j].cam); mosaic(.72); vig(.7); snow(t, 70); strip(['Kaunas, 1994-ieji'], 480, { size: 82, rot: -1.5 }); strip(['Kiek vietų', 'atpažinsi?'], 660, { size: 108, rot: 1, bg: RED, fg: '#fff' }); return; }
-    if (i <= it.length) { const o = it[i - 1], G = d.guess; bg(o.img, { cx: o.cam.cx + (o.cam.dx || 0) * k, z: 1.0 + k * .02 }); snow(t, 50, .7); mosaic(ease(k / (G * .8)) * 1.02); vig(.55); badge(i, 540, 330, 84, k < .25); if (k < G) { bar(k / G); } else strip(o.tx, 1290, { size: o.size || 80, rot: i % 2 ? -1.5 : 1.5, t: k - G }); if (i === it.length && k < G) strip(['Šitą – tik tikri kauniečiai'], 520, { size: 58, t: k - .1 }); flash(k, .5); flash(k - G, .5); return; }
+    if (i <= it.length) { const o = it[i - 1], G = d.guess; bg(o.img, { cx: o.cam.cx + (o.cam.dx || 0) * k, z: 1.0 + k * .02 }); snow(t, 50, .7); mosaic(ease(k / (G * .8)) * 1.02); vig(.55); badge(i, 540, 330, 84, k < .25); if (k < G) { bar(k / G); } else strip(o.tx, 1290, { size: o.size || 80, rot: i % 2 ? -1.5 : 1.5, t: k - G }); if (i === it.length && k < G) strip(['Paskutinė – toliau nuo centro'], 520, { size: 58, t: k - .1 }); flash(k, .5); flash(k - G, .5); return; }
     bg('panorama', { cx: 172 + k * 4, z: 1.05 }); snow(t, 90); vig(.7); strip(['Kiek iš 6?'], 620, { size: 116, rot: -2, bg: RED, fg: '#fff', t: k }); strip(['Kurią dar parodyti?'], 820, { size: 72, rot: 1, t: k - .5 }); brand(k - .55); flash(k);
   },
   // „1994-ųjų radijas“
