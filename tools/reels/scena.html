@@ -61,7 +61,7 @@ const REELS = {
   kaunas(t, d) {
     const it = d.items, i = at(d.t, t), k = t - d.t[i];
     if (i === 0) { const j = Math.floor(k / (d.beat / 2)) % it.length; bg(it[j].img, it[j].cam); mosaic(.72); vig(.7); snow(t, 70); strip(['Kaunas, 1994-ieji'], 480, { size: 82, rot: -1.5 }); strip(['Kiek vietų', 'atpažinsi?'], 660, { size: 108, rot: 1, bg: RED, fg: '#fff' }); return; }
-    if (i <= it.length) { const o = it[i - 1], G = d.guess; bg(o.img, { cx: o.cam.cx + (o.cam.dx || 0) * k, z: 1.0 + k * .02 }); snow(t, 50, .7); mosaic(ease(k / (G * .8)) * 1.02); vig(.55); badge(i, 540, 330, 84, k < .25); if (k < G) { bar(k / G); } else strip(o.tx, 1290, { size: o.size || 80, rot: i % 2 ? -1.5 : 1.5, t: k - G }); if (i === it.length && k < G) strip(['Paskutinė – toliau nuo centro'], 520, { size: 58, t: k - .1 }); flash(k, .5); flash(k - G, .5); return; }
+    if (i <= it.length) { const o = it[i - 1], G = d.guess; bg(o.img, { cx: o.cam.cx + (o.cam.dx || 0) * k, z: 1.0 + k * .02 }); snow(t, 50, .7); mosaic(ease(k / (G * .8)) * 1.02); vig(.55); badge(i, 540, 330, 84, k < .25); if (k < G) { bar(k / G); } else strip(o.tx, o.y || 1290, { size: o.size || 80, rot: i % 2 ? -1.5 : 1.5, t: k - G }); if (i === it.length && k < G) strip(['Paskutinė – toliau nuo centro'], 520, { size: 58, t: k - .1 }); flash(k, .5); flash(k - G, .5); return; }
     bg('panorama', { cx: 172 + k * 4, z: 1.05 }); snow(t, 90); vig(.7); strip(['Kiek iš 6?'], 620, { size: 116, rot: -2, bg: RED, fg: '#fff', t: k }); strip(['Kurią dar parodyti?'], 820, { size: 72, rot: 1, t: k - .5 }); brand(k - .55); flash(k);
   },
   // „1994-ųjų radijas“
@@ -71,6 +71,19 @@ const REELS = {
     vig(.45); if (s.hook) { strip(['Įjungiau 1994-ųjų', 'radiją…'], 300, { size: 84, rot: -1.5 }); strip(['…ir gailiuosi'], 1180, { size: 84, rot: 1.5, bg: RED, fg: '#fff', t: k - .95 }); }
     if (s.n) { badge(s.n, 540, 250, 88, k < .3); const L = s.sub, q = at(L.map((x) => x[0]), k); if (k >= L[0][0]) { const w = wrap(L[q][1], 900, 74); sub(w, 1360 - (w.length - 1) * 42, { size: 74, color: L[q][2] ? AMBER : '#fff' }); } }
     if (s.end) { strip(['Kuri geriausia:'], 250, { size: 84, rot: -1.5, t: k }); strip(['1, 2 ar 3?'], 1190, { size: 124, rot: 1.5, bg: RED, fg: '#fff', t: k - .3 }); brand(k - .5, 1500); }
+  },
+  // universalus montažas: žaidimo klipai, paveikslėliai, veidai ir tikri Beno kadrai (kol jų nėra – kortelė su kadro numeriu)
+  montazas(t, d) {
+    const i = at(d.shots.map((x) => x.t), t), s = d.shots[i], k = t - s.t, e = (d.shots[i + 1] ? d.shots[i + 1].t : d.end) - s.t, [sx, sy] = s.hit ? shake(k, 0, 14) : [0, 0]; g.save(); g.translate(sx, sy);
+    if (I.vid) { const z = 1.02 + (s.z || 0) * k; g.translate(540, 960 + (s.oy || 0)); g.scale(z, z); g.translate(-540, -960); g.drawImage(I.vid, 0, 0, 1080, 1920); }
+    else if (s.img) { bg(s.img, { cx: s.cx + (s.dx || 0) * k, cy: s.cy == null ? 96 : s.cy, z: (s.z0 || 1) + (s.z || 0) * k, br: s.br }); if (s.mos) mosaic(ease(k / s.mos) * 1.02); }
+    else if (s.faces) { const st = s.step0 ? null : s.step; let q, kk; if (st) { q = Math.floor(k / st); kk = k - q * st; } else { let a = 0, w = s.step0; q = 0; while (k >= a + w && q < 60) { a += w; w = Math.max(.1, w * .86); q++; } kk = k - a; } const im = I[s.faces[q % s.faces.length]], z = 1.02 + kk * .12, c = Math.max(1080 / im.width, 1920 / im.height) * z, w = 1080 / c, h = 1920 / c; g.imageSmoothingEnabled = false; g.filter = 'brightness(1.15)'; g.drawImage(im, (im.width - w) / 2, im.height * .02, w, h, 0, 0, 1080, 1920); g.filter = 'none'; flash(kk, .6); }
+    else if (s.slot) { g.fillStyle = '#15130f'; g.fillRect(0, 0, 1080, 1920); g.strokeStyle = 'rgba(239,229,204,.05)'; g.lineWidth = 26; for (let x = -1920; x < 1080; x += 110) { g.beginPath(); g.moveTo(x, 1920); g.lineTo(x + 1920, 0); g.stroke(); } g.strokeStyle = AMBER; g.lineWidth = 10; for (const [x, y, a, b] of [[120, 560, 1, 1], [960, 560, -1, 1], [120, 1100, 1, -1], [960, 1100, -1, -1]]) { g.beginPath(); g.moveTo(x + a * 90, y); g.lineTo(x, y); g.lineTo(x, y + b * 90); g.stroke(); } g.textAlign = 'center'; g.fillStyle = AMBER; g.font = '700 58px "IBM Plex Sans"'; g.fillText('ČIA BUS TAVO KADRAS', 540, 690, 780); g.fillStyle = PAPER; g.font = '700 190px "Courier Prime"'; g.fillText('Nr. ' + s.slot, 540, 880); g.font = '700 50px "IBM Plex Sans"'; s.what.forEach((l, q) => g.fillText(l, 540, 980 + q * 62, 780)); }
+    g.restore(); if (s.black) { g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920); }
+    if (s.snow) snow(t, s.snow, .75); if (!s.black) vig(s.vig == null ? .45 : s.vig); if (s.scan) scan(t);
+    for (const x of d.txt) if (t >= x.a && t < x.b) { const tx = x.count != null ? [x.pre || '', String(Math.round(x.count * ease((t - x.a) / x.cd))) + (x.suf || '')].filter(Boolean) : x.tx; if (x.sub) sub(tx, x.y || 1300, { size: x.size || 72, color: x.amber ? AMBER : '#fff' }); else strip(tx, x.y, { size: x.size || 88, rot: x.rot || 0, t: x.now || x.count != null && t - x.a > .13 ? 1 : t - x.a, ...(x.red ? { bg: RED, fg: '#fff' } : {}) }); }
+    if (d.cd && t >= d.cd[0] && t < d.cd[1]) { bar((t - d.cd[0]) / (d.cd[1] - d.cd[0]), 430); badge(Math.ceil(d.cd[1] - t), 540, 300, 92, true); }
+    if (s.hit) flash(k, .6); if (d.br != null) brand(t - d.br, d.bry || 1500);
   },
   // treileris
   treileris(t, d) {

@@ -29,3 +29,10 @@ tools/dev/jauku/raw/
 tools/dev/jauku/out/
 tools/dev/jauku/src/
 tools/dev/jauku/__pycache__/
+tools/dev/lm2/sena/
+tools/dev/lm2/karo_2.png
+tools/dev/lm2/britanika_1.png
+tools/dev/klipai/*_in.jpg
+tools/dev/klipai/r_*.png
+tools/dev/klipai/pending.txt
+tools/dev/klipai/raw/pending*

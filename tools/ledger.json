@@ -13780,5 +13780,165 @@
   "model": "minimax:music@2.6",
   "cost": 0.15,
   "uuid": "a1db12df-faf1-427f-971d-794fba5702dc"
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/karo_1.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1797929835.032733
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/britanika_2.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1797929836.2792315
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/karo_2.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1797929836.6483412
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/britanika_1.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1797929841.6238894
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/karo__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929875.0494998
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/karo__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929875.3067598
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/karo__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929875.5639305
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/karo__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929877.516291
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/britanika__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929884.9852307
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/britanika__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929885.1989036
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/britanika__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929885.3272545
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/lm2/britanika__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929887.0886757
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/klipai/batai.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929972.3130717
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/klipai/vokas.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797929972.791824
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/klipai/masina.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1797929972.8445272
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/klipai/liutas.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797929973.1055748
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/klipai/langas.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797929973.9811184
+ },
+ {
+  "file": "klipai/telefonas.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "3ee7e069-6d5f-4800-ba6d-2a09131d1f13",
+  "t": 1797930101.3330605
+ },
+ {
+  "file": "klipai/langas.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "28fa53a0-8f75-4a01-9ecc-f07ff8ca34c2",
+  "t": 1797930102.2133226
+ },
+ {
+  "file": "klipai/vokas.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "4c62ede1-7d46-4a86-9489-90240f72ca34",
+  "t": 1797930108.2757723
+ },
+ {
+  "file": "klipai/liutas.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "212a117d-a609-4661-8818-7d78e6d27bd2",
+  "t": 1797930108.4274707
+ },
+ {
+  "file": "raw/rb_langas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.00305,
+  "uuid": "6ac040e9-06e0-4d7f-9b29-3c70e4bc2aa0"
+ },
+ {
+  "file": "raw/rb_filmas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005679,
+  "uuid": "d1e546af-5738-450e-903d-fc9fd712643b"
+ },
+ {
+  "file": "raw/rb_batai.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.007234,
+  "uuid": "72628941-5dc1-40cc-aac6-b4c75d6840c3"
+ },
+ {
+  "file": "raw/rb_masina.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005935,
+  "uuid": "8061d372-a527-43c1-b357-dc21a95a1a27"
+ },
+ {
+  "file": "raw/rb_batai.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005345,
+  "uuid": "0b2c66d6-d086-407a-baf4-1bdee691b42d"
  }
 ]
