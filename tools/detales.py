@@ -64,13 +64,20 @@ def zyme(name,im,x,y,d):  # geltonas įkalčio numeris (x, y – apačios vidury
 def pastel(im,pts,col): o=im.copy(); cv2.fillPoly(o,[np.array(pts)],tuple(map(float,col))); return o
 def variantai(k): return [k]+[os.path.basename(f)[:-5] for f in sorted(glob.glob(S+k+'@*.webp'))]
 
+sys.path.insert(0,T+'/dev/uzpildas'); import vietos as VT
+def vieta(name,r,base): im,M=r; lopas(name,im,(0,0,W,H),base,pl=None) if not M.any() else lopas_m(name,im,M)
+def lopas_m(name,im,M):  # lopas tiksliai pagal kaukę
+    a=cv2.GaussianBlur(cv2.dilate(M,np.ones((3,3),np.uint8)),(0,0),.6); ys,xs=np.nonzero(a>3); X0,Y0,X1,Y1=xs.min()//2*2,ys.min()//2*2,min(W,xs.max()//2*2+2),min(H,ys.max()//2*2+2)
+    Image.fromarray(np.dstack([cv2.cvtColor(im,cv2.COLOR_BGR2RGB),a])[Y0:Y1,X0:X1]).save(O+name+'.webp','WEBP',quality=94,method=6,alpha_quality=100); OUT[name]=[int(X0)/2,int(Y0)/2,int(X1-X0)/2,int(Y1-Y0)/2]
+def tuscia(name): Image.new('RGBA',(2,2),(0,0,0,0)).save(O+name+'.webp','WEBP'); OUT[name]=[0,0,1,1]
+
 # ——— bandomoji ———
 b=scena('c0_desk'); g=gen('stalcius',b); uz=b.copy(); x0,y0,x1,y1=372,288,640,384; m=np.zeros((H,W),np.float32); m[300:384,376:640]=1; m=cv2.GaussianBlur(m,(0,0),2)[...,None]; uz=(b*(1-m)+g*m).round().astype(np.uint8); irasyk('c0_desk',uz)
 atv=perkelk(b,(430,322,476,372),45,5); atv=rastas(atv,[(434,312),(470,316),(470,325),(434,321)],-6,1.5); lopas('c0_desk~stalcius',atv,(376,300,640,384),uz,thr=5)
-lopas('c0_desk~sakute',rastas(uz,[(502,295),(530,282),(546,272),(560,265),(582,270),(580,285),(556,293),(530,299),(506,305)],-7),(500,262,584,306),uz,thr=4)
+vieta('c0_desk~sakute',VT.sakute(uz),uz)
 b=scena('c0_breakroom'); f=trink(b,[(101,205),(130,205),(130,217),(101,218)],3,False); f[204:213,96:103]=(222,232,236); f[206:207,97:102]=(120,130,140); f[208:209,97:101]=(120,130,140); f[210:211,97:102]=(120,130,140); f[217:219,112:121]=(50,74,104); irasyk('c0_breakroom',f)
-lopas('c0_breakroom~lekste',salia(f,(93,200,146,222),149),(90,200,146,224),f,thr=3); zyme('c0_breakroom~zyme1',f,300,352,'1')
-b=scena('c0_under'); lopas('c0_under~saga',kopija(b,(380,250,434,298),-6,48),(380,248,434,298),b,thr=4); zyme('c0_under~zyme2',b,176,326,'2')
+vieta('c0_breakroom~lekste',VT.lekste(f),f); zyme('c0_breakroom~zyme1',f,300,352,'1')
+b=scena('c0_under'); vieta('c0_under~saga',VT.saga(b),b); zyme('c0_under~zyme2',b,176,326,'2')
 # ——— 1 byla ———
 b=scena('c1_room2'); r=pastel(b,[(398,352),(424,345),(432,355),(405,363)],(150,170,182)); r=pastel(r,[(398,352),(412,348),(419,359),(405,363)],(118,136,148)); cv2.line(r,(410,349),(417,360),(84,98,108),1); lopas('c1_room2~rastelis',r,(392,340,438,368),b,thr=5); zyme('c1_room2~zyme1',b,212,342,'1')
 b=scena('c1_room3'); q=scena('c1_room3_b'); lopas('c1_room3~diplomatas',q,(384,196,590,366),b,pl=[(384,300),(392,284),(452,262),(480,196),(584,222),(552,356),(400,364)])
@@ -80,13 +87,13 @@ lopas('c1_room3_b~skiautes',s,(280,354,334,382),b,thr=5)
 b=scena('c1_stage_b'); g=gen('scena',b); m=np.zeros((H,W),np.float32); m[205:330,505:660]=1; m=cv2.GaussianBlur(m,(0,0),3)[...,None]; irasyk('c1_stage_b',(b*(1-m)+g*m).round().astype(np.uint8))
 b=scena('c1_crate_close'); irasyk('c1_crate_tuscia',gen('deze',b))
 b=scena('c1_lobby'); g=gen('krepsys',b); m=np.zeros((H,W),np.float32); cv2.fillPoly(m,[np.array([(322,338),(338,322),(374,322),(388,344),(388,383),(324,383)])],1.); m=cv2.GaussianBlur(m,(0,0),1.6)[...,None]; irasyk('c1_lobby',(b*(1-m)+g*m).round().astype(np.uint8))
-for k in variantai('c1_yard')+['c1_yard_b']: b=scena(k); lopas(k+'~nuorukos',kopija(b,(604,341,652,366),-60,8),(602,339,654,368),b,thr=3)
+for k in variantai('c1_yard')+['c1_yard_b']: b=scena(k); tuscia(k+'~nuorukos') if 'naktis_slapia' in k else vieta(k+'~nuorukos',VT.nuorukos(b,k),b)
 # ——— 2 byla ———
 b=scena('c2_flat'); g=gen('uzrasai',b); lopas('c2_flat~uzrasai',g,(416,274,506,320),b); t=b.copy(); t[172:201,331:338]=(t[172:201,331:338]*.16).astype(np.uint8); lopas('c2_flat~knyga',t,(326,168,344,206),b,thr=5)
 b=scena('c2_office'); g=gen('masinele',b); m=np.zeros((H,W),np.float32); m[196:276,88:196]=1; m=cv2.GaussianBlur(m,(0,0),2.2)[...,None]; n=(b*(1-m)+g*m).round().astype(np.uint8); irasyk('c2_office',n); q=gabalas(n,[(112,216),(158,216),(156,229),(120,229)],0,-28,.7,False,False); q=gabalas(q,[(112,203),(150,203),(156,217),(116,217)],0,-16,.7,False,False); m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array([(113,204),(148,204),(156,226),(124,227)])],255); m=cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3),np.uint8)),(0,0),.7)[...,None]/255.; q=(n*(1-m)+q*m).round().astype(np.uint8); lopas('c2_office~lapas',q,(108,200,162,231),n,thr=5)
 b=scena('c2_archive'); lopas('c2_archive~zurnalas',gen('zurnalas',b),(424,284,590,352),b)
 for k in variantai('c2_lake'):
-    b=scena(k); lopas(k+'~salikas',gabalas(b,[(229,270),(244,257),(260,248),(286,248),(289,263),(268,271),(240,277)],56,16),(226,246,292,278),b,thr=4); L=np.clip(b[300:340,300:350].mean()/150,.35,1.1); s=b.copy(); rng=np.random.default_rng(5)
+    b=scena(k); vieta(k+'~salikas',VT.salikas(b,k[7:],scena('c2_lake')),b); L=np.clip(b[300:340,300:350].mean()/150,.35,1.1); s=b.copy(); rng=np.random.default_rng(5)
     for i in range(13): x,y=int(rng.integers(306,342)),int(rng.integers(312,330)); s[y:y+3,x:x+5]=np.clip(np.float32([[210,214,206],[168,150,128],[226,226,222]][i%3])*L*1.05,0,255); s[y+3:y+4,x+1:x+6]=(s[y+3:y+4,x+1:x+6]*.6).astype(np.uint8)
     lopas(k+'~skiautes',s,(300,308,352,336),b,thr=5)
     p=b.copy(); path=[(392,322),(378,316),(362,312),(346,307),(330,303),(314,300),(300,296)]
@@ -98,14 +105,14 @@ b0=scena('c3_garden'); g0=gen('kanistras',b0)
 for k in variantai('c3_garden'):
     b=scena(k); PK=[(164,290),(170,250),(198,234),(248,234),(276,254),(282,300),(302,348),(252,366),(196,374),(170,332)]
     if k=='c3_garden': n=g0
-    else: n=rastas(b,[(p[0]+(3 if p[0]>240 else -3),p[1]) for p in PK],0,2.2 if 'slapia' in k else 1.2)
-    lopas(k+'~kanistras',n,(160,230,304,378),b,pl=PK)
+    if k=='c3_garden': lopas(k+'~kanistras',n,(160,230,304,378),b,pl=PK); q=np.zeros((H,W),np.uint8); cv2.fillPoly(q,[np.array(PK)],255); a_=(cv2.GaussianBlur(q,(0,0),1.1)/255.)[...,None]; tuscias=(b0*(1-a_)+g0*a_).round().astype(np.uint8)
+    else: vieta(k+'~kanistras',VT.kanistras(b,k[9:],b0,tuscias),b)
     s=b.copy(); L=np.clip(b[340:360,470:500].mean()/200,.62,1); s=pastel(s,[(468,346),(480,341),(484,348),(472,352)],np.float32([150,166,176])*L); lopas(k+'~skiautes',s,(462,336,490,356),b,thr=4); zyme(k+'~zyme1',b,556,300,'1')
-b=scena('c3_shed_in'); lopas('c3_shed_in~pirstines',rastas(b,[(447,319),(470,314),(498,315),(520,320),(546,322),(554,334),(546,350),(500,357),(476,348),(452,338)],84,2),(440,308,560,362),b,thr=4)
+b=scena('c3_shed_in'); vieta('c3_shed_in~pirstines',VT.pirstines(b),b)
 b=scena('c3_living_burnt'); zyme('c3_living_burnt~zyme4',b,92,184,'4')
 b=scena('c3_devoffice'); s=pastel(b,[(440,262),(468,256),(480,268),(450,275)],(30,50,70)); s=pastel(s,[(442,261),(467,256),(477,266),(451,272)],(42,66,90)); s=pastel(s,[(447,262),(466,258),(472,264),(452,269)],(92,112,122)); lopas('c3_devoffice~sutartis',s,(436,252,484,278),b,thr=5)
 # ——— 4 byla ———
-b=scena('c4_notary'); lopas('c4_notary~tabletes',trink(b,[(282,264),(300,258),(314,260),(312,268),(292,272)],4),(278,254,318,276),b,thr=4); lopas('c4_notary~stalcius',gen('notaras_atv',b),(320,250,420,340),b)
-b=scena('c4_notary_b'); lopas('c4_notary_b~tabletes',trink(b,[(284,264),(300,258),(314,260),(312,268),(292,272)],4),(280,254,318,276),b,thr=3); lopas('c4_notary_b~stalcius',gen('notaras_uzd',b),(320,286,420,366),b,thr=9)
-b=scena('c4_home'); lopas('c4_home~laiskai',rastas(rastas(b,[(388,246),(446,246),(446,257),(388,257)],0),[(388,256),(446,256),(446,275),(388,275)],-3),(388,244,448,278),b,thr=4)
+b=scena('c4_notary'); vieta('c4_notary~tabletes',VT.tabl(b),b); lopas('c4_notary~stalcius',gen('notaras_atv',b),(320,250,420,340),b)
+b=scena('c4_notary_b'); vieta('c4_notary_b~tabletes',VT.tabl(b),b); lopas('c4_notary_b~stalcius',gen('notaras_uzd',b),(320,286,420,366),b,thr=9)
+b=scena('c4_home'); vieta('c4_home~laiskai',VT.laiskai(b),b)
 open(Z+'detales.js','w').write('/* sugeneruota tools/detales.py */\nGAME.ov = '+json.dumps(OUT,ensure_ascii=False)+';\n'); print(len(OUT),'lopų',sum(os.path.getsize(f) for f in glob.glob(O+'*'))//1024,'KB')
