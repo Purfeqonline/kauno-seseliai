@@ -3,6 +3,7 @@
 
 Naudojimas:  python3 tools/tempo.py            – apdoroja visus naujus zaidimas/snd/v_*.mp3
              python3 tools/tempo.py --check    – tik parodo, kiek sutrumpėtų
+             python3 tools/tempo.py --greiti   – detektyvo eilutės vietose (tools/tempo-greiti.json) iš originalų perdaromos gyviau
 Originalai saugomi tools/dev/voice_orig/ (git'e ignoruojami). Jau apdoroti failai pažymimi tools/tempo-done.json,
 todėl paleidus dar kartą tie patys failai antrą kartą nebegreitinami.
 """
@@ -19,6 +20,9 @@ KEEP_PAUSE = 0.30     # … sutrumpinamos iki 0,30 s
 EDGE = 0.05           # tyla pradžioje – iki 0,05 s
 AF = (f'silenceremove=start_periods=1:start_threshold=-45dB:start_silence={EDGE}:'
       f'stop_periods=-1:stop_duration={LONG_PAUSE}:stop_threshold=-45dB:stop_silence={KEEP_PAUSE},atempo={TEMPO}')
+
+GREITI = os.path.join(ROOT, 'tools', 'tempo-greiti.json')  # detektyvo eilutės tiriant vietas; įvadai ir pabaigos lieka ramūs
+GT, GL, GK = 1.145, 0.27, 0.24                             # tempas nuo originalo, ilga pauzė, kiek jos lieka
 
 def dur(p):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout or 0)
@@ -42,7 +46,28 @@ def one(name, done, check):
     os.remove(tmp)
     return name, None, a, b
 
+def greitas(name, done):
+    src, orig = os.path.join(SND, name), os.path.join(ORIG, name)
+    t = GT if os.path.exists(orig) else GT / TEMPO  # be originalo – nuo jau pagreitinto įrašo
+    if not os.path.exists(orig): os.makedirs(ORIG, exist_ok=True); orig = src
+    tmp = os.path.join('/tmp', 'greit_' + name); a = dur(src)
+    af = (f'silenceremove=start_periods=1:start_threshold=-45dB:start_silence={EDGE}:'
+          f'stop_periods=-1:stop_duration={GL}:stop_threshold=-45dB:stop_silence={GK},atempo={t:.4f}')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', orig, '-af', af, '-c:a', 'libmp3lame', '-q:a', '4', tmp], check=True)
+    b = dur(tmp); shutil.move(tmp, src); done[name] = md5(src)
+    return name, a, b
+
 if __name__ == '__main__':
+    if '--greiti' in sys.argv:
+        done = json.load(open(DONE)); L = json.load(open(GREITI)); zym = done.setdefault('_greiti', {})
+        L = [n for n in L if zym.get(n) != md5(os.path.join(SND, n))]
+        with ThreadPoolExecutor(2) as ex: res = list(ex.map(lambda n: greitas(n, done), L))
+        for n, _, _ in res: zym[n] = done[n]
+        json.dump(done, open(DONE, 'w'), indent=0, sort_keys=True)
+        ta, tb = sum(r[1] for r in res), sum(r[2] for r in res)
+        print(f'Gyviau: {len(res)} įrašų · {ta:.0f} s → {tb:.0f} s ({(1 - tb / ta) * 100 if ta else 0:.1f} % trumpiau)')
+        for r in sorted(res, key=lambda r: r[2] / r[1])[:3] + sorted(res, key=lambda r: -r[2] / r[1])[:3]: print(r)
+        sys.exit()
     check = '--check' in sys.argv
     done = json.load(open(DONE)) if os.path.exists(DONE) else {}
     names = sorted(n for n in os.listdir(SND) if n.startswith('v_') and n.endswith('.mp3'))
