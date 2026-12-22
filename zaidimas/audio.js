@@ -63,7 +63,7 @@
     vCache.set(url, p); if (vCache.size > 40) vCache.delete(vCache.keys().next().value);
     return p;
   }
-  function voiceStop() { vSeq++; if (vSrc) { try { vSrc.stop(); } catch (e) { /* */ } vSrc = null; } }
+  function voiceStop() { vSeq++; if (vSrc) { try { vSrc.stop(); } catch (e) { /* */ } vSrc = null; } rdGain(); }
   function voice(url, vol) {
     voiceStop(); const my = vSeq;
     if (!init()) return Promise.reject(new Error('nėra WebAudio'));
@@ -71,11 +71,41 @@
     return vLoad(url).then((b) => {
       if (my !== vSeq) return 'praleista';
       const s = st.ctx.createBufferSource(); s.buffer = b; const g = st.ctx.createGain(); g.gain.value = vol;
-      s.connect(g); g.connect(st.ctx.destination); s.start(); vSrc = s; s.onended = () => { if (vSrc === s) vSrc = null; };
+      s.connect(g); g.connect(st.ctx.destination); s.start(); vSrc = s; rdGain(); s.onended = () => { if (vSrc === s) { vSrc = null; rdGain(); } };
       return st.ctx.state;
     });
   }
 
+  /* --- kabineto radijas: eilę sudaro žaidimas (next() grąžina { n: failas, at: nuo kurios sekundės }), garsas – kaip iš seno „VEF“;
+     kai kas nors kalba, radijas pats pritilsta --- */
+  const rd = { next: null, vol: 0.5, src: null, g: null, inp: null, tok: 0, t: null };
+  function rdGain() { if (!rd.g) return; const v = rd.next ? rd.vol * (vSrc ? 0.22 : 1) * Math.min(1.2, st.vol.amb / 0.55) : 0; rd.g.gain.setTargetAtTime(v, st.ctx.currentTime, vSrc ? 0.12 : 0.45); }
+  function rdChain() {
+    if (rd.g) return; const x = st.ctx; rd.inp = x.createGain();
+    const hp = x.createBiquadFilter(), pk = x.createBiquadFilter(), lo = x.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 230; pk.type = 'peaking'; pk.frequency.value = 1400; pk.Q.value = 0.8; pk.gain.value = 4; lo.type = 'lowpass'; lo.frequency.value = 4200;
+    rd.g = x.createGain(); rd.g.gain.value = 0; rd.inp.connect(hp); hp.connect(pk); pk.connect(lo); lo.connect(rd.g); rd.g.connect(master); rd.g.connect(conv);
+  }
+  function rdNoise(sec) { // stoties ieškojimo traškesys
+    const x = st.ctx, n = Math.floor(x.sampleRate * sec), b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.sin(i / 900)) * Math.min(1, (n - i) / (n * 0.3));
+    const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(500, x.currentTime); f.frequency.linearRampToValueAtTime(3200, x.currentTime + sec); g.gain.value = 0.35; s.connect(f); f.connect(g); g.connect(rd.inp); s.start();
+  }
+  function rdStep(noise) {
+    const tok = ++rd.tok; clearTimeout(rd.t); if (rd.src) { try { rd.src.onended = null; rd.src.stop(); } catch (e) { /* */ } rd.src = null; }
+    if (!rd.next || !st.on) return;
+    if (noise) rdNoise(0.55);
+    const it = rd.next(); if (!it) return;
+    fetch(`${base()}snd/${it.n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((ab) => new Promise((ok, no) => st.ctx.decodeAudioData(ab, ok, no))).then((b) => {
+      if (tok !== rd.tok || !rd.next) return;
+      const s = st.ctx.createBufferSource(); s.buffer = b; s.connect(rd.inp); const at = Math.min(it.at || 0, Math.max(0, b.duration - 8));
+      s.start(st.ctx.currentTime + (noise ? 0.45 : 0), at); rd.src = s; s.onended = () => { if (tok === rd.tok) rd.t = setTimeout(() => rdStep(false), 500 + Math.random() * 900); };
+    }).catch(() => { if (tok === rd.tok) rd.t = setTimeout(() => rdStep(false), 4000); });
+  }
+  function radio(next, vol) {
+    if (vol != null) rd.vol = vol; const was = !!rd.next; rd.next = next || null;
+    if (!st.on) return; rdChain(); rdGain();
+    if (next && !was) rdStep(false);
+    if (!next && was) { const tok = ++rd.tok; clearTimeout(rd.t); const s = rd.src; rd.src = null; if (s) { s.onended = null; setTimeout(() => { try { s.stop(); } catch (e) { /* */ } }, 1500); } void tok; }
+  }
   /* --- muzika --- */
   function fade(el, to, ms, done) {
     const from = el.volume, t0 = Date.now();
@@ -160,11 +190,12 @@
     };
     evT = setTimeout(tick, 6000 + Math.random() * 12000);
   }
-  function applyWant() { music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); if (st.want.ev) events(st.want.ev); }
+  function applyWant() { if (rd.next) { const n = rd.next; rd.next = null; radio(n); } music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); if (st.want.ev) events(st.want.ev); }
   function setVol(v) {
     Object.assign(st.vol, v || {});
     if (sfxG) { sfxG.gain.value = st.vol.sfx; ambG.gain.cancelScheduledValues(st.ctx.currentTime); ambG.gain.value = st.vol.amb * AMBK; }
+    rdGain();
     if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel);
   }
-  window.AUDIO = { preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+  window.AUDIO = { preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, radio, radioNext: () => rdStep(true), get radioOn() { return !!(rd.next && rd.src); }, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();

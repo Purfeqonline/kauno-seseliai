@@ -52,14 +52,50 @@
       return L.map((x) => { const [n, v] = x.split('*'); const g = Math.round((parseFloat(v) || 1) * k * 100) / 100; return g >= 0.15 ? (g === 1 ? n : n + '*' + g) : null; }).filter(Boolean);
     } catch (e) { return []; }
   }
+  // ---- komisariato radijas: viskas iš tools/prompts/radijas.py. Kas jau girdėta, kartojama tik tada, kai baigiasi nauji įrašai (S.rdSeen – per visą sezoną) ----
+  const rdHere = (l) => !!(l && l.id === 'hq' && S.radio !== false && GAME.radio);
+  let rdQ = [], rdNow = null, rdN = 0;
+  function rdOk(c) {
+    if (!c) return true; const t = CS && clk() ? now() : 720, h = Math.floor((t % 1440) / 60);
+    if (c.c && !(CUR && c.c.includes(+CUR.id.slice(1)))) return false;
+    if (c.d != null && Math.floor(t / 1440) !== c.d) return false;
+    if (c.h && !((h >= c.h[0] && h < c.h[1]) || (h + 24 >= c.h[0] && h + 24 < c.h[1]))) return false;
+    if (c.w && !c.w.includes(wxAt(t).s)) return false;
+    return true;
+  }
+  function rdPick(keys) {
+    if (!keys.length) return null; S.rdSeen = S.rdSeen || [];
+    let un = keys.filter((k) => !S.rdSeen.includes(k));
+    if (!un.length) { const old = S.rdSeen.filter((k) => keys.includes(k)); const drop = old.slice(0, Math.ceil(old.length / 2)); S.rdSeen = S.rdSeen.filter((k) => !drop.includes(k)); un = drop; } // išgirsta viskas – grįžta seniausiai girdėti
+    const k = un[Math.floor(Math.random() * un.length)]; S.rdSeen = S.rdSeen.filter((x) => x !== k).concat(k); return k;
+  }
+  function rdNext() {
+    const G = GAME.radio, T = G.talk; let k = rdQ.shift(), song = false; const last = rdNow && rdNow.k;
+    if (!k) {
+      const talk = Object.keys(T).filter((x) => rdOk(T[x][2]) && x[0] !== (last || '-')[0]);
+      const sng = (f) => { song = true; return rdPick(Object.keys(G.songs).filter((x) => (!f || G.songs[x] === f) && !(last && G.songs[last] === G.songs[x]))); };
+      if (!last) k = Math.random() < 0.6 ? sng() : rdPick(talk); // įėjus radijas jau groja – dažnai nuo dainos vidurio
+      else if (last === 'g06') k = sng(2);
+      else if (last[0] === 'g' || last === 'd02' || last === 'd04' || last === 'd08' || rdN >= 2 + Math.floor(Math.random() * 2)) k = sng();
+      else { const own = talk.filter((x) => 'wk'.includes(x[0]) && !(S.rdSeen || []).includes(x)); k = rdPick(own.length && Math.random() < 0.4 ? own : rdN ? talk.filter((x) => x[0] !== 's') : talk); }
+    }
+    if (!k) return null;
+    const isSong = !!G.songs[k]; rdN = isSong ? 0 : rdN + 1; const first = !last;
+    rdNow = { k, t: isSong ? '' : (T[k] || [])[1] || '' }; save();
+    const m = document.getElementById('mono'); if (m && m.dataset.rd) rdText();
+    return { n: T[k] ? 'rx_' + k : k, at: isSong && first && song ? 6 + Math.random() * 24 : 0 };
+  }
+  function rdText() { const tx = document.getElementById('monotx'); if (!tx || (rdNow && rdNow.k.startsWith('rd_'))) return; if (typing) finishTyping(); tx.textContent = S.radio === false ? 'Radijas tyli.' : rdNow && rdNow.t ? `„${rdNow.t}“` : '♪ Radijas groja muziką.'; }
+  const rdBtns = () => (S.radio === false ? '<div class="row"><button class="btn sm ghost" data-a="rdOn">Įjungti radiją</button></div>' : `<div class="row"><button class="btn sm ghost" data-a="rdSkip">Sukti toliau</button><button class="btn sm ghost" data-a="rdLoud">${S.rdLoud ? 'Tyliau' : 'Garsiau'}</button><button class="btn sm ghost" data-a="rdOff">Išjungti</button></div>`);
+  function rdPanel(text) { mono(text || (S.radio === false ? 'Radijas tyli.' : rdNow && rdNow.t ? `„${rdNow.t}“` : '♪ Radijas groja muziką.'), rdBtns(), '', null); const m = document.getElementById('mono'); if (m) m.dataset.rd = '1'; }
   const AUD = {
     last: null,
-    set(music, amb, room, o) { o = o || {}; if (CUR && CS && clk()) amb = (amb || []).filter((a) => a !== 'rain').concat(o.ev && !o.ev.length ? [] : wxAmb(room)); if (music !== undefined && !o.mood) { clearTimeout(moodT); AUD.last = null; } try { if (window.AUDIO) { if (music !== undefined) window.AUDIO.music(music, o.rel); window.AUDIO.amb(amb || [], { swell: o.swell }); window.AUDIO.room(room || 'none'); if (window.AUDIO.events) window.AUDIO.events(o.ev || evFor(amb)); } } catch (e) { /* be garso */ } },
+    set(music, amb, room, o) { o = o || {}; if (CUR && CS && clk()) amb = (amb || []).filter((a) => a !== 'rain').concat(o.ev && !o.ev.length ? [] : wxAmb(room)); if (music !== undefined && !o.mood) { clearTimeout(moodT); AUD.last = null; } try { if (window.AUDIO) { if (music !== undefined) window.AUDIO.music(music, o.rel); window.AUDIO.amb(amb || [], { swell: o.swell }); window.AUDIO.room(room || 'none'); if (window.AUDIO.events) window.AUDIO.events(o.ev || evFor(amb)); if (window.AUDIO.radio) window.AUDIO.radio(o.radio ? rdNext : null, S.rdLoud ? 0.85 : 0.42); } } catch (e) { /* be garso */ } },
     scene() {
       if (!CUR) return;
       const where = (k) => { const sw = AUD.last !== k; AUD.last = k; return sw; };
-      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
-      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
+      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); if (rdHere(l)) return AUD.set(undefined, ['hq*0.35', 'clock'], 'office', { radio: 1 }); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
+      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); if (rdHere(l)) { clearTimeout(moodT); AUD.set(null, ['hq*0.35', 'clock'], 'office', { radio: 1, mood: 1 }); return; } AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
       if (view === 'accuse') { const r = AUD.set('accuse', [], 'none', { ev: [] }); AUD.last = 'acc'; return r; }
       const sw = where('hub'); AUD.set(undefined, ['hq'], 'office', { swell: sw }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true);
     },
@@ -321,7 +357,7 @@
     <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
     <p><b>Žemėlapis.</b> Tai 1994 m. Kauno atlasas. „Visas Kaunas“ rodo miestą, padalytą į lapus: skaičius ant lapo – kiek ten atrakintų vietų, raudonas taškelis – atsirado nauja. Į gretimus lapus einama rodyklėmis ekrano kraštuose.</p>
     <p><b>Kabinetas.</b> VPK galima užsukti bet kada: laikas ten nebėga. Apsidairykite, išgerkite arbatos, pasikalbėkite su Stase.</p>
-    <p><b>Dviese telefone.</b> Atidarykite programėlę abiejuose telefonuose ir pasirinkite vaidmenis: Stebėtojas mato žmogaus elgesį, Kriminalistas – rankas ir daiktus. Kiekvienas mato tik savo pastebėjimą – papasakokite kitam.</p>
+    <p><b>Telefonas.</b> Pakanka vieno. Atidarytas ant stalo jis tampa bendra užrašų knygele: užėjus pas žmogų ar į naują vietą parodo, ką pastebėjote. Žaisti galima ir visai be telefono.</p>
     <p><b>Vakaro pabaiga.</b> Skiltyje „Byla“ spauskite „Baigiam šiandien“. Kitą kartą žaidimas primins, kur sustojote.</p>
     <p><b>Kaunas.</b> Važiuojant į naują vietą trumpai parodoma kelionė troleibusu ar taksi ir pastatas iš lauko – bet kuriuo pulto mygtuku ją galima praleisti, o Nustatymuose – išjungti. Veikėjai kalba balsu; balsų garsumą galima keisti Nustatymuose.</p>
     <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau.</p>
@@ -373,7 +409,7 @@
     <div class="pad scroll setp"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:22px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
     <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka'], ['voice', 'Balsai']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
     <div class="lbl" style="margin-top:22px">Žaidimas</div>
-    <div class="row" style="flex-wrap:wrap;gap:14px"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button><button class="btn ${S.mv !== false ? 'pri' : ''}" data-a="mvT">Detektyvo mintys balsu: ${S.mv !== false ? 'taip' : 'ne'}</button><button class="btn ${S.readMode !== false ? 'pri' : ''}" data-a="rdT">Skaitymo režimas: ${S.readMode !== false ? 'taip' : 'ne'}</button><button class="btn ${S.duo !== false ? 'pri' : ''}" data-a="duoT">Vaidmenys telefone: ${S.duo !== false ? 'taip' : 'ne'}</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:14px"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button><button class="btn ${S.mv !== false ? 'pri' : ''}" data-a="mvT">Detektyvo mintys balsu: ${S.mv !== false ? 'taip' : 'ne'}</button><button class="btn ${S.readMode !== false ? 'pri' : ''}" data-a="rdT">Skaitymo režimas: ${S.readMode !== false ? 'taip' : 'ne'}</button><button class="btn ${S.duo !== false ? 'pri' : ''}" data-a="duoT">Pastabos telefone: ${S.duo !== false ? 'taip' : 'ne'}</button></div>
     <div class="lbl" style="margin-top:22px">Progresas</div><p class="dim" style="font-size:24px;margin:6px 0 14px">Atsarginė kopija: ${esc(cloudText())}</p><button class="btn" data-a="cloudFind" style="margin-right:16px">Atkurti iš kopijos</button><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
   }
 
@@ -488,7 +524,7 @@
     CS.dots[view] = 0;
     const f = { byla: vByla, map: vMap, people: vPeople, items: vItems, envs: vEnvs, notes: vNotes, board: vBoard, term: vTerm, accuse: vAccuse }[view];
     const hb = document.getElementById('hub');
-    if (hb) hb.dataset.mode = sub ? 'scene' : view === 'map' ? 'map' : 'desk';
+    if (hb) hb.dataset.mode = sub ? 'scene' : view === 'map' ? 'map' : 'desk'; if (hb) hb.dataset.talk = sub && sub.type === 'talk' ? '1' : '';
     if (sub && sub.type === 'loc') v.innerHTML = vLoc(sub.id);
     else if (sub && sub.type === 'talk') { v.innerHTML = vTalk(sub.id); talkRender(); }
     else v.innerHTML = f();
@@ -587,9 +623,14 @@
   let glintT = null;        // atsitiktinis daiktų sublizgėjimas
   let lookCd = 0;
   const isLight = () => hold && (CUR.items[hold] || {}).light;
-  function figHtml(p, r, cls, delay) {
+  // žmogus įtapytas į sceną (tools/zmones.py): savo mastelis, šviesa, šešėlis, o priekyje stovintys baldai jį uždengia
+  const ZS = 1920 / 344, zb = ([x, y, w, h]) => `left:${(x * ZS).toFixed(1)}px;top:${(y * 5.625).toFixed(1)}px;width:${(w * ZS).toFixed(1)}px;height:${(h * 5.625).toFixed(1)}px`;
+  function figHtml(p, r, cls, delay, img) {
+    const i = r.i != null ? r.i : (p.at || []).indexOf(r); const k = `${img}~${p.id}${i}`, z = (GAME.zm || {})[k];
+    const src = (n) => `${ART.base}img/z/${encodeURIComponent(n)}.png`, dl = delay ? `;animation-delay:${delay}ms` : '';
+    if (z && z[0]) return `${z[1] ? `<img class="figs ${cls || ''}" style="${zb(z[1])}${dl}" src="${src(k + '~s')}" alt="">` : ''}<button class="fig zm ${cls || ''}" style="${zb(z[0])};z-index:${71 + Math.round((r.y || 500) / 40)}${dl}" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${src(k)}" alt=""><span class="nm">${esc(p.name)}</span></button>`;
     const h = Math.round(344 * (r.s || 1) * SY);
-    return `<button class="fig ${r.flip ? 'flip' : ''} ${cls || ''}" style="left:${Math.round(r.x * SX)}px;top:${Math.round(r.y * SY)}px;height:${h}px;z-index:${3 + Math.round(r.y / 10)}${delay ? `;animation-delay:${delay}ms` : ''}" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${ART.base}img/f/${p.id}.png" alt=""><span class="nm">${esc(p.name)}</span></button>`;
+    return `<button class="fig ${r.flip ? 'flip' : ''} ${cls || ''}" style="left:${Math.round(r.x * SX)}px;top:${Math.round(r.y * SY)}px;height:${h}px;z-index:${3 + Math.round(r.y / 10)}${dl}" data-a="talk" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${ART.base}img/f/${p.id}.png" alt=""><span class="nm">${esc(p.name)}</span></button>`;
   }
   // priekinio plano sluoksniai (pvz. stalas), kad žmogus stovėtų UŽ jo: tas pats vaizdas, apkarpytas daugiakampiu
   function fgHtml(l, img) {
@@ -603,14 +644,14 @@
     const prev = CS.seen[l.id]; const now = {};
     let h = '', moved = false, d = 0;
     for (const [p, r] of figs) {
-      now[p.id] = [r.x, r.y, r.s || 1, r.flip ? 1 : 0];
+      now[p.id] = [r.x, r.y, r.s || 1, r.flip ? 1 : 0, (p.at || []).indexOf(r)];
       const isNew = prev && !prev[p.id];
       if (isNew) { moved = true; d += 250; }
-      h += figHtml(p, r, isNew ? 'fin' : '', isNew ? d : 0);
+      h += figHtml(p, r, isNew ? 'fin' : '', isNew ? d : 0, img);
     }
-    if (prev) for (const pid in prev) if (!now[pid]) { const p = CUR._p[pid]; if (!p) continue; const [x, y, sc, fl] = prev[pid]; moved = true; h += figHtml(p, { x, y, s: sc, flip: fl }, 'fout'); }
+    if (prev) for (const pid in prev) if (!now[pid]) { const p = CUR._p[pid]; if (!p) continue; const [x, y, sc, fl, ix] = prev[pid]; moved = true; h += figHtml(p, { x, y, s: sc, flip: fl, i: ix == null ? -1 : ix }, 'fout', 0, img); }
     CS.seen[l.id] = now;
-    h += fgHtml(l, img);
+    if (!GAME.zm) h += fgHtml(l, img);
     h += sp.map((s) => { const r = Math.round((s.r || 50) * SX * 2); return `<button class="hot2" style="left:${Math.round(s.x * SX)}px;top:${Math.round(s.y * SY)}px;width:${r}px;height:${r}px" data-a="spot" data-v="${s.id}" aria-label="${esc(s.label)}"><i class="gl"></i><span class="nm">${esc(s.label)}</span></button>`; }).join('');
     return { h, moved };
   }
@@ -627,7 +668,7 @@
     const L = sceneLayer(l);
     const back = l.parent ? `<button class="btn sm" data-a="loc" data-v="${l.parent}">◂ Atgal</button>` : `<button class="btn sm" data-a="tab" data-v="map">◂ Žemėlapis</button>`;
     if (L.moved) setTimeout(() => { const sc = document.querySelector('.locfs .scn'); if (sc) { sc.classList.remove('refocus'); void sc.offsetWidth; sc.classList.add('refocus'); } SND.play('steps', { vol: 0.6 }); }, 60);
-    const skyC = clk() && l.room === 'out' && !l.parent ? ` li-${lightAt(now())} sky-${wxAt(now()).sky || 'clear'}${img && img.indexOf('@') > 0 ? ' hasvar' : ''}` : '';
+    const skyC = clk() && l.room === 'out' && !l.parent ? ` li-${lightAt(now())} sky-${wxAt(now()).sky || 'clear'}${img && (img.indexOf('@') > 0 || (((GAME.assets || {}).svar || new Set()).has(img.replace(/_b$/, '') + '@diena') && lightAt(now()) !== 'diena')) ? ' hasvar' : ''}` : '';
     return `<div class="locfs s2${skyC} ${l.dark ? 'dark' : ''} ${isLight() ? 'lit' : ''} ${hold ? 'holding' : ''}" id="locfs"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}</div><div class="vig"></div>${(() => { const w = wxOf(); return w && w.k && l.room === 'out' && !l.parent ? `<canvas class="wx" data-k="${w.k}" width="960" height="540"></canvas>` : ''; })()}
       <button class="look" data-a="look" tabindex="-1" aria-hidden="true"></button><div class="slayer" id="slayer">${L.h}</div><div class="darkov"></div>
       <div class="lctl">${back}<button class="btn sm" data-a="lookAround">Apsidairyti</button></div><div class="lname2">${esc(l.name)}</div>
@@ -644,6 +685,7 @@
   // detektyvo mintys apačioje: be fono, balti rašomi žodžiai
   function mono(text, acts, who, vt) {
     const tx = document.getElementById('monotx'); if (!tx) return;
+    delete document.getElementById('mono').dataset.rd;
     if (S.mv !== false && vt !== null) voice('linas', vt || text); else voiceStop();
     document.getElementById('monowho').textContent = who === '' ? '' : (who || 'Tu:');
     const ac = document.getElementById('monoacts'); ac.innerHTML = '';
@@ -714,7 +756,7 @@
     CS.flags['ext:' + e[0]] = 1;
     try { SND.play(snd, { vol: 0.8 }); } catch (er) { /* */ }
     // automobilio / troleibuso radijas: 1994 m. žinių nuotrupos ir to meto muzika
-    if (Math.random() < 0.75) { const R = RADIO.filter((r) => r !== S.rdLast); const r = R[Math.floor(Math.random() * R.length)]; S.rdLast = r; setTimeout(() => { if (trvT) SND.play(r, { vol: 0.5 }); }, 700); }
+    if (Math.random() < 0.75) { const T = (GAME.radio || { talk: {} }).talk, L0 = Array.isArray(S.rdLast) ? S.rdLast : []; const R = RADIO.concat(Object.keys(T).filter((k) => T[k][3] <= 6.6 && rdOk(T[k][2])).map((k) => 'rx_' + k)).filter((r) => !L0.includes(r)); const r = R[Math.floor(Math.random() * R.length)]; S.rdLast = L0.concat(r).slice(-24); setTimeout(() => { if (trvT) SND.play(r, { vol: 0.5 }); }, 700); }
     stage.appendChild(el);
     let i = 0;
     const cs0 = CS;
@@ -757,7 +799,7 @@
     startGlint();
     checkTriggers();
   }
-  // vaidmenys dviem: televizorius išsiunčia šios scenos pastebėjimus, telefonai parodo tik savo vaidmens eilutę
+  // pastabos telefone: televizorius išsiunčia šios scenos pastebėjimus, telefonas parodo abu (arba vieną, jei žaidžiama dviem telefonais)
   let duoOff = false, duoLast = '';
   function duoSend(kind, id) {
     if (duoOff || S.duo === false || !CUR || !CUR.duo) return; const D = (CUR.duo[kind] || {})[id]; if (!D) return;
@@ -796,6 +838,10 @@
     if (first) apply(s);
     refreshScene();
     const acts = gainHtml(first ? s.give : null) + `<div class="row">${s.media ? mediaBtn(s.media) : ''}${s.zoom ? `<button class="btn sm ghost" data-a="loc" data-v="${s.zoom}">${ART.icon('magnifier')} Apžiūrėti iš arčiau</button>` : ''}</div>`;
+    if (s.radio && l.id === 'hq' && GAME.radio) { // kabineto radijas groja nuolat; paspaudus – valdymas ir tai, kas dabar sakoma
+      if (first && s.radio.startsWith('rd_') && S.radio !== false) { rdQ = [s.radio]; if (window.AUDIO && window.AUDIO.radioNext) window.AUDIO.radioNext(); }
+      rdPanel(first ? s.text : ''); save(); checkTriggers(); return;
+    }
     if (s.radio && Date.now() - lastRadio > 15000) { lastRadio = Date.now(); SND.play(s.radio, { vol: 0.75 }); }
     mono((used && s.useText ? s.useText + ' ' : '') + s.text, acts, undefined, s.radio ? null : s.text);
     if (first && !s.radio) SND.play(s.give && s.give.length ? 'item' : (s.sfx || 'paper2'));
@@ -849,8 +895,8 @@
     const p = CUR._p[pid];
     const l = sub.loc && CUR._l[sub.loc];
     const img = l ? locImg(l) : (CUR.talkBg || 'hq_board');
-    const others = l ? figsAt(l.id).filter(([q]) => q.id !== pid).map(([q, r]) => figHtml(q, r, 'still')).join('') : '';
-    return `<div class="locfs s2 talk" id="talkfs"><div class="scn">${ART.view({ img })}</div><div class="vig"></div>${others}${l ? fgHtml(l, img) : ''}<div class="tdim" data-a="next"></div>
+    const others = l ? figsAt(l.id).filter(([q]) => q.id !== pid).map(([q, r]) => figHtml(q, r, 'still', 0, img)).join('') : '';
+    return `<div class="locfs s2 talk" id="talkfs"><div class="scn">${ART.view({ img })}</div><div class="vig"></div>${others}${l && !GAME.zm ? fgHtml(l, img) : ''}<div class="tdim" data-a="next"></div>
       <div class="pt2" id="pt"></div><div class="nm2"><b>${esc(p.name)}</b><span>${esc(p.role)}${p.age ? ' · ' + p.age + ' m.' : ''}</span></div><div class="tension" id="ten"></div>
       <div class="say2" id="say" data-a="next"><div class="ml"><span class="who" id="who"></span><span class="tx" id="stx"></span></div><div class="cue hidden" id="cue"></div><div class="sayctl" id="sayctl"></div></div>
       <div class="opts2 scroll" id="opts"></div></div>`;
@@ -1769,6 +1815,10 @@
     spot: (id) => doSpot(id),
     look: (v, el) => lookEmpty(window.__lastEv),
     lookAround: () => lookAround(),
+    rdSkip: () => { if (window.AUDIO && window.AUDIO.radioNext) window.AUDIO.radioNext(); rdPanel(); },
+    rdLoud: () => { S.rdLoud = !S.rdLoud; save(); AUD.scene(); rdPanel(); },
+    rdOff: () => { S.radio = false; save(); AUD.last = null; AUD.scene(); rdPanel(); },
+    rdOn: () => { delete S.radio; save(); AUD.last = null; rdNow = null; AUD.scene(); rdPanel(); },
     hold: (id) => holdItem(id),
     talk: (pid) => { const h = hold; hold = null; if (h && !CUR.items[h].light && has('m:' + pid)) { openTalk(pid); setTimeout(() => showItem(h), 350); } else openTalk(pid); }, person: personCard, endTalk,
     vol: (v) => { const [k, d] = v.split(':'); S.vol[k] = Math.max(0, Math.min(10, S.vol[k] + +d)); save(); if (window.AUDIO) window.AUDIO.setVol({ [k]: S.vol[k] / 10 }); SND.play(k === 'music' ? 'tick' : 'paper2'); const f = document.activeElement && document.activeElement.dataset.v; settings(); if (f) { const b = stage.querySelector(`[data-v="${f}"]`); if (b && lastInput === 'key') setKF(b); } },

@@ -741,3 +741,14 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .setp{max-height:920px;overflow-y:auto;padding-bottom:30px}.setp .vrow{margin-bottom:6px}
 .hub[data-mode=map]~.toastw{left:auto;right:30px;top:216px}
 .anav-u{top:172px!important}
+
+/* žmonės, įtapyti į sceną */
+.fig.zm{transform:none;min-width:0;min-height:0}
+.fig.zm img{width:100%;height:100%;filter:none}
+.fig.zm::before{display:none}
+.fig.zm:hover img,.fig.zm:focus img,.fig.zm.kf img{filter:brightness(1.35) contrast(1.02) drop-shadow(0 0 3px rgba(227,168,73,.95)) drop-shadow(0 0 9px rgba(227,168,73,.45))}
+.fig.zm.still{filter:brightness(.6) blur(1.5px)}
+.figs{position:absolute;z-index:2;pointer-events:none!important;image-rendering:pixelated;image-rendering:crisp-edges}
+.figs.fin{animation:figSh 1.2s ease-out both}.figs.fout{animation:figSh 1.2s ease-in reverse both}.figs.still{opacity:.5}
+@keyframes figSh{from{opacity:0}to{opacity:1}}
+.hub[data-talk="1"]~.toastw{left:auto;right:40px;top:216px}

@@ -29,7 +29,8 @@ button:disabled{opacity:.5}
 .st{margin-top:10px;font-size:14px;color:var(--dim)}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
 .roles{display:flex;gap:10px}.roles button{line-height:1.25}.roles small{display:block;font-weight:400;font-size:12.5px;color:var(--dim);margin-top:3px}
 .note{margin-top:14px;padding:18px 16px;border-radius:12px;background:#ece2c8;color:#2a241b;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.nt{font:700 13px 'Courier Prime',monospace;letter-spacing:.5px;color:#7a2a22;margin-bottom:8px}.nx{font:19px/1.45 'Courier Prime',monospace;min-height:84px}.nf{font-size:12.5px;color:#7d7462;margin-top:10px}
+.nt{font:700 13px 'Courier Prime',monospace;letter-spacing:.5px;color:#7a2a22;margin-bottom:8px}.nx{font:19px/1.45 'Courier Prime',monospace;min-height:84px}.ny{margin-top:12px;padding-top:12px;border-top:1px dashed #b9ab88}#two{margin-top:14px;font-size:14px;color:var(--dim)}#two summary{cursor:pointer;color:var(--amber);padding:8px 0}
+.nf{font-size:12.5px;color:#7d7462;margin-top:10px}
 .note.in{animation:nin .6s ease-out}@keyframes nin{from{transform:translateY(14px) rotate(-.6deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.note.in{animation:none}}
 .ico{width:64px;height:64px;border-radius:14px;image-rendering:pixelated;float:right;margin-left:12px}
@@ -42,11 +43,14 @@ button:disabled{opacity:.5}
   <div class="sub">Detektyvo telefonas</div>
 
   <div class="card" id="duo">
-    <b>Vaidmuo šį vakarą</b>
-    <span id="duoh">Pasirinkite po skirtingą vaidmenį. Kai televizoriuje užeisite pas žmogų ar į naują vietą, kiekvienas telefonas parodys tik savo pastebėjimą – papasakokite jį kitam.</span>
-    <div class="roles"><button id="rs" class="sec">Stebėtojas<small>veidas, balsas, garsai</small></button><button id="rk" class="sec">Kriminalistas<small>rankos, drabužiai, daiktai</small></button></div>
-    <div id="note" class="note" hidden><div class="nt" id="nt"></div><div class="nx" id="nx"></div><div class="nf" id="nf">Tai nuotaika, ne įkaltis. Pasakykite garsiai.</div></div>
-    <button id="ro" class="sec" hidden>Keisti vaidmenį</button>
+    <b>Užrašų knygelė</b>
+    <span id="duoh"></span>
+    <div id="note" class="note"><div class="nt" id="nt"></div><div class="nx" id="nx"></div><div class="nx ny" id="ny" hidden></div><div class="nf" id="nf">Tai nuotaika, ne įkaltis. Perskaitykite garsiai.</div></div>
+    <details id="two"><summary>Turite du telefonus?</summary>
+      <span>Nebūtina. Bet galite pasidalyti: kiekvienas telefonas rodys tik savo pastabą, ir reikės ją papasakoti kitam.</span>
+      <div class="roles"><button id="rs" class="sec">Stebėtojas<small>veidas, balsas, garsai</small></button><button id="rk" class="sec">Kriminalistas<small>rankos, drabužiai, daiktai</small></button></div>
+    </details>
+    <button id="ro" class="sec" hidden>Vėl rodyti abi pastabas</button>
   </div>
 
   <div class="card" id="install">
@@ -69,29 +73,29 @@ button:disabled{opacity:.5}
   <div class="card"><b>Pastaba</b>Telefonas nieko nesako apie bylų sprendimus – tik praneša, kad žaidime atsirado naujas įkaltis.</div>
 </main>
 <script>
-// Vaidmenys dviem: televizorius išsiunčia scenos pastebėjimus, šis telefonas rodo tik savo vaidmens eilutę
+// Užrašų knygelė: televizorius išsiunčia scenos pastebėjimus. Vienas telefonas rodo abu, du telefonai – kiekvienas savo.
 (function () {
   var $ = function (i) { return document.getElementById(i); };
-  var role = null, ts = -1, t0 = Date.now(), timer = null, off = false;
-  try { role = localStorage.getItem('ks_role'); } catch (e) {}
+  var role = 'a', ts = -1, t0 = Date.now(), timer = null, off = false;
+  try { var r0 = localStorage.getItem('ks_role'); if (r0 === 's' || r0 === 'k') role = r0; } catch (e) {}
+  function set(t, x, y) { $('nt').textContent = t; $('nx').textContent = x; $('ny').textContent = y || ''; $('ny').hidden = !y; }
   function ui() {
-    var on = role === 's' || role === 'k';
-    document.querySelector('.roles').style.display = on ? 'none' : 'flex'; $('note').hidden = !on; $('ro').hidden = !on;
-    $('duoh').textContent = on ? 'Jūs – ' + (role === 's' ? 'Stebėtojas: matote, kaip žmogus elgiasi, ir girdite aplinką.' : 'Kriminalistas: matote rankas, drabužius ir daiktus.') : 'Pasirinkite po skirtingą vaidmenį. Kai televizoriuje užeisite pas žmogų ar į naują vietą, kiekvienas telefonas parodys tik savo pastebėjimą – papasakokite jį kitam.';
-    if (on && ts < 0) { $('nt').textContent = 'LAUKIAMA'; $('nx').textContent = 'Televizoriuje užeikite pas žmogų ar į vietą – čia atsiras jūsų pastebėjimas.'; }
+    $('two').hidden = role !== 'a'; $('ro').hidden = role === 'a';
+    $('duoh').textContent = role === 'a' ? 'Pasidėkite telefoną ant stalo tarp savęs. Kai televizoriuje užeisite pas žmogų ar į naują vietą, čia atsiras, ką pastebėjote.' : 'Jūs – ' + (role === 's' ? 'Stebėtojas: matote, kaip žmogus elgiasi, ir girdite aplinką.' : 'Kriminalistas: matote rankas, drabužius ir daiktus.');
+    if (ts < 0) set('LAUKIAMA', 'Televizoriuje užeikite pas žmogų ar į vietą.');
   }
-  function pick(r) { role = r; ts = -1; t0 = Date.now(); try { if (r) localStorage.setItem('ks_role', r); else localStorage.removeItem('ks_role'); } catch (e) {} ui(); poll(); }
+  function pick(r) { role = r; ts = -1; t0 = Date.now(); try { if (r !== 'a') localStorage.setItem('ks_role', r); else localStorage.removeItem('ks_role'); } catch (e) {} ui(); poll(); }
   function poll() {
-    clearTimeout(timer); if (!role || off || document.hidden) return;
+    clearTimeout(timer); if (off || document.hidden) return;
     fetch('/api/duo?v=' + role, { cache: 'no-store' }).then(function (r) {
-      if (r.status === 503) { off = true; $('nt').textContent = 'NEPRIEINAMA'; $('nx').textContent = 'Serverio saugykla neprijungta, todėl vaidmenys telefone neveikia. Žaisti galima ir be jų.'; return null; }
-      if (r.status === 401) { $('nx').textContent = 'Įveskite PIN: atidarykite pagrindinį puslapį ir grįžkite.'; return null; }
+      if (r.status === 503) { off = true; set('NEPRIEINAMA', 'Serverio saugykla neprijungta, todėl pastabos telefone neveikia. Žaisti galima ir be jų.'); return null; }
+      if (r.status === 401) { set('REIKIA PIN', 'Atidarykite pagrindinį puslapį, įveskite PIN ir grįžkite.'); return null; }
       return r.json();
     }).then(function (j) {
-      if (j && j.ts && j.ts !== ts && j.x && Date.now() - j.ts < 6 * 3600e3) { ts = j.ts; t0 = Date.now(); $('nt').textContent = (j.r + ' · ' + j.t).toUpperCase(); $('nx').textContent = j.x; var n = $('note'); n.classList.remove('in'); void n.offsetWidth; n.classList.add('in'); if (navigator.vibrate) navigator.vibrate(30); }
+      if (j && j.ts && j.ts !== ts && j.x && Date.now() - j.ts < 6 * 3600e3) { ts = j.ts; t0 = Date.now(); set((j.r + ' · ' + j.t).toUpperCase(), j.x, j.y); var n = $('note'); n.classList.remove('in'); void n.offsetWidth; n.classList.add('in'); if (navigator.vibrate) navigator.vibrate(30); }
     }, function () {}).then(function () { if (!off) timer = setTimeout(poll, Date.now() - t0 > 12e5 ? 15000 : 4000); });
   }
-  $('rs').onclick = function () { pick('s'); }; $('rk').onclick = function () { pick('k'); }; $('ro').onclick = function () { pick(null); };
+  $('rs').onclick = function () { pick('s'); }; $('rk').onclick = function () { pick('k'); }; $('ro').onclick = function () { pick('a'); };
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { t0 = Date.now(); poll(); } });
   ui(); poll();
 })();
