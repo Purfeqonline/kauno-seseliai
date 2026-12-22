@@ -119,7 +119,11 @@
   }
   if (GAME.applyPlus) GAME.applyPlus();
   // daiktų ikonos pagal 1994 m. (tik ekrane; bylų duomenys nesikeičia)
-  { const IC = { c0: { lekste: 'lekste', tortas: 'tortas' }, c1: { kvepalai: 'kvepalai', sms: 'atsakiklis', rasosvideo: 'kasete', salikas: 'scarfb', kadrai: 'vhs' }, c2: { telefonas: 'diplomatas', puodelis: 'puodelis' }, c3: { degalinekadrai: 'vhs' }, c4: { kadrai4: 'vhs', usb: 'kasete', kuprine: 'kuprine' } };
+  { const IC = { c0: { lekste: 'lekste', sakute: 'sakute', tortas: 'tortas', saga: 'saga' },
+      c1: { foto13: 'foto13', kvepalai: 'kvepalai', rastelis: 'rastelis', sms: 'atsakiklis', rasosvideo: 'kasete', salikas: 'scarfb', kadrai: 'vhs', foto: 'fotografo' },
+      c2: { polaroidas: 'polaroidas', uzrasai: 'uzrasai', segtukas: 'segtukas', sedyne: 'sedyne', telefonas: 'diplomatas', gpszurnalas: 'racija', taksi: 'taksi', kopijos: 'kopijos', karinosfoto: 'karina', puodelis: 'puodelis' },
+      c3: { seimosfoto: 'seimosfoto', zidinys: 'kraujas', vezes: 'vezes', sutartis: 'sutartis', kvitas3: 'degaline', lapelis118: 'lapelis', degalinekadrai: 'vhs' },
+      c4: { knygele: 'knygele', draudimas: 'polisas', saskaita: 'saskaita', kadrai4: 'vhs', usb: 'kasete', norkus_id: 'pazymejimas', koloka: 'kopijos', kuprine: 'kuprine' } };
     GAME.cases.forEach((c) => { const m = IC[c.id] || {}; for (const k in m) if (c.items[k]) c.items[k].i = m[k]; }); }
   let fresh = false; // naršyklėje progreso nebuvo – gal yra kopija serveryje
   function load() {

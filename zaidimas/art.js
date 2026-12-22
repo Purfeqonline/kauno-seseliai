@@ -723,7 +723,10 @@
     dvr: '<rect x="6" y="18" width="52" height="30" rx="3" fill="#2b2f33"/><rect x="12" y="24" width="26" height="18" fill="#3c6e5a"/><circle cx="48" cy="28" r="3" fill="#e74c3c"/><path d="M44 38h8" stroke="#888" stroke-width="3"/><path d="M18 50l-4 6M46 50l4 6" stroke="#2b2f33" stroke-width="4"/>',
   };
   ART.ICONS = Object.keys(I);
+  ART.PIX = new Set('atsakiklis badge bag book boot bottle burn camera canister cap card cigarette coin degaline diplomatas doc dvr envelope fabric flower folder foto13 fotografo glass glove gps hair karina kasete key knygele kopijos kraujas kuprine kvepalai lapelis laptop ledger lekste lighter lock magnifier map note pazymejimas pencil phone photo pills pin polaroidas polisas puodelis racija rastelis receipt ring rosin saga sakute saskaita scarf scarfb sedyne segtukas seimosfoto shoeprint snow stencil sutartis taksi ticket torch torn tortas tv uv uzrasai vezes vhs violin wallet will'.split(' '));
   ART.icon = function (name, inner) {
+    // ekrane – pikselinės ikonos (img/i, tools/ikonos.py); spaudoje ir scenose lieka vektorinės
+    if (!inner && !G.PRINT && ART.PIX.has(name)) return `<svg class="icon pix" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><image href="${ART.base}img/i/${name}.webp" x="0" y="0" width="64" height="64"/></svg>`;
     const b = I[name] || I.doc;
     const g = `<g transform="translate(3,3)" opacity=".3"><g fill="#000" stroke="#000">${b.replace(/fill="[^"]*"/g, 'fill="#000"').replace(/stroke="[^"]*"/g, 'stroke="#000"')}</g></g>${b}`;
     if (inner) return g;

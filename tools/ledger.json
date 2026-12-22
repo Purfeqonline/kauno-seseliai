@@ -14030,5 +14030,35 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797932582.2025893
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/ikonos/lapas5.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797934622.853479
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/ikonos/lapas2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797934623.796266
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/ikonos/lapas1.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797934624.179324
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/ikonos/lapas4.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797934624.4157274
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/ikonos/lapas3.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797934625.813965
  }
 ]
