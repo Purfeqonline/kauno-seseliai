@@ -50,4 +50,23 @@ def brit(fn):
     s.box(r(-20,20,-16,30),0,9,C,2); s.box(r(-16,21,12,27),5.2,9,C)
     for x in range(-14,12,5): s.box(r(x,21,x+.9,27),0,5.2,C)
     s.box(r(10,17,18,28),0,9,C,2); s.out(fn)
-karo('/tmp/mk.png'); brit('/tmp/mb.png')
+def resp(fn):  # „Respublika“ (H. Balčiūnas, nugriauta 2017): horizontalus tūris, du siauri rizalitai, langų juostos, pusapskritė įgilinta arka, ~42 m
+    s=S((-40,-86,2.0),(-1,20,19),50); F=3.15; N=13; B=(150,165,205)
+    def bands(x0,x1,y,n=N,skip=lambda k,x:False,b=0):
+        for k in range(n):
+            z=.6+k*F
+            for x in np.arange(x0+1,x1-2,4.0):
+                if not skip(k,x): s.quad([(x,y-.06,z+1),(x+3.1,y-.06,z+1),(x+3.1,y-.06,z+2.6),(x,y-.06,z+2.6)],D,D,4+b)
+    s.box(r(-34,16,34,34),0,N*F+1,C); R=10.5; cz=N*F-13
+    arch=lambda k,x: abs(x+1.5)<R+2 and .6+k*F>cz-3
+    bands(-34,-19,16); bands(-11,11,16,skip=arch); bands(19,34,16)
+    A=[(R*np.cos(t),15.8,cz+R*np.sin(t)) for t in np.linspace(0,np.pi,30)]; s.quad([(R+1.2,15.85,cz-1.2)]+[((R+1.2)*np.cos(t),15.85,cz+(R+1.2)*np.sin(t)) for t in np.linspace(0,np.pi,30)]+[(-R-1.2,15.85,cz-1.2)],(196,206,214),D,6); s.quad(A,D,D,9)
+    for x in np.arange(-R+3,R,3.0): h=(R*R-x*x)**.5; s.quad([(x,15.7,cz),(x+.5,15.7,cz),(x+.5,15.7,cz+h),(x,15.7,cz+h)],(180,190,198),D,12)
+    for a in(-19,11):
+        s.box(r(a,8,a+8,16),0,N*F+3.5,C,3); bands(a,a+8,8,14,b=5)
+    for k in range(N):
+        z=.6+k*F
+        for y in np.arange(18,32,4.0): s.quad([(-34.06,y,z+1),(-34.06,y+3,z+1),(-34.06,y+3,z+2.6),(-34.06,y,z+2.6)],D,D,4)
+        s.quad([(-19.06,9.5,z+1),(-19.06,14.5,z+1),(-19.06,14.5,z+2.6),(-19.06,9.5,z+2.6)],D,D,7); s.quad([(10.94,9.5,z+1),(10.94,14.5,z+1),(10.94,14.5,z+2.6),(10.94,9.5,z+2.6)],D,D,7)
+    s.out(fn)
+resp('/tmp/mr.png'); karo('/tmp/mk.png'); brit('/tmp/mb.png')
