@@ -449,35 +449,40 @@
     [23.2, 31.2, 'Penkios bylos. Viena žiema. Ir vienas ženklas, kurį kažkas jau matė.'],
     [33.8, 38.6, 'O kai kurios paslaptys laukia ilgiau nei žmonės.']] };
   let filmEnd = null;
-  function film(onEnd) {
+  // „Prieš…“ – trumpos įžangos be žodžių prieš skyriaus kortelę (be jokių užuominų)
+  const PRIES = ['c1', 'c2', 'c3', 'c4'];
+  const priesFilm = (id) => ({ src: 'media/pries_' + id + '.mp4', snd: 'snd/pries_' + id + '.mp3', subs: [], dark: 1 });
+  function film(onEnd, FL) {
+    const F = FL || FILM;
     voiceStop(); AUD.set(null, [], 'none'); filmEnd = onEnd || titleScreen;
-    setScreen(`<div class="film"><video id="filmv" src="${FILM.src}" poster="img/s/k_c1_intro.webp" muted playsinline preload="auto"></video><div class="fsub" id="fsub"></div>
+    setScreen(`<div class="film${F.dark ? ' dark' : ''}"><video id="filmv" src="${F.src}"${F.dark ? '' : ' poster="img/s/k_c1_intro.webp"'} muted playsinline preload="auto"></video><div class="fsub" id="fsub"></div>
       <div class="nav"><button class="btn pri" data-a="filmSkip" data-first="1">Praleisti ▸</button></div></div>`);
     const v = document.getElementById('filmv'), sb = document.getElementById('fsub');
     const vol = Math.min(1, ((S && S.vol && S.vol.voice != null ? S.vol.voice : 8) || 8) / 10);
     let started = false, last = null;
     const go = () => {
       if (started || !v.isConnected) return; started = true;
-      playVoiceUrl(FILM.snd, vol).catch(() => {});
+      playVoiceUrl(F.snd, vol).catch(() => {});
       try { v.currentTime = 0; const pr = v.play(); if (pr && pr.catch) pr.catch((e) => logErr('Įžanga: ' + (e && e.message || e))); } catch (e) { logErr('Įžanga: ' + e.message); }
     };
-    const pre = (window.AUDIO && window.AUDIO.preload) ? window.AUDIO.preload(FILM.snd).catch(() => null) : Promise.resolve();
+    const pre = (window.AUDIO && window.AUDIO.preload) ? window.AUDIO.preload(F.snd).catch(() => null) : Promise.resolve();
     const ready = new Promise((ok) => { if (v.readyState >= 3) ok(); else { v.addEventListener('canplaythrough', ok, { once: true }); setTimeout(ok, 5000); } });
     Promise.all([pre, ready]).then(go);
-    const tick = () => { if (!v.isConnected) return; const t = v.currentTime || 0; const c = FILM.subs.find((x) => t >= x[0] && t < x[1]); const tx = c ? c[2] : ''; if (tx !== last) { sb.textContent = tx; sb.classList.toggle('on', !!tx); last = tx; } requestAnimationFrame(tick); };
+    const tick = () => { if (!v.isConnected) return; const t = v.currentTime || 0; const c = F.subs.find((x) => t >= x[0] && t < x[1]); const tx = c ? c[2] : ''; if (tx !== last) { sb.textContent = tx; sb.classList.toggle('on', !!tx); last = tx; } requestAnimationFrame(tick); };
     tick();
-    v.addEventListener('ended', filmDone);
-    v.addEventListener('error', () => { logErr('Įžanga: vaizdo įrašas neatsidarė'); filmDone(); });
+    v.addEventListener('ended', () => { if (v.isConnected) filmDone(); });
+    v.addEventListener('error', () => { if (!v.isConnected) return; logErr('Įžanga: vaizdo įrašas neatsidarė'); filmDone(); });
   }
   function filmDone() { const f = filmEnd; filmEnd = null; voiceStop(); if (f) f(); }
 
   /* ---------- įvadas / epilogas ---------- */
   function cine(slides, i, onEnd, label) {
     const s = slides[i];
+    if (s.tease) { cineState = { slides, i, onEnd, label }; film(() => { AUD.set('hub', ['rain'], 'none'); cine(slides, i + 1, onEnd, label); }, priesFilm(s.tease)); return; }
     const vid = s.vid && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? `<video class="cvid" src="media/${esc(s.vid)}.mp4" ${s.img ? `poster="img/s/${esc(s.img)}.webp"` : ''} autoplay muted playsinline ${s.loop ? 'loop' : ''} preload="auto"></video>` : '';
     const art = s.card ? `<div class="chcard"><small>${esc(s.card[0])}</small><b>${esc(s.card[1])}</b>${s.card[2] ? `<span>${esc(s.card[2])}</span>` : ''}</div>` : vid || ((s.img || s.scene) ? ART.view(Object.assign({}, s.scene || {}, s.img ? { img: s.img } : {})) : (s.who ? `<div class="cinewho">${ART.face(person(s.who), s.emo || 'calm')}</div>` : ''));
     setScreen(`<div class="cine"><div class="art">${art}</div><div class="grad"></div>${s.stamp ? `<div class="stamp">${esc(s.stamp)}</div>` : ''}
-      <div class="txt" id="ctx"></div><div class="prog">${slides.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="txt" id="ctx"></div><div class="prog">${slides.map((x, k) => x.tease ? '' : `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="nav">${label === 'intro' ? '<button class="btn" data-a="skipIntro">Praleisti įvadą</button>' : (slides.length > 1 ? '<button class="btn" data-a="skipIntro">Praleisti</button>' : '')}<button class="btn pri" data-a="cineNext" data-first="1">${i === slides.length - 1 ? (label === 'intro' ? 'Pradėti tyrimą ▸' : 'Toliau ▸') : 'Toliau ▸'}</button></div></div>`);
     typeInto(document.getElementById('ctx'), s.text);
     if (s.text) voice(s.who || 'linas', s.text); else voiceStop(); // pasakotojas – Linas (jei įgarsinta)
@@ -489,6 +494,7 @@
     const out = [];
     const rec = (CUR.recap || []).filter((r) => !r.when || cond(r.when));
     if (rec.length && GAME.cases.some((c) => c.num < CUR.num && S.cases[c.id])) rec.forEach((r, k) => out.push(Object.assign({ stamp: k ? '' : 'Anksčiau…' }, r)));
+    if (PRIES.includes(CUR.id)) out.push({ tease: CUR.id });
     if (CUR.chapter) out.push({ card: [CUR.chapter.n || (CUR.test ? 'Bandomoji byla' : CUR.num + ' skyrius'), CUR.chapter.t || CUR.title, CUR.chapter.d || ''], text: CUR.chapter.text || '' });
     return out.concat(CUR.intro || []);
   }

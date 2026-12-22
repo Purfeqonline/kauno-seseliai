@@ -14277,5 +14277,121 @@
   "model": "google:4@3",
   "cost": 0.04685,
   "t": 1797935523.7229338
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c2a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937173.395245
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c1a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937174.2115185
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c4a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937174.234846
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c3a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937174.5281394
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c1b.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937185.1082168
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c4b.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937185.228331
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c2b.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937185.8672166
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/pries/c3b.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937186.5550506
+ },
+ {
+  "out": "tools/dev/pries/c1a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1797937233.240323
+ },
+ {
+  "file": "pries/c2.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "fee54aa0-bf69-4397-8aab-6ae0145afdac",
+  "t": 1797937313.7008755
+ },
+ {
+  "file": "pries/c3.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "8c6d5f57-18df-4dab-8a3e-305e30b2cb1c",
+  "t": 1797937323.449973
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/dangtis.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "487ab71b-f054-43c4-90c8-98fe7692b13b"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/ratukas.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "6fbb7766-13e1-4f5d-98c1-3e734edc79ce"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/liepsna.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "7673a3ed-21c8-4fd9-9fc7-e134b2f4c9ea"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/v2.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "5b4048ee-2b62-44d0-a3a6-42fe2a6891d5"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/v1.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "6fd04d75-794b-4289-9f07-3ae099227551"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/v3.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "488ee512-525f-4995-ab8e-2133262c05e3"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/v4.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "1b2b1328-4837-484c-84af-7ad2282b5ccf"
+ },
+ {
+  "file": "/home/claude/kauno-seseliai/tools/dev/hd94/v5.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "ab36cc6d-8a5e-42ee-865a-91b9d88baa82"
  }
 ]
