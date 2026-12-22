@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="lt"><head><meta charset="utf-8"><link rel="stylesheet" href="../../zaidimas/fonts.css"><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Vertikalių reelsų scenos: 1080×1920, scenos pikselis = 10 ekrano pikselių (vaizdai 344×192 kerpami 108×192)
+const C = document.getElementById('c'), g = C.getContext('2d'), I = {};
+const PAPER = '#efe5cc', INK = '#1d1a16', AMBER = '#e3a849', RED = '#c23a2e';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ease = (k) => 1 - Math.pow(1 - cl(k), 3);
+const load = (n, u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { I[n] = i; ok(); }; i.onerror = () => no(new Error(u)); i.src = u; });
+const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+function bg(n, o = {}) { // cx, cy – kadro vidurys paveikslėlio pikseliais, z – priartinimas
+  const im = I[n], s = 192 / im.height, z = o.z || 1, h = im.height / z, w = h * 1080 / 1920; const cx = (o.cx == null ? 172 : o.cx) / s, cy = (o.cy == null ? 96 : o.cy) / s;
+  const x = cl(cx - w / 2, 0, im.width - w), y = cl(cy - h / 2, 0, im.height - h); g.imageSmoothingEnabled = false; g.drawImage(im, x, y, w, h, 0, 0, 1080, 1920);
+}
+const tmp = document.createElement('canvas');
+function mosaic(k) { // k: 0 – dideli langeliai, 1 – aišku
+  if (k >= 1) return; const b = Math.round(mix(120, 14, k)), w = Math.ceil(1080 / b), h = Math.ceil(1920 / b); tmp.width = w; tmp.height = h; const t = tmp.getContext('2d'); t.imageSmoothingEnabled = true; t.drawImage(C, 0, 0, w, h); g.imageSmoothingEnabled = false; g.drawImage(tmp, 0, 0, w * b, h * b);
+}
+function snow(t, n = 90, a = .8) { g.fillStyle = `rgba(235,242,250,${a})`; for (let i = 0; i < n; i++) { const sp = 160 + rnd(i) * 260, s = rnd(i + 9) > .7 ? 14 : 8; const x = (rnd(i + 3) * 1200 + Math.sin(t * .8 + i) * 40 + t * 30) % 1140 - 30, y = (rnd(i + 5) * 2000 + t * sp) % 1980 - 30; g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, s, s); } }
+function vig(a = .55) { let q = g.createLinearGradient(0, 0, 0, 1920); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(.32, 'rgba(0,0,0,0)'); q.addColorStop(.6, 'rgba(0,0,0,0)'); q.addColorStop(1, `rgba(0,0,0,${a + .1})`); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); }
+function shake(t, t0, p = 16) { const k = (t - t0) / .22; return k < 0 || k > 1 ? [0, 0] : [Math.sin(k * 38) * p * (1 - k), Math.cos(k * 31) * p * (1 - k)]; }
+// popieriaus juostelė su mašinėle spausdintu tekstu – trenkiasi į ekraną
+function strip(tx, y, o = {}) {
+  const t = o.t == null ? 1 : o.t; if (t < 0) return; const size = o.size || 74, k = ease(t / .13), sc = mix(1.35, 1, k); const lines = [].concat(tx); g.save(); g.translate(o.x || 540, y); g.rotate((o.rot || 0) * Math.PI / 180); g.scale(sc, sc); g.globalAlpha = cl(t / .05);
+  g.font = `${o.font || '700'} ${size}px "${o.fam || 'Courier Prime'}"`; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  lines.forEach((l, i) => { const w = g.measureText(l).width + size * .72, h = size * 1.36, yy = i * (h + 8); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-w / 2 + 10, yy - h * .72 + 12, w, h); g.fillStyle = o.bg || PAPER; g.fillRect(-w / 2, yy - h * .72, w, h); g.fillStyle = o.fg || INK; g.fillText(l, 0, yy + size * .08); }); g.restore();
+}
+function sub(tx, y = 1330, o = {}) { // titrai: balti, storu kontūru
+  g.save(); g.textAlign = 'center'; g.font = `700 ${o.size || 66}px "IBM Plex Sans"`; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = 'rgba(0,0,0,.88)'; [].concat(tx).forEach((l, i) => { g.strokeText(l, 540, y + i * 84); g.fillStyle = o.color || '#fff'; g.fillText(l, 540, y + i * 84); }); g.restore();
+}
+function wrap(tx, max, size) { g.font = `700 ${size}px "IBM Plex Sans"`; const o = []; let l = ''; for (const w of tx.split(' ')) { if (l && g.measureText(l + ' ' + w).width > max) { o.push(l); l = w; } else l = l ? l + ' ' + w : w; } o.push(l); return o; }
+function badge(n, x, y, r = 64, on) { g.save(); g.fillStyle = on ? RED : 'rgba(8,10,12,.82)'; g.strokeStyle = PAPER; g.lineWidth = 6; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.fillStyle = PAPER; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${r * 1.05}px "Courier Prime"`; g.fillText(n, x, y + r * .08); g.restore(); }
+function bar(k, y = 1500) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(140, y, 800, 22); g.fillStyle = AMBER; g.fillRect(144, y + 4, 792 * cl(1 - k), 14); }
+function brand(t, y = 1690) { if (t < 0) return; g.save(); g.globalAlpha = cl(t / .3); g.textAlign = 'center'; g.fillStyle = PAPER; g.font = '900 60px "Playfair Display"'; g.shadowColor = '#000'; g.shadowBlur = 18; g.fillText('KAUNO ŠEŠĖLIAI', 540, y); g.restore(); }
+function flash(t, a = .8) { a *= .45; if (t > .001 && t < .12) { g.fillStyle = `rgba(255,248,230,${a * (1 - t / .12)})`; g.fillRect(0, 0, 1080, 1920); } }
+function scan(t) { g.fillStyle = 'rgba(0,0,0,.1)'; for (let y = 0; y < 1920; y += 8) g.fillRect(0, y, 1080, 3); }
+// radijas ant stalo: tikras žaidimo vaizdas, atgaivintas – šviečianti skalė, rodyklė, virpantis garsiakalbis, sniegas už lango, garai
+function radio(t, amp, dial, tune) {
+  const K = 3.6, X = (x) => (x - 75) * K, Y = (y) => (y - 20) * K, j = amp > .55 ? Math.round(Math.sin(t * 70) * 3) : 0; g.imageSmoothingEnabled = false; g.drawImage(I.stalas, 635, 140, 300, 533.4, 0, 0, 1080, 1920);
+  g.save(); g.beginPath(); g.rect(0, 0, X(83) < 0 ? 0 : X(83), Y(188)); g.rect(X(372), 0, 1080 - X(372), Y(186)); g.clip(); for (let i = 0; i < 26; i++) { const x = rnd(i) > .5 ? rnd(i + 2) * 40 : X(372) + rnd(i + 2) * 30; g.fillStyle = 'rgba(235,242,250,.85)'; g.fillRect(x, (rnd(i + 5) * 700 + t * (60 + rnd(i) * 80)) % 640, 7, 7); } g.restore();
+  g.save(); g.beginPath(); g.rect(X(131), Y(136), X(317) - X(131), Y(286) - Y(136)); g.clip(); g.drawImage(I.stalas, 635, 140, 300, 533.4, 0, j, 1080, 1920); g.restore();
+  // garsiakalbis
+  for (let y = Y(173); y < Y(231); y += 14.4) for (let x = X(150); x < X(299); x += 14.4) { if (x > X(265) && y < Y(198)) continue; const d = Math.hypot(x - 520, (y - 652) * 1.3) / 15, w = Math.sin(d * .9 - t * 24) * amp; if (w > .2) { g.fillStyle = `rgba(255,206,130,${.10 + w * .30})`; g.fillRect(x, y + j, 10.8, 10.8); } }
+  // skalė ir rodyklė
+  g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(255,170,64,${.34 + amp * .34})`; g.fillRect(X(187), Y(241) + j, X(264) - X(187), Y(262) - Y(241)); const q = g.createRadialGradient(540, 834, 20, 540, 834, 620); q.addColorStop(0, `rgba(255,164,60,${.22 + amp * .26})`); q.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1500); g.restore();
+  g.fillStyle = '#e8402c'; g.fillRect(X(190) + dial * (X(261) - X(190)), Y(242) + j, 8, Y(261) - Y(242));
+  for (const [kx, a] of [[167, .6], [280, dial * 9 + (tune ? t * 14 : 0)]]) { g.save(); g.translate(X(kx), Y(252.5) + j); g.rotate(a); g.fillStyle = '#2a1c10'; g.fillRect(-4, -26, 8, 20); g.restore(); }
+  for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(226,226,226,${.30 - i * .024})`; g.fillRect(X(47) + 118 + Math.sin(t * 2.2 + i * .6) * 16 - 118, Y(258) - i * 26, 14, 20); }
+}
+let D = null; window.start = async (d) => { D = d; await Promise.all(Object.entries(d.img).map(([n, u]) => load(n, u))); await Promise.all(['700 60px "Courier Prime"', '700 60px "IBM Plex Sans"', '900 60px "Playfair Display"'].map((f) => document.fonts.load(f, 'AaĄČĘĖĮŠŲŪŽąčęėįšųūž„“–'))); await document.fonts.ready; };
+window.frame = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920); REELS[D.id](t, D); return C.toDataURL('image/jpeg', .92).slice(23); };
+const at = (L, t) => { let i = 0; while (i < L.length - 1 && t >= L[i + 1]) i++; return i; };
+const REELS = {
+  // „Ar atsimeni 1994-uosius?“
+  metai(t, d) {
+    const it = d.items, i = at(d.t, t), k = t - d.t[i];
+    if (i === 0) { const j = Math.min(it.length - 1, Math.floor(k / d.beat)); const [sx, sy] = shake(t, j * d.beat, 10); g.save(); g.translate(sx, sy); bg(it[j].img, { ...it[j].cam, z: it[j].cam.z * 1.06 }); g.restore(); vig(.7); strip(['Atsimeni bent 3?'], 470, { size: 92, rot: -2, bg: RED, fg: '#fff' }); strip(['Tada tau', 'jau virš 30.'], 640, { size: 84, rot: 1.5, t: k - d.beat }); flash(k % d.beat, .35); return; }
+    if (i <= it.length) { const o = it[i - 1], [sx, sy] = shake(k, 0, 14); g.save(); g.translate(sx, sy); bg(o.img, { cx: o.cam.cx + k * (o.cam.dx || 0), cy: o.cam.cy, z: o.cam.z + k * .05 }); g.restore(); if (o.snow) snow(t, 60); vig(.6); badge(i, 540, 330, 84, k < .3); strip(o.tx, 1240, { size: o.size || 70, rot: i % 2 ? -1.5 : 1.5, t: k - .1 }); flash(k); return; }
+    bg('stalas', { cx: 196, cy: 100, z: 1.25 + k * .04 }); vig(.75); strip(['Kiek surinkai?'], 640, { size: 98, rot: -2, bg: RED, fg: '#fff', t: k }); strip(['Rašyk skaičių'], 830, { size: 84, rot: 1, t: k - .45 }); brand(k - .7, 1420); flash(k);
+  },
+  // „Kiek Kauno vietų atpažinsi?“
+  kaunas(t, d) {
+    const it = d.items, i = at(d.t, t), k = t - d.t[i];
+    if (i === 0) { const j = Math.floor(k / (d.beat / 2)) % it.length; bg(it[j].img, it[j].cam); mosaic(.72); vig(.7); snow(t, 70); strip(['Kaunas, 1994-ieji'], 480, { size: 82, rot: -1.5 }); strip(['Kiek vietų', 'atpažinsi?'], 660, { size: 108, rot: 1, bg: RED, fg: '#fff', t: k - .12 }); return; }
+    if (i <= it.length) { const o = it[i - 1], G = d.guess; bg(o.img, { cx: o.cam.cx + (o.cam.dx || 0) * k, z: 1.0 + k * .02 }); snow(t, 50, .7); mosaic(ease(k / (G * .8)) * 1.02); vig(.55); badge(i, 540, 330, 84, k < .25); if (k < G) { bar(k / G); } else strip(o.tx, 1290, { size: o.size || 80, rot: i % 2 ? -1.5 : 1.5, t: k - G }); if (i === it.length && k < G) strip(['Šitą – tik tikri kauniečiai'], 520, { size: 58, t: k - .1 }); flash(k, .5); flash(k - G, .5); return; }
+    bg('panorama', { cx: 172 + k * 4, z: 1.05 }); snow(t, 90); vig(.7); strip(['Kiek iš 6?'], 620, { size: 116, rot: -2, bg: RED, fg: '#fff', t: k }); strip(['Kurią dar parodyti?'], 820, { size: 72, rot: 1, t: k - .5 }); brand(k - .7, 1420); flash(k);
+  },
+  // „1994-ųjų radijas“
+  radijas(t, d) {
+    const i = at(d.t, t), k = t - d.t[i], s = d.seg[i], a = d.amp[Math.min(d.amp.length - 1, Math.floor(t * 30))] || 0; const dial = s.dial0 == null ? s.dial : mix(s.dial0, s.dial, ease(k / .7)); radio(t, a, dial, s.tune);
+    if (s.tune) { g.fillStyle = 'rgba(255,255,255,.05)'; for (let q = 0; q < 40; q++) g.fillRect(0, rnd(q + Math.floor(t * 30)) * 1920, 1080, 6); }
+    vig(.45); if (s.hook) { strip(['Įjungiau 1994-ųjų', 'radiją…'], 300, { size: 84, rot: -1.5 }); strip(['…ir gailiuosi'], 1180, { size: 84, rot: 1.5, bg: RED, fg: '#fff', t: k - .75 }); }
+    if (s.n) { badge(s.n, 540, 250, 88, k < .3); const L = s.sub, q = at(L.map((x) => x[0]), k); if (k >= L[0][0]) { const w = wrap(L[q][1], 900, 74); sub(w, 1360 - (w.length - 1) * 42, { size: 74, color: L[q][2] ? AMBER : '#fff' }); } }
+    if (s.end) { strip(['Kuri geriausia:'], 250, { size: 84, rot: -1.5, t: k }); strip(['1, 2 ar 3?'], 1190, { size: 124, rot: 1.5, bg: RED, fg: '#fff', t: k - .3 }); brand(k - .6, 1660); }
+  },
+  // „Kuriuo netiki?“
+  liudytojai(t, d) {
+    const it = d.items, i = at(d.t, t), k = t - d.t[i];
+    const face = (o, x, y, w, h, t2, dim) => { const bl = (t2 % 2.7) > 2.55, im = I[o.id + (bl ? '_b' : '')] || I[o.id]; const s = Math.max(w / im.width, h / im.height) * (o.z || 1), iw = w / s, ih = h / s; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(im, (im.width - iw) / 2, Math.max(0, (o.top || 0) * im.height), iw, ih, x, y, w, h); if (dim) { g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(x, y, w, h); } g.restore(); };
+    const grid = (nums, t2) => { it.forEach((o, j) => { const x = (j % 2) * 545, y = Math.floor(j / 2) * 965; face(o, x, y, 535, 955, t2 + j * .6, .12); if (nums) badge(j + 1, x + 268, j < 2 ? 110 : 1790, 66); }); };
+    if (i === 0) { const [sx, sy] = shake(t, 0, 16); g.save(); g.translate(sx, sy); grid(false, t); g.restore(); strip(['Dingo smuikas.'], 850, { size: 88, rot: -1.5 }); strip(['Kuriuo netiki?'], 1030, { size: 112, rot: 1, bg: RED, fg: '#fff', t: k - .55 }); return; }
+    if (i <= it.length) { const o = it[i - 1]; face({ ...o, z: 1 + k * .018 }, 0, 0, 1080, 1920, t, 0); vig(.5); badge(i, 540, 280, 84, k < .3); strip(o.nm, 440, { size: 54, t: k - .1 }); const L = o.sub, q = at(L.map((x) => x[0]), k); if (k >= L[0][0]) { const w = wrap(L[q][1], 920, 72); sub(w, 1470 - (w.length - 1) * 42, { size: 72 }); } flash(k, .5); return; }
+    grid(true, t); strip(['Rašyk numerį'], 905, { size: 104, rot: -1.5, bg: RED, fg: '#fff', t: k }); strip(['Atsakymo nesakysiu'], 1065, { size: 62, rot: 1, t: k - .5 });
+  },
+};
+</script></body></html>
