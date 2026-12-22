@@ -46,7 +46,8 @@ function radio(t, amp, dial, tune) {
   for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(226,226,226,${.30 - i * .024})`; g.fillRect(X(47) + 118 + Math.sin(t * 2.2 + i * .6) * 16 - 118, Y(258) - i * 26, 14, 20); }
 }
 let D = null; window.start = async (d) => { D = d; await Promise.all(Object.entries(d.img).map(([n, u]) => load(n, u))); await Promise.all(['700 60px "Courier Prime"', '700 60px "IBM Plex Sans"', '900 60px "Playfair Display"'].map((f) => document.fonts.load(f, 'AaĄČĘĖĮŠŲŪŽąčęėįšųūž„“–'))); await document.fonts.ready; };
-window.frame = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920); REELS[D.id](t, D); return C.toDataURL('image/jpeg', .92).slice(23); };
+const one = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(u)); i.src = u; });
+window.frame = async (t) => { if (D.shots) { const s = D.shots[at(D.shots.map((x) => x.t), t)]; I.vid = s.dir ? await one(`file://${s.dir}/${String(Math.min(s.n, Math.max(1, Math.floor((t - s.t) * 30) + 1))).padStart(4, '0')}.jpg`) : null; } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920); REELS[D.id](t, D); return C.toDataURL('image/jpeg', .92).slice(23); };
 const at = (L, t) => { let i = 0; while (i < L.length - 1 && t >= L[i + 1]) i++; return i; };
 const REELS = {
   // „Ar atsimeni 1994-uosius?“
@@ -70,6 +71,16 @@ const REELS = {
     vig(.45); if (s.hook) { strip(['Įjungiau 1994-ųjų', 'radiją…'], 300, { size: 84, rot: -1.5 }); strip(['…ir gailiuosi'], 1180, { size: 84, rot: 1.5, bg: RED, fg: '#fff', t: k - .95 }); }
     if (s.n) { badge(s.n, 540, 250, 88, k < .3); const L = s.sub, q = at(L.map((x) => x[0]), k); if (k >= L[0][0]) { const w = wrap(L[q][1], 900, 74); sub(w, 1360 - (w.length - 1) * 42, { size: 74, color: L[q][2] ? AMBER : '#fff' }); } }
     if (s.end) { strip(['Kuri geriausia:'], 250, { size: 84, rot: -1.5, t: k }); strip(['1, 2 ar 3?'], 1190, { size: 124, rot: 1.5, bg: RED, fg: '#fff', t: k - .3 }); brand(k - .5, 1500); }
+  },
+  // treileris
+  treileris(t, d) {
+    const i = at(d.shots.map((x) => x.t), t), s = d.shots[i], k = t - s.t, [sx, sy] = s.hit ? shake(k, 0, 14) : [0, 0]; g.save(); g.translate(sx, sy);
+    if (I.vid) { const z = 1.03 + (s.z || 0) * k; g.translate(540, 960); g.scale(z, z); g.translate(-540, -960); g.drawImage(I.vid, 0, 0, 1080, 1920); }
+    if (s.faces) { const q = Math.min(s.faces.length - 1, Math.floor(k / s.step)), im = I[s.faces[q]], kk = k - q * s.step, z = 1.02 + kk * .12, c = Math.max(1080 / im.width, 1920 / im.height) * z, w = 1080 / c, h = 1920 / c; g.imageSmoothingEnabled = false; g.filter = 'brightness(1.15)'; g.drawImage(im, (im.width - w) / 2, im.height * .02, w, h, 0, 0, 1080, 1920); g.filter = 'none'; flash(kk, .8); }
+    g.restore(); vig(s.vig == null ? .5 : s.vig); if (s.snow) snow(t, s.snow, .75);
+    for (const x of d.txt) if (t >= x.a && t < x.b) { if (x.sub) sub(x.tx, x.y || 1300, { size: x.size || 72 }); else strip(x.tx, x.y, { size: x.size || 88, rot: x.rot || 0, t: x.now ? 1 : t - x.a, ...(x.red ? { bg: RED, fg: '#fff' } : {}) }); }
+    if (s.hit) flash(k, .7);
+    if (t >= d.end0) { const q = cl((t - d.end0) / .25); g.save(); g.globalAlpha = q; g.fillStyle = 'rgba(6,8,10,.80)'; g.fillRect(70, 236, 940, 340); g.textAlign = 'center'; g.fillStyle = PAPER; g.font = '900 104px "Playfair Display"'; g.fillText('KAUNO ŠEŠĖLIAI', 540, 368, 880); g.fillStyle = AMBER; g.fillRect(330, 408, 420, 5); g.font = '700 48px "IBM Plex Sans"'; g.fillText('detektyvinis žaidimas dviem', 540, 480); g.fillStyle = PAPER; g.font = '700 46px "Courier Prime"'; g.fillText('1 sezonas: 2027/??/??', 540, 545); g.restore(); }
   },
   // „Kuriuo netiki?“
   liudytojai(t, d) {
