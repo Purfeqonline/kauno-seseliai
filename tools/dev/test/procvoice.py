@@ -9,5 +9,6 @@ for f in sorted(glob.glob(R+'/v_*.mp3')):
         subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-ac','1','-ar','24000','-af','loudnorm=I=-17:TP=-1.5,afade=t=in:d=0.02','-b:a','48k',out])
     keys.append(k)
 p='/home/claude/kauno-seseliai/zaidimas/assets.js'; s=open(p).read()
+keys=sorted(set(keys)|set(re.search(r"vset = new Set\('([^']*)'",s).group(1).split(',')))  # niekada neišmesti jau įgarsintų
 s=s[:s.index('/* VOICES */')]+'/* VOICES */\nGAME.assets.vset = new Set(\'' + ','.join(keys) + '\'.split(\',\'));\n'
 open(p,'w').write(s); print(len(keys))

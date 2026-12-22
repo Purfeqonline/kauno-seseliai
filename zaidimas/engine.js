@@ -477,6 +477,11 @@
   function filmDone() { const f = filmEnd; filmEnd = null; voiceStop(); if (f) f(); }
 
   /* ---------- įvadas / epilogas ---------- */
+  // Kas kalba: apie įvykius ir žmones pasakoja Linas; veikėjas ištaria tik savo žodžius („…“), be „sako komisaras Vaitkus“. Komisaro tekstas be kabučių – jo tiesioginė kalba.
+  function saying(s) {
+    if (/^„[^“]+“,? –/.test(s.text) && s.who) return [s.who, [...s.text.matchAll(/„([^“]*)“/g)].map((m) => m[1]).join(' ')];
+    return [s.who === 'vaitkus' ? 'vaitkus' : 'linas', s.text];
+  }
   function cine(slides, i, onEnd, label) {
     const s = slides[i];
     if (s.tease) { cineState = { slides, i, onEnd, label }; film(() => { AUD.set('hub', ['rain'], 'none'); cine(slides, i + 1, onEnd, label); }, priesFilm(s.tease)); return; }
@@ -486,7 +491,7 @@
       <div class="txt" id="ctx"></div><div class="prog">${slides.map((x, k) => x.tease ? '' : `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="nav">${label === 'intro' ? '<button class="btn" data-a="skipIntro">Praleisti įvadą</button>' : (slides.length > 1 ? '<button class="btn" data-a="skipIntro">Praleisti</button>' : '')}<button class="btn pri" data-a="cineNext" data-first="1">${i === slides.length - 1 ? (label === 'intro' ? 'Pradėti tyrimą ▸' : 'Toliau ▸') : 'Toliau ▸'}</button></div></div>`);
     typeInto(document.getElementById('ctx'), s.text);
-    if (s.text) voice(s.who || 'linas', s.text); else voiceStop(); // pasakotojas – Linas (jei įgarsinta)
+    if (s.text) voice(...saying(s)); else voiceStop();
     cineState = { slides, i, onEnd, label };
   }
   let cineState = null;
@@ -529,7 +534,7 @@
   function tab(k) {
     voiceStop();
     if (typing) finishTyping();
-    view = k; sub = null; dlg = null; hold = null; clearTimeout(glintT); CS.dots[k] = 0; save(); SND.play('click');
+    termAsk = null; view = k; sub = null; dlg = null; hold = null; clearTimeout(glintT); CS.dots[k] = 0; save(); SND.play('click');
     stage.querySelectorAll('.tabbtn').forEach((b) => b.classList.toggle('on', b.dataset.v === k));
     renderView(); refreshDots();
   }
@@ -1160,26 +1165,50 @@
   // Terminalas – didelis stalinis kompiuteris komisariate: iš kitur prie jo reikia nuvažiuoti (kelias į VPK laiko nekainuoja)
   let termGo = false;
   const atHQ = (id) => { if (CUR.id === 'c0') return true; const x = id || (CS && CS.last); if (!x) return CUR.id !== 'c1'; const l = CUR._l[x]; return !!l && (l.id === 'hq' || l.parent === 'hq'); };
-  const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length === 6 && R[c.slice(-5)]) return c.slice(-5); return c; }; // tinka ir visas telefono numeris
+const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length === 6 && R[c.slice(-5)]) return c.slice(-5); return c; }; // tinka ir visas telefono numeris
+  // Vien namo ar automobilio skaičių tikram registrui per mažai: 1–3 skaitmenų numeriui terminalas paprašo patikslinti gatvę arba raidžių seriją.
+  const STREETS = ['Aušros g.', 'Donelaičio g.', 'Kalniečių g.', 'Laisvės al.', 'Linkuvos g.', 'Maironio g.', 'Perkūno al.', 'Raudondvario pl.', 'Savanorių pr.', 'Vaižganto g.', 'Vilniaus g.', 'Vytauto pr.', 'Žemaičių g.', 'Žemaitės g.'];
+  const SERIES = ['KAB', 'KDL', 'KGT', 'KHB', 'KLA', 'KMZ', 'KSV', 'KTE', 'KVA', 'LBD', 'LGA', 'LTR', 'VAE', 'VDN', 'ZKA'];
+  let termAsk = null; // { n: '14', k: '' | 'g' (gatvė) | 'a' (automobilis) }
+  const codeKind = (c) => { const r = CUR.codes[c]; if (!r || !/^\d{1,3}$/.test(c)) return ''; return STREETS.some((s) => r.t === s + ' ' + c) ? 'g' : /^[A-Z]{3} \d{3} · /.test(r.t) ? 'a' : 'k'; };
+  function plates(n) { // raidžių serijos su tais pačiais skaičiais: tikroji (jei yra) ir kelios kitos, visada ta pačia tvarka
+    const real = codeKind(n) === 'a' ? CUR.codes[n].t.slice(0, 3) : null; const o = real ? [real] : []; let h = +n * 7 + 3; while (o.length < 6) { const s = SERIES[h % SERIES.length]; if (!o.includes(s)) o.push(s); h += 4; }
+    return o.sort();
+  }
+  function termSide() {
+    const { n, k } = termAsk; const B = (a, v, x) => `<button class="btn tp" data-a="${a}" data-v="${esc(v)}">${esc(x)}</button>`;
+    const h = k === 'g' ? `Kurioje gatvėje yra ${n} namas?` : k === 'a' ? `Kurios serijos numeris … ${n}?` : `Ką reiškia ${n}?`;
+    const L = k === 'g' ? STREETS.map((s) => B('termPick', s, s)) : k === 'a' ? plates(n).map((s) => B('termPick', s, s + ' ' + n)) : [B('termKind', 'g', 'Namo numeris'), B('termKind', 'a', 'Automobilio numeris'), B('termKind', 'k', 'Kitas įrašas')];
+    return `<div class="tside"><div class="tnote ask"><b>${h}</b></div><div class="tpick k${k || 0}">${L.join('')}</div><button class="btn" data-a="termBack">◂ Kitas numeris</button></div>`;
+  }
+  function termRun(c, r) {
+    if (r && r.req && !cond(r.req)) { toast('laptop', esc(r.lock || 'Užklausai trūksta teisinio pagrindo. Surinkite daugiau duomenų.')); termAsk = null; renderView(); return; }
+    termAsk = null; CS.codes = CS.codes.filter((x) => x !== c); CS.codes.push(c);
+    if (r) { const first = !has('c:' + c); CS.flags['c:' + c] = 1; if (first) apply(r); SND.play('type'); } else SND.play('wrong');
+    renderView(); checkTriggers();
+  }
+  function termPick(s) {
+    if (!termAsk || !atHQ()) return; const { n, k } = termAsk; const r = CUR.codes[n];
+    if (k === 'g') { const c = codeKind(n) === 'g' && r.t === s + ' ' + n ? n : s + ' ' + n; return termRun(c, CUR.codes[c]); }
+    const c = codeKind(n) === 'a' && r.t.slice(0, 3) === s ? n : s + ' ' + n; termRun(c, CUR.codes[c]);
+  }
+  function termKind(k) { if (!termAsk) return; const n = termAsk.n; if (k === 'k') return termRun(n, codeKind(n) === 'k' ? CUR.codes[n] : null); termAsk.k = k; SND.play('click'); renderView(); }
   function vTerm() {
     if (!atHQ()) return `<div class="term2 off"><div class="crt"><div class="tl">RYŠIO NĖRA</div><p>Užklausų terminalas stovi komisariate.</p></div><div class="tside"><div class="tnote"><b>Terminalas – VPK</b><p>1994-aisiais registrų į kišenę neįsidėsi. Numerius užsirašykite, o patikrinsite kabinete.</p><p>Kelias į komisariatą ir atgal laiko nekainuoja.</p></div>${CUR._l.hq ? '<button class="btn pri" data-a="termHq" data-first="1">Važiuoti į VPK ▸</button>' : ''}</div></div>`;
-    const hist = CS.codes.slice().reverse().map((c) => { const r = CUR.codes[c]; return r ? `<div class="res"><b>&gt; ${esc(c)} · ${esc(r.t)}</b><br>${fmt(r.x)}</div>` : `<div class="res miss">&gt; ${esc(c)} · ĮRAŠŲ NERASTA</div>`; }).join('');
+    const hist = CS.codes.slice().reverse().map((c) => { const r = CUR.codes[c]; return r ? `<div class="res"><b>&gt; ${c === r.t || codeKind(c) === 'g' || codeKind(c) === 'a' ? '' : esc(c) + ' · '}${esc(r.t)}</b><br>${fmt(r.x)}</div>` : `<div class="res miss">&gt; ${esc(c)} · ĮRAŠŲ NERASTA</div>`; }).join('');
     const tip = CUR.id === 'c0' ? '<p class="try"><b>Išbandykite:</b> voke 0-A yra telefonas 22 51 23. Surinkite paskutinius penkis skaitmenis – 25123 – ir spauskite OK.</p>' : '';
-    return `<div class="term2"><div class="crt scroll"><div class="tl">VPK REGISTRAI · UŽKLAUSA</div><div class="inp" id="tin">${esc(termIn) || '<span class="cur">_</span>'}</div>${hist || '<div class="res miss">Laukiama numerio…</div>'}</div>
-      <div class="tside"><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" data-a="tk" data-v="${n}">${n}</button>`).join('')}<button class="key" data-a="tk" data-v="del">⌫</button><button class="key" data-a="tk" data-v="0">0</button><button class="key ok" data-a="tk" data-v="ok">OK</button></div>
-      <div class="tnote"><b>Ką galima patikrinti</b><p>Telefoną – paskutiniai 5 skaitmenys.<br>Automobilį – numerio skaičiai.<br>Adresą – namo numeris.<br>Dokumentą, pažymėjimą, laiką – visi skaičiai iš eilės.</p>${tip}</div></div></div>`;
+    return `<div class="term2"><div class="crt scroll"><div class="tl">VPK REGISTRAI · UŽKLAUSA</div><div class="inp" id="tin">${esc(termAsk ? termAsk.n : termIn) || '<span class="cur">_</span>'}</div>${termAsk ? '<div class="res miss">Rasta daug įrašų. Patikslinkite užklausą.</div>' : ''}${hist || '<div class="res miss">Laukiama numerio…</div>'}</div>
+      ${termAsk ? termSide() : `<div class="tside"><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key" data-a="tk" data-v="${n}">${n}</button>`).join('')}<button class="key" data-a="tk" data-v="del">⌫</button><button class="key" data-a="tk" data-v="0">0</button><button class="key ok" data-a="tk" data-v="ok">OK</button></div>
+      <div class="tnote"><b>Ką galima patikrinti</b><p>Telefoną – paskutiniai 5 skaitmenys.<br>Automobilį – trys numerio skaičiai ir serija.<br>Adresą – namo numeris ir gatvė.<br>Dokumentą, pažymėjimą, laiką – visi skaičiai iš eilės.</p>${tip}</div></div>`}</div>`;
   }
   function termKey(k) {
-    if (!atHQ()) return;
+    if (!atHQ() || termAsk) return;
     if (k === 'del') termIn = termIn.slice(0, -1);
     else if (k === 'ok') {
       if (!termIn) return;
       const c = termFind(termIn); termIn = '';
-      const r = CUR.codes[c];
-      if (r && r.req && !cond(r.req)) { toast('laptop', esc(r.lock || 'Užklausai trūksta teisinio pagrindo. Surinkite daugiau duomenų.')); renderView(); return; }
-      CS.codes = CS.codes.filter((x) => x !== c); CS.codes.push(c);
-      if (r) { const first = !has('c:' + c); CS.flags['c:' + c] = 1; if (first) apply(r); SND.play('type'); } else SND.play('wrong');
-      renderView(); checkTriggers(); return;
+      if (c.length < 4) { termAsk = { n: String(+c) === c || c.length === 3 ? c : String(+c), k: c.length < 3 ? 'g' : '' }; SND.play('type'); renderView(); autoFocus(); return; }
+      termRun(c, CUR.codes[c]); return;
     } else if (termIn.length < 12) { termIn += k; SND.play('tick'); }
     const el = document.getElementById('tin'); if (el) el.innerHTML = esc(termIn) || '<span class="cur">_</span>';
   }
@@ -1882,6 +1911,7 @@
     dvScroll: (v) => { const w = document.getElementById('pgw'); if (!w) return; if (v === 'h') w.scrollLeft = w.scrollLeft > 10 ? 0 : 9999; else w.scrollTop += (+v) * 420; },
     dvClose: () => { const el = stage.querySelector('.docv'); if (el) el.remove(); dv = null; kf = null; autoFocus(); flushEnv(); },
     tk: termKey, kp: kpKey,
+    termPick, termKind, termBack: () => { termAsk = null; SND.play('click'); renderView(); },
     termHq: () => { termGo = true; if (!CS.locs.includes('hq')) CS.locs.push('hq'); A.loc('hq'); },
     accStart: () => { acc = { i: 0, a: [] }; renderView(); },
     accPick: (k) => accPick(+k),
@@ -1946,6 +1976,7 @@
     if (stage.querySelector('.modal')) { if (stage.querySelector('.modal.envm')) return; if (GAME.config.pin && !S.pin) return; closeModal(); return; }
     if (stage.querySelector('.cine')) return;
     if (stage.querySelector('.film')) { filmDone(); return; }
+    if (termAsk && stage.querySelector('.term2')) { A.termBack(); return; }
     if (CUR && sub) {
       if (sub.type === 'talk' && dlg && !dlg.done) { A.skipTalk(); return; }
       if (sub.type === 'talk') { endTalk(); return; }

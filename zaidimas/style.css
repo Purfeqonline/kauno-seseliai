@@ -827,3 +827,12 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .envs2 .n5 .ei,.envs2 .n6 .ei,.envs2 .n7 .ei,.envs2 .n8 .ei{width:318px}
 .envs2 .n5 .tag,.envs2 .n6 .tag,.envs2 .n7 .tag,.envs2 .n8 .tag{width:316px;padding:9px 10px 8px}
 .envs2 .n5 .code,.envs2 .n6 .code,.envs2 .n7 .code,.envs2 .n8 .code{font-size:44px;left:22px}
+
+.term2 .ask{width:auto;min-width:560px;font-size:28px}
+.term2 .tpick{display:grid;grid-template-columns:repeat(2,330px);gap:12px 14px}
+.term2 .tpick.k0{grid-template-columns:520px}
+.term2 .tp{height:66px;justify-content:flex-start;padding:0 22px;font-size:28px;background:#cfc6ab;color:#2b281f;border:0;border-bottom:7px solid #8d8468;border-radius:7px}
+.term2 .tp:hover,.term2 .tp:focus,.term2 .tp.kf{background:#efe6c9;color:#1c190f;outline:5px solid var(--amber);outline-offset:2px}
+.term2 .tpick:not(.k0){gap:9px 14px}
+.term2 .tpick:not(.k0) .tp{height:60px}
+.term2 .tside>.btn:last-child{height:58px;font-size:26px}

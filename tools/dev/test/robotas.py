@@ -23,9 +23,9 @@ for(let it=0;it<14;it++){
  for(const p of C.people){if(!K.CS.known.includes(p.id))continue;A.talk(p.id);const T=(f)=>{try{A.talk(p.id);A.skipTalk();f();A.skipTalk();A.skipTalk()}catch(e){}clean()};for(const t of p.topics||[])if(!has('t:'+p.id+'.'+t.id)&&K.cond(t.req)&&K.cond(t.when))T(()=>A.ask(t.id));for(const s in p.show||{})if(K.CS.items.includes(s))T(()=>A.showItem(s))}
  // terminalas ne VPK neturi veikti
  {const o=C.locations.find(l=>l.id!=='hq'&&!l.parent&&K.CS.locs.includes(l.id));if(cid!=='c0'&&o){A.loc(o.id);clean();const b=K.CS.codes.length;A.tab('term');'123'.split('').forEach(x=>A.tk(x));A.tk('ok');if(K.CS.codes.length!==b||document.querySelector('.term2 .key'))termBad++}}
- if(cid!=='c0'){A.loc('hq');clean()}A.tab('term');for(const k in C.codes)if(!has('c:'+k)&&src(k)){k.split('').forEach(x=>A.tk(x));A.tk('ok');clean()}
+ if(cid!=='c0'){A.loc('hq');clean()}A.tab('term');for(const k in C.codes)if(!has('c:'+k)&&src(k)){if(!/^\d+$/.test(k))continue;k.split('').forEach(x=>A.tk(x));A.tk('ok');if(k.length<4){const T=C.codes[k].t,car=T.match(/^([A-Z]{3}) \d{3} · /),st=/ (g|al|pr|pl)\. \d+$/.test(T)&&T.slice(0,-k.length-1);if(k.length===3)A.termKind(car?'a':st?'g':'k');if(car||st){const bt=[...document.querySelectorAll('.tp')].map(b=>b.dataset.v);if(!bt.includes(car?car[1]:st))throw Error('nera pasirinkimo '+T);A.termPick(car?car[1]:st)}}clean()}
  const st=Object.keys(K.CS.flags).length+'|'+K.CS.items.length+'|'+K.CS.envAvail.length;if(st===prev)break;prev=st;await W(5)}
- const miss=C.clues.filter(c=>!K.cond(c.f)).map(c=>c.n+(c.lost?' (laikinas)':''));const cod=Object.keys(C.codes).filter(k=>!has('c:'+k));
+ const miss=C.clues.filter(c=>!K.cond(c.f)).map(c=>c.n+(c.lost?' (laikinas)':''));const cod=Object.keys(C.codes).filter(k=>/^\d+$/.test(k)&&!has('c:'+k));
  A.tab('accuse');A.accStart();for(const q of C.accuse)A.accPick(String(q.c)),0;await W(30);const ok=/Byla išspręsta/.test(document.querySelector('.modal')?.textContent||'');clean();
  return {cid,laikas:document.querySelector('#wxh')?.textContent,ok,vokai:K.CS.envAvail.length+'/'+C.envelopes.length,neatverti:C.envelopes.filter(e=>!has('e:'+e.id)).map(e=>e.id),truksta:miss,kodai_nerasti:cod,termBad,uzrakinta:C.locations.flatMap(l=>(l.spots||[]).filter(s=>s.lock&&!has('s:'+l.id+'.'+s.id)).map(s=>l.id+'.'+s.id))}
  function x_(l){return l.parent}
