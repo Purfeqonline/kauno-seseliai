@@ -87,6 +87,7 @@ const REELS = {
   },
   // treileris
   treileris(t, d) {
+    if (d.juoda && t >= d.juoda) { g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920); return; }
     const i = at(d.shots.map((x) => x.t), t), s = d.shots[i], k = t - s.t, [sx, sy] = s.hit ? shake(k, 0, 14) : [0, 0]; g.save(); g.translate(sx, sy);
     if (I.vid) { const z = 1.03 + (s.z || 0) * k; g.translate(540, 960); g.scale(z, z); g.translate(-540, -960); g.drawImage(I.vid, 0, 0, 1080, 1920); }
     if (s.faces) { const q = Math.min(s.faces.length - 1, Math.floor(k / s.step)), im = I[s.faces[q]], kk = k - q * s.step, z = 1.02 + kk * .12, c = Math.max(1080 / im.width, 1920 / im.height) * z, w = 1080 / c, h = 1920 / c; g.imageSmoothingEnabled = false; g.filter = 'brightness(1.15)'; g.drawImage(im, (im.width - w) / 2, im.height * .02, w, h, 0, 0, 1080, 1920); g.filter = 'none'; flash(kk, .8); }
