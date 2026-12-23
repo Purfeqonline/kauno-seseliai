@@ -36,7 +36,7 @@
   function init() {
     if (st.ctx) return true;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-    try { st.ctx = new C(); } catch (e) { return false; }
+    try { st.ctx = new C({ latencyHint: 'playback' }); } catch (e) { try { st.ctx = new C(); } catch (er) { return false; } } // didesnis garso buferis: silpnesniame televizoriuje garsas netrūkinėja
     const x = st.ctx;
     const G = (v) => { const g = x.createGain(); g.gain.value = v; g.connect(x.destination); return g; }, K = (a, b, c, d, e) => { const k = x.createDynamicsCompressor(); k.threshold.value = a; k.knee.value = b; k.ratio.value = c; k.attack.value = d; k.release.value = e; return k; };
     out = x.createGain(); vDry = G(1); vNk = G(0); out.connect(vDry); comp = K(-36, 18, 7, 0.004, 0.22); comp.connect(vNk);

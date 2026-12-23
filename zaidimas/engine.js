@@ -221,7 +221,7 @@
     for (const [k, it] of Object.entries(GAME.kit || {})) { if (it.minCase && CUR.num < it.minCase) continue; if (!CUR.items[k]) CUR.items[k] = it; if (!CS.items.includes(k)) { CS.items.unshift(k); CS.flags['i:' + k] = 1; } }
     view = 'byla'; sub = null; dlg = null; hold = null; pendingEnv = []; AUD.last = null;
     acc = null; bSel = null; bMsg = ''; termAsk = null; termIn = ''; comboA = null; prP = null; protoOn = false; // kitos bylos pusiau baigtas kaltinimas, lenta ar užklausa čia netinka
-    SES = sesNow(); dlAuto(id);
+    SES = sesNow();
     if (!CS.intro) { if (CUR.num === 1 && !S.film) { S.film = 1; save(); film(() => intro(0)); } else intro(0); } else { const tp = CS.tp0 || 0; hub(); checkTriggers(true); resumeLoc(); if (tp && Date.now() - tp > 3 * 3600e3 && !(S.solved[id] || {}).ok) recapNow(tp); }
   }
   function person(id) { return CUR._p[id] || GAME.cast[id]; }
@@ -280,13 +280,14 @@
   const dlMeta = (c) => c.put(DLM, new Response(JSON.stringify(DL.have), { headers: { 'content-type': 'application/json' } }));
   async function dlStart(id, loud) {
     if (!DL.ok || !DL.man) { if (loud) toast('note', DL.ok ? 'Nepavyko susisiekti su serveriu. Pabandykite dar kartą.' : 'Ši naršyklė neleidžia parsisiųsti bylos iš anksto. Žaisti galima, tik reikės interneto.'); return; }
-    if (DL.run) { if (loud && DL.run.id !== id) toast('note', 'Palaukite, kol baigsis kita byla.'); if (loud) DL.run.n = 5; return; }
+    if (DL.run) { if (loud && DL.run.id !== id) toast('note', 'Palaukite, kol baigsis kita byla.'); if (loud) DL.run.n = 3; return; }
     const L = dlLeft(id); if (!L.length) { if (loud) toast('note', '<b>Byla jau parsiųsta.</b> Internetas nebūtinas.'); return; }
-    const all = dlList(id).length; const run = DL.run = { id, all, left: L.length, n: loud ? 5 : 2, bad: 0 }; DL.err = ''; dlTx();
+    const all = dlList(id).length; const run = DL.run = { id, all, left: L.length, n: loud ? 3 : 1, bad: 0 }; DL.err = ''; dlTx();
     const c = await caches.open(DLN); let act = 0, k = 0, stop = false;
     await new Promise((done) => {
       const next = () => {
         if (stop || (k >= L.length && !act)) { if (!act) done(); return; }
+        if (CUR) { clearTimeout(run.w); run.w = setTimeout(next, 1500); return; } // žaidžiant nesiunčiama: televizoriui per daug darbo, trūkinėja garsas. Tęsiama grįžus į archyvą
         while (act < run.n && k < L.length && !stop) {
           const [p, h] = L[k++]; act++;
           const ac = window.AbortController ? new AbortController() : null, tt = setTimeout(() => ac && ac.abort(), 90000); // pakibęs ryšys neužlaiko viso parsiuntimo
@@ -301,8 +302,6 @@
     else if (loud) toast('note', DL.err === 'vieta' ? 'Televizoriuje neužteko vietos visai bylai. Žaisti galima, tik reikės interneto.' : 'Parsisiuntė ne viskas. Pabandykite dar kartą.');
     if (rest) logErr(`Parsiuntimas ${id}: liko ${rest} iš ${all}${DL.err ? ' (' + DL.err + ')' : ''}`);
   }
-  // bylą atidarius, ji tyliai siunčiama fone
-  function dlAuto(id) { if (!DL.ok || /iPhone|Android.+Mobile/.test(navigator.userAgent) || window.__NODL) return; setTimeout(() => { if (CUR && CUR.id === id && DL.man && !DL.run) dlStart(id, false); }, 25000); }
   function dlHtml() {
     if (!DL.ok || !DL.man) return '';
     const L = GAME.cases.filter((c) => S.unlocked.includes(c.id)); const nm = (c) => (c.test ? 'Bandomoji' : 'Nr. ' + c.num);
