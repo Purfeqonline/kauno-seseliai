@@ -654,7 +654,7 @@
     const cards = GAME.cases.map((c) => {
       const un = S.unlocked.includes(c.id), sv = S.solved[c.id];
       const st = sv ? (sv.of ? `Įkalčiai ${sv.clues} / ${sv.of}` : 'Išspręsta') : '';
-      return `<button class="casecard ${un ? '' : 'locked'} ${c.test ? 'test' : ''}" data-a="${un ? 'case' : 'lockedCase'}" data-v="${c.id}">
+      return `<button class="casecard ${un ? '' : 'locked'} ${c.test ? 'test' : ''}" data-a="${un ? 'case' : 'lockedCase'}" data-v="${c.id}" ${un && !sv && !c.test ? 'data-first="1"' : ''}>
         <div class="tab">${c.test ? 'BANDOMOJI' : 'BYLA Nr. ' + c.num}</div><div class="body"><div class="kind">${esc(c.kind)}</div><h3>${esc(c.title)}</h3>
         <div class="diff">${'●'.repeat(c.diff)}${'○'.repeat(4 - c.diff)}</div>
         <div class="teaser">${un ? fmt(c.teaser) : ''}</div><div class="stars">${st}</div></div>
@@ -778,6 +778,7 @@
     else v.innerHTML = f();
     AUD.scene(); startWx(); wxHud();
     if (view === 'notes') CS.facts.forEach((x) => (x.n = 0));
+    const mt = stage.querySelector('.tabbtn[data-v="map"]'); if (mt) { if (view === 'byla') mt.dataset.first = '1'; else delete mt.dataset.first; } // bylos apraše „OK“ veda į žemėlapį, o ne iš naujo paleidžia įvadą
     save(); refreshDots(); kfGrazinti(v, kk); autoFocus();
   }
 
