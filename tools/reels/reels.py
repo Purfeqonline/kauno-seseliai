@@ -82,10 +82,21 @@ def liudytojai():
         img[pid] = P + f'{pid}_{emo}.webp'; img.update({pid + '_b': P + f'{pid}_{emo}_b.webp'} if os.path.exists(f'{ROOT}/zaidimas/img/p/{pid}_{emo}_b.webp') else {})
     end = t[-1] + 2.9; M.a = M.a[:int(end * SR)]; M.v = M.v[:len(M.a)]; M.add(snd('stamp'), t[-1], .9); M.music(snd('m_ten2', 4, end + 1), 0, 1.5, .45)
     return dict(id='liudytojai', img=img, items=it, t=t), end, M
+def virsmo_garsas(d=1.35):  # stalas virsta pikseliais: minkštas ūžtelėjimas ir smulkūs „kvadratėliai“
+    r = np.random.default_rng(5); n = int(d * SR); t = np.arange(n) / SR; o = np.zeros((n, 2), np.float32); w = r.normal(0, 1, n); f = 350 + 2600 * np.sin(np.pi * np.clip(t / 1.05, 0, 1)) ** 1.5; lo = bp = 0.; y = np.zeros(n)
+    for i in range(n): k = 2 * np.sin(np.pi * f[i] / SR); lo += k * bp; hp = w[i] - lo - .55 * bp; bp += k * hp; y[i] = bp
+    y *= np.sin(np.pi * np.clip(t / 1.1, 0, 1)) ** 2; o += (y / np.abs(y).max() * .30)[:, None]
+    P = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3]
+    for _ in range(64):
+        x = float(np.clip(r.beta(2.2, 2.6), 0, 1)) * 1.05; h = int(r.uniform(.012, .035) * SR); i = int(x * SR); u = np.arange(h) / SR; fr = 587 * P[r.integers(0, 9)] * (1 + (x > .55)); q = np.sign(np.sin(2 * np.pi * fr * u)) * .55 + np.sin(2 * np.pi * fr * u) * .45; e = np.minimum(1, u / .002) * np.exp(-u * 85); z = (q * e * r.uniform(.05, .13)).astype(np.float32); pn = r.uniform(.25, .75)
+        if i + h < n: o[i:i + h, 0] += z * (1 - pn) * 1.4; o[i:i + h, 1] += z * pn * 1.4
+    c = [(587, 0), (880, .06), (1174, .12)]
+    for fr, dl in c: i = int((.98 + dl) * SR); u = np.arange(n - i) / SR; o[i:] += (np.sin(2 * np.pi * fr * u) * np.exp(-u * 11) * np.minimum(1, u / .004) * .085)[:, None].astype(np.float32)
+    o[-2400:] *= np.linspace(1, 0, 2400)[:, None]; return o
 def treileris():
     T = ROOT + '/tools/dev/trailer/'; W = '/tmp/tr_kadrai/'; subprocess.run(['rm', '-rf', W])
     # (kadras, nuo kurios sekundės, trukmė, vidurys x iš 1280 pradžioje ir pabaigoje, papildomai)
-    L = [('k4r', 0, 2.65, 480, 495, dict(vig=.45)), ('k6', .4, 1.0, 830, 800, dict(z=.02)), ('k3', .8, 1.0, 870, 850, dict(z=.03)), ('k1', .5, 1.45, 330, 420, dict()), ('k2', .2, 2.3, 735, 790, dict(hit=1, snow=30)), ('k7', .3, 2.4, 560, 760, dict(z=.01)), ('k_tv', 0, 2.4, 0, 0, dict(pilnas=1, vig=.3)), ('k_vokai', 0, 2.35, 0, 0, dict(pilnas=1, vig=.3)), ('k9', .3, 2.5, 560, 500, dict(z=.03)), ('k8', .7, 3.6, 785, 850, dict(snow=30)), ('k4u', 0, 4.834, 480, 500, dict(vig=.45))]
+    L = [('k4r', 0, 2.65, 480, 495, dict(vig=.45)), ('k6', .4, 1.0, 830, 800, dict(z=.02)), ('k3', .8, 1.0, 870, 850, dict(z=.03)), ('k1', .5, 1.45, 330, 420, dict()), ('k2', .2, 2.3, 735, 790, dict(hit=1, snow=30)), ('k7', .3, 2.4, 560, 760, dict(z=.01)), ('k_tv', 0, 2.4, 0, 0, dict(pilnas=1, vig=.3)), ('k_virsmas', 0, 2.35, 0, 0, dict(pilnas=1, vig=.3)), ('k9', .3, 2.5, 560, 500, dict(z=.03)), ('k8', .7, 3.6, 785, 850, dict(snow=30)), ('k4u', 0, 4.834, 480, 500, dict(vig=.45))]
     shots = []; t = 0
     for i, (k, ss, d, x0, x1, o) in enumerate(L):
         if k:
@@ -94,7 +105,7 @@ def treileris():
     a = [x['t'] for x in shots]; juoda = t; tr = a[10] + 4.70; end = t + .75; V = snd(T + 'voice_t.wav', af='highpass=f=70,loudnorm=I=-15:TP=-1.5'); M = Mix(end); cut = lambda s, e: V[max(0, int((s - .06) * SR)):int((e + .1) * SR)]
     vo = [(9.04, 10.6, .98), (11.22, 11.98, a[1] + .06), (12.61, 13.34, a[2] + .06), (13.97, 14.97, a[3] + .1), (0, 1.95, a[4] + .15), (2.58, 4.84, a[5] - .1), (19.84, 20.87, a[8] + .12), (21.33, 22.3, a[8] + 1.3), (22.6, 26.2, a[9] + .02), (26.79, 29.9, a[10] + .1)]
     for s_, e_, x in vo: M.add(cut(s_, e_), x, 1.15, True)
-    M.add(snd(T + 'ziebt_r.wav'), 0, 1.0); M.add(snd(T + 'ziebt.wav'), a[10], .8); M.add(snd('reveal'), max(0, a[4] - .9), .7); M.add(snd('envelope'), a[7] + .25, 1.1); M.add(snd('stamp'), a[7] + 1.0, .9)
+    M.add(snd(T + 'ziebt_r.wav'), 0, 1.0); M.add(snd(T + 'ziebt.wav'), a[10], .8); M.add(snd('reveal'), max(0, a[4] - .9), .7); M.add(snd('envelope'), a[7] + .1, 1.0); M.add(virsmo_garsas(), a[7] + .56, 1.25); M.v[int((a[7] + .6) * SR):int((a[7] + 1.75) * SR)] = .7
     for q in range(4): M.add(snd('shutter'), a[6] + q * .6, .9)
     M.add(snd('stamp'), a[6] + .02, .8); M.add(snd('sting'), a[8] - .1, .35); M.add(snd('reveal'), a[10] + 1.6, .55)
     M.add(snd('amb_wind', 0, 1.1), 0, .35); M.music(snd(T + 'music.mp3', 24 + .12, end), .92, 1.0, .42, fin=.03, fout=.02)
