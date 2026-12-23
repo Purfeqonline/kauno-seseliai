@@ -27,6 +27,11 @@ V=[
 ('pazaislis','H7',[[(474,334),(499,322),(516,331),(517,362),(524,366),(524,392),(528,398),(531,423),(474,423)]],(460,380),500,421,42),
 ]
 SN={}   # sniego spalva lape
+import json as _js
+_vt=_js.load(open('/home/claude/kauno-seseliai/tools/dev/senamiestis3d/vietos.json'))   # tikslios vietos iš 3D modelių
+V=[(k,t,P,pv,*(_vt[k][t] if k in _vt else (cx,by,W))) for k,t,P,pv,cx,by,W in V]
+V+=[('jezuitai','C5',[[(590,190),(597,178),(611,172),(620,172),(622,198),(634,204),(638,215),(623,251),(614,253),(580,242),(575,267),(557,261),(571,231)]],.62,*_vt['jezuitai']['C5']),
+('jezuitai','C4',[[(586,1080),(592,1072),(612,1067),(644,1080)]],.62,*_vt['jezuitai']['C4'])]
 def sniegas(a): f=a.reshape(-1,3).astype(np.float32); s=(f.mean(1)>120)&(f[:,0]>f[:,2]+25); return np.median(f[s],0)
 def salinti(b,P,pv,rg):
     H,W=b.shape[:2]; m=np.zeros((H,W),np.uint8)
@@ -64,7 +69,7 @@ def sprite(k):
         s=cv2.imread(D+f'sp_{k}.png',cv2.IMREAD_UNCHANGED); x,y,w,h=cv2.boundingRect((s[...,3]>0).astype(np.uint8)); SP[k]=s[y:y+h,x:x+w]
     return SP[k]
 GR=np.array([154,130,112],np.float32)       # sniegas pastatų piešiniuose
-SV={'rotuse':(.70,.69,.70),'pilis':(.80,.80,.82),'prisikelimo':(.80,.84,.86),'romuva':(1.0,1.0,1.0),'hale':(.84,.84,.84),'britanika':(.88,.87,.88),'respublika':(.94,.93,.93),'soboras':(.98,.98,.98),'karo':(1.06,1.05,1.04)}
+SV={'rotuse':(1.04,1.04,1.04),'pilis':(1.0,1.0,1.0),'katedra':(1.04,1.02,1.02),'jezuitai':(1.02,1.02,1.02),'prisikelimo':(.80,.84,.86),'romuva':(1.0,1.0,1.0),'hale':(.84,.84,.84),'britanika':(.88,.87,.88),'respublika':(.94,.93,.93),'soboras':(.98,.98,.98),'karo':(1.06,1.05,1.04)}
 def deti(b,k,cx,by,W,sn,kn=.80):
     s=sprite(k); q=W/s.shape[1]; w,h=int(round(W)),int(round(s.shape[0]*q)); f=s.astype(np.float32); al=f[...,3:]/255; pm=cv2.resize(f[...,:3]*al,(w,h),interpolation=cv2.INTER_AREA); al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None]; c=pm/np.maximum(al,.02)
     c=np.clip(c+(.3 if k in('britanika','respublika') else .75)*(c-cv2.GaussianBlur(c,(0,0),1.0)),0,255); lit=np.clip((c[...,2]-c[...,0]-45)/40,0,1)*np.clip((c[...,2]-150)/50,0,1); lit=lit[...,None]
@@ -87,9 +92,9 @@ def lapas(t):
             l,q=np.median(b[424:447,468:478],1),np.median(b[424:447,531:537],1); u=np.linspace(0,1,54)[None,:,None]; b[424:447,477:531]=l[:,None]*(1-u)+q[:,None]*u+rg.normal(0,2,(23,54,1))
             for x in (483,501,519): b[433:443,x-5:x+6]=b[433:443,535:546]
         salinti(b,P,pv,rg)
-        if k=='rotuse': gatves(b,t); zibintai(b,t)
         if k=='soboras': ziedas(b,*( (1046,1005,27,40) if t=='D4' else (1045,121.5,28,40)))
         if k=='hale' and t=='E5': b[196:210,338:372]=b[196:210,372:373]
+    if t in GT: gatves(b,t); zibintai(b,t)
     e=b.copy()
     for k,s,P,pv,cx,by,W in sorted(V,key=lambda v:v[5]):
         if s==t: deti(b,k,cx,by,W,sn)

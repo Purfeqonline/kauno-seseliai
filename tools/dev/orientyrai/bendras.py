@@ -12,6 +12,13 @@ def patikra():
             q=np.array([[(MS.mproj(lo,la)[0]*2-sx)*.8-X,(MS.mproj(lo,la)[1]*2-sy)*.8-Y] for lo,la in f['geometry']['coordinates']])
             if q[:,0].max()<-5 or q[:,1].max()<-5 or q[:,0].min()>w+5 or q[:,1].min()>h+5: continue
             cv2.polylines(g,[(q*16).astype(np.int32)],False,1,PL[hw],cv2.LINE_8,4)
+        if k=='jezuitai':   # L formos pastatas: tikrinamas tikras OSM pamatas
+            fm=np.zeros((h,w),np.uint8)
+            for f in lmedit.B:
+                if f['geometry']['type']=='LineString': continue
+                q=np.array([[(lmedit.pix(lo,la)[0]*2-sx)*.8-X,(lmedit.pix(lo,la)[1]*2-sy)*.8-Y] for lo,la in lmedit.ring(f)]); c=q.mean(0)
+                if 'Ksavero' in (f['properties'].get('name') or '') or np.hypot(*(c+[X,Y]-[587.1,225.1+(885.6 if t=='C4' else 0)]))<6: cv2.fillPoly(fm,[q.astype(np.int32)],1)
+            g[max(0,1080-Y):]=0; pg=int(((fm>0)&(g>0)).sum()); vs=int((a&(g>0)).sum()); bl+=pg>0; print(f'{k:12}{t}  pagrindas ant gatvės: {pg:3d} px   viršus prieš gatvę: {vs-pg:3d} px'); continue
         z=h-int(h*.4) if k not in('stotis','pilis') else 0; pg=int((a[z:]&(g[z:]>0)).sum()); vs=int((a&(g>0)).sum()); bl+=pg>0; print(f'{k:12}{t}  pagrindas ant gatvės: {pg:3d} px   viršus prieš gatvę: {vs-pg:3d} px')
     print('PAGRINDŲ ANT GATVIŲ:',bl)
 if __name__=='__main__':
