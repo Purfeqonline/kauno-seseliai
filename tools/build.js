@@ -32,5 +32,6 @@ cp(SRC + '/fonts', OUT + '/fonts'); cp(SRC + '/img/p', OUT + '/img/p'); cp(SRC +
 for (const f of ['sw.js', 'manifest.webmanifest']) fs.copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
 cp(SRC + '/img/app', OUT + '/img/app'); cp(SRC + '/img/torn', OUT + '/img/torn'); cp(SRC + '/telefonas', OUT + '/telefonas');
 fs.writeFileSync(OUT + '/robots.txt', 'User-agent: *\nDisallow: /\n');
+eval(fs.readFileSync(SRC + '/assets.js', 'utf8')); GAME.applyPlus(); // įvadų, pabaigų ir kelionių vaizdai priskiriami čia – kad jie patektų į parsiunčiamos bylos sąrašą
 { const { out } = require('./failai')(OUT, GAME); console.log('parsiuntimui:', Object.entries(out.mb).map(([k, v]) => `${k} ${v} MB (${out.g[k].length})`).join(', ')); }
 console.log('žaidimas sudėtas į', path.relative(ROOT, OUT) || '.');

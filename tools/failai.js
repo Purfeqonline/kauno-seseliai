@@ -12,7 +12,7 @@ module.exports = function (OUT, GAME) {
   const vset = new Set(all.filter((p) => /^snd\/v_/.test(p)));
   const pidsAll = new Set(['linas', ...Object.keys(GAME.cast || {})]); for (const c of GAME.cases) (c.people || []).forEach((p) => pidsAll.add(p.id));
   for (const c of GAME.cases) {
-    const plus = (GAME.plus || {})[c.id]; const S = strs(plus, strs(c, new Set())); const J = JSON.stringify(c) + JSON.stringify(plus || '');
+    const plus = (GAME.plus || {})[c.id]; const S = strs(plus, strs(c, new Set())); const As = GAME.assets || {}; const J = JSON.stringify(c) + JSON.stringify(plus || '') + JSON.stringify((As.ext || {})[c.id] || {}) + JSON.stringify(As.travel || {});
     const T = new Set(S); for (const s of S) { const q = [...s.matchAll(/„([^“]*)“/g)].map((m) => m[1]).join(' '); if (q) T.add(q); }
     for (const s of T) for (const p of pidsAll) { const f = `snd/v_${vkey(p + '|' + s)}.mp3`; if (vset.has(f)) add(f, c.id); }
     for (const p of all) {
