@@ -48,3 +48,6 @@ tools/dev/hd94/v1.wav
 tools/dev/detales/in/
 tools/dev/detales/*.png
 tools/dev/detales/*.wav
+tools/dev/prisik/*.png
+tools/dev/prisik/*.jpg
+tools/dev/prisik/*.mp4
