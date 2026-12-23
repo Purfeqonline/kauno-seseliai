@@ -1,0 +1,4 @@
+import sys; sys.path[:0]=['/home/claude/kauno-seseliai/tools']
+import genr
+D='/home/claude/kauno-seseliai/tools/dev/titulinis/'
+genr.genr(D+'t2.png','google:4@3','1K',"Edit this pixel art winter night panorama. On the tip of land at the left, REMOVE completely the left round red-brick tower with its round bastion and mound, and remove the left two thirds of the long red wall. In their place show only the empty flat snow-covered river park with a few small groups of bare snowy trees and a thin path, and the dark river with ice floes behind it. Keep the other round tower with its bastion (the one next to the town houses) exactly as it is; to the left of it leave only a short, low, crumbling remnant of brick wall that ends broken in the snow. Keep EVERYTHING else exactly unchanged: town, white town hall, churches, bridge, rivers, hillside, funicular, stairs, sky, colours, pixel size. No text.",[D+'t1.png'])

@@ -41,7 +41,7 @@ def scena(cam=(-10,-95,46),yaw=2.,pitch=-7.5,fov=62,out='/tmp/zm/schema.png',nm=
             if k in n and 'vienuol' not in n.lower(): h,t=hh,tt
         ob.append((np.hypot(*(c-C[:2])),r,h,t))
     lab=[]; 
-    tow=[(xy(23.88637,54.89672),53,6,'ROTUSE'),(xy(23.88855,54.89735),50,8,'KATEDRA'),(xy(23.88590,54.89622),46,5,''),(xy(23.88625,54.89618),46,5,''),(xy(23.88560,54.89875),15,7,'PILIS')]
+    tow=[(xy(23.88637,54.89672),53,6,'ROTUSE'),(xy(23.88855,54.89735),50,8,'KATEDRA'),(xy(23.88590,54.89622),46,5,''),(xy(23.88625,54.89618),46,5,''),(xy(23.88560,54.89875),17,8,'PILIS')]
     for (x,yv),h,w,t in tow: ob.append((np.hypot(x-C[0],yv-C[1])-1,np.array([(x-w,yv-w),(x+w,yv-w),(x+w,yv+w),(x-w,yv+w)]),h,t))
     for d,r,h,t in sorted(ob,key=lambda o:-o[0]):
         P0=np.c_[r,np.zeros(len(r))]; q0,z=pr(P0); q1,_=pr(P0+[0,0,h])
@@ -59,4 +59,4 @@ def scena(cam=(-10,-95,46),yaw=2.,pitch=-7.5,fov=62,out='/tmp/zm/schema.png',nm=
         for t,x,yy in lab: cv2.putText(im,t,(int(x)-30,int(yy)-8),0,.55,(0,0,0),4); cv2.putText(im,t,(int(x)-30,int(yy)-8),0,.55,(90,255,255),1); print(t,int(x),int(yy))
     cv2.imwrite(out,im)
 if __name__=='__main__':
-    scena((-45,-170,88),4.,-10.5,50,'/tmp/zm/s1.png')
+    scena((-70,-190,100),-6.,-10.,60,'/tmp/zm/s1.png')

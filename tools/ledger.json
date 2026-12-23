@@ -14765,5 +14765,17 @@
   "model": "google:4@3",
   "cost": 0.06979,
   "t": 1798007358.5419865
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/t1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798012139.1137679
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/t2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798012163.1406078
  }
 ]
