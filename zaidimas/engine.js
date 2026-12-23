@@ -422,32 +422,108 @@
   function setScreen(html) { stage.innerHTML = html; kf = null; autoFocus(); }
   function autoFocus() { setTimeout(() => { if (lastInput === 'key') { const f = focusables(); if (f.length) setKF(f.find((x) => x.dataset.first) || f[0]); } }, 30); }
 
-  // Pagrindinio puslapio skaidrės: įjungus žaidimą – kitas vaizdas nei praeitą kartą, užsibuvus – kas 15 s lėtas perėjimas
+  // Pagrindinio puslapio skaidrės: įjungus žaidimą – kitas vaizdas nei praeitą kartą, užsibuvus – kas 20 s lėtas perėjimas.
+  // Kiekvienas vaizdas pamažu tolsta ir truputį slenka, o oras keičiasi kartu su juo.
   let SKI = null, SKT = 0;
+  const ramu = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function skaidre(d) {
     const L = (GAME.assets && GAME.assets.titles) || []; if (!L.length) return null;
     if (SKI === null) { let n = null; try { n = localStorage.getItem('ks_sk'); } catch (e) { /* */ } SKI = n === null ? 0 : (parseInt(n, 10) + 1 || 0) % L.length; } else SKI = (SKI + d) % L.length;
     try { localStorage.setItem('ks_sk', String(SKI)); } catch (e) { /* */ }
-    return `${ART.base || ''}img/s/${L[SKI]}.webp`;
+    return { src: `${ART.base || ''}img/s/${L[SKI][0]}.webp`, k: L[SKI] };
   }
-  function skaidres() {
+  function judesys(im, k) {
+    if (!im || ramu()) return;
+    const s0 = 1.27, s1 = 1.04, m = (s0 - 1) / 2, lim = (v, a) => Math.max(-a, Math.min(a, v)), kr = SKI % 2 ? 1 : -1;
+    const x0 = lim(0.18 - s0 * (k[2] - 0.5) + kr * 0.03, m - 0.004), y0 = lim(-s0 * (k[3] - 0.5), m - 0.004);
+    const tr = (x, y, s) => `translate3d(${(x * 100).toFixed(2)}%,${(y * 100).toFixed(2)}%,0) scale(${s})`;
+    im.style.transition = 'none'; im.style.transform = tr(x0, y0, s0); void im.offsetWidth;
+    im.style.transition = 'opacity 3s ease-in-out, transform 27s cubic-bezier(.3,.22,.5,1)'; im.style.transform = tr(-kr * 0.018, 0, s1);
+  }
+  function skaidres(k0) {
     clearInterval(SKT); let busy = false;
+    const pirma = stage.querySelector('.title-bg .tsk'); if (!pirma) return;
+    if (pirma.complete) judesys(pirma, k0); else pirma.onload = () => judesys(pirma, k0);
     SKT = setInterval(() => {
       const box = stage.querySelector('.title-bg'); if (!box) { clearInterval(SKT); return; }
-      if (busy || document.hidden || !box.querySelector('.tsk')) return;
-      busy = true; const im = new Image(); im.className = 'tsk'; im.alt = ''; im.draggable = false;
+      if (busy || document.hidden) return;
+      busy = true; const im = new Image(), sk = skaidre(1); im.className = 'tsk'; im.alt = ''; im.draggable = false;
       im.onerror = () => { busy = false; }; // be interneto ir dar neparsiųsta – lieka esamas vaizdas
       im.onload = () => {
         if (!box.isConnected) { busy = false; return; }
-        box.appendChild(im); void im.offsetWidth; im.classList.add('on');
-        setTimeout(() => { box.querySelectorAll('.tsk').forEach((x) => { if (x !== im) x.remove(); }); busy = false; }, 3200);
+        box.appendChild(im); void im.offsetWidth; judesys(im, sk.k); im.classList.add('on');
+        orasNaujas(sk.k); orasTitre(sk.k); try { window.AUDIO.amb(orasGarsas()); } catch (e) { /* be garso */ }
+        setTimeout(() => { box.querySelectorAll('.tsk').forEach((x) => { if (x !== im) x.remove(); }); busy = false; }, 3300);
       };
-      im.src = skaidre(1);
-    }, 15000);
+      im.src = sk.src;
+    }, 20000);
+  }
+  /* ---- oras pagrindiniame puslapyje: viena snaigių sistema, kurios parametrai pamažu pereina iš vieno oro į kitą ----
+     n – kiek dalelių, vx/vy – kryptis, sw – siūbavimas, st – brūkšnio ilgis, gu – gūsiai, low – pustymas pažeme, tw – šerkšno žybsniai, fog – rūko tankis */
+  const T_ORAS = {
+    'sninga': { t: [-6, -2], a: ['wind*0.35'], p: { n: 380, vx: 0.15, vy: 1.0, sw: 0.5, st: 0, gu: 0, low: 0, tw: 0, fog: 0.15 } },
+    'snaigės': { t: [-9, -5], a: ['wind*0.25'], p: { n: 110, vx: 0.1, vy: 0.6, sw: 0.6, st: 0, gu: 0, low: 0, tw: 0, fog: 0.12 } },
+    'pūga': { t: [-14, -8], a: ['blizzard*0.6'], p: { n: 620, vx: 5.0, vy: 1.9, sw: 0.6, st: 4, gu: 0.55, low: 0, tw: 0, fog: 0.55 } },
+    'vėjuota': { t: [-12, -7], a: ['wind*0.7'], p: { n: 300, vx: 4.2, vy: 0.35, sw: 0.5, st: 4, gu: 0.6, low: 1, tw: 0, fog: 0.25 } },
+    'šlapdriba': { t: [0, 1], a: ['rain*0.4', 'thaw*0.35'], p: { n: 380, vx: -0.8, vy: 4.4, sw: 0.1, st: 7, gu: 0.1, low: 0, tw: 0, fog: 0.35 } },
+    'rūkas': { t: [-4, -1], a: ['wind*0.18'], p: { n: 24, vx: 0.05, vy: 0.4, sw: 0.5, st: 0, gu: 0, low: 0, tw: 0, fog: 1 } },
+    'šalčiai': { t: [-19, -14], a: ['wind*0.18'], p: { n: 170, vx: 0.04, vy: 0.14, sw: 0.25, st: 0, gu: 0, low: 0, tw: 1, fog: 0.08 } },
+  };
+  const TO = { k: null, tC: 0, w: null, p: null, sky: -1 };
+  const orasGarsas = () => (TO.k ? T_ORAS[TO.k].a : ['wind*0.35']);
+  const T_EV = ['ev_crow', 'ev_soboras', 'ev_trolley2', 'ev_car', 'ev_bells'];
+  function orasNaujas(k) { // naujam vaizdui parenkamas jam tinkantis oras, ne toks kaip ką tik buvęs
+    if (TO.sky === SKI && TO.k) return; TO.sky = SKI;
+    const L = (k[4] || ['sninga']).filter((x) => T_ORAS[x] && x !== TO.k); TO.k = L.length ? pick(L) : (TO.k || 'sninga');
+    const r = T_ORAS[TO.k].t; TO.tC = r[0] + Math.round(Math.random() * (r[1] - r[0]));
+    const f = stage.querySelector('.title-bg .tfog'); if (f) f.style.opacity = T_ORAS[TO.k].p.fog;
+  }
+  function orasTitre(k) {
+    const el = stage.querySelector('.twx'); if (!el) return; const tx = `${k[1]} · ${WX[TO.k].n} · ${TO.tC > 0 ? '+' : TO.tC < 0 ? '−' : ''}${Math.abs(TO.tC)} °C`;
+    if (!el.textContent) { el.textContent = tx; el.classList.add('on'); return; }
+    el.classList.remove('on'); setTimeout(() => { el.textContent = tx; el.classList.add('on'); }, 1500);
+  }
+  let rukoP = null;
+  function rukoPav() { // rūko raštas: sukuriamas vieną kartą, šonais susijungia be siūlės
+    if (rukoP) return rukoP; const w = 256, h = 144, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h), sm = (t) => t * t * (3 - 2 * t);
+    const O = [[4, 4, 0.55], [8, 8, 0.3], [16, 16, 0.15]].map(([a, b, q]) => ({ a, b, q, r: Array.from({ length: a * (b + 2) }, () => Math.random()) }));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = 0; for (const o of O) { const X = x / w * o.a, Y = y / h * o.b, i = X | 0, j = Y | 0, u = sm(X - i), t = sm(Y - j), R = (a, b) => o.r[b * o.a + (a % o.a)]; v += o.q * ((R(i, j) * (1 - u) + R(i + 1, j) * u) * (1 - t) + (R(i, j + 1) * (1 - u) + R(i + 1, j + 1) * u) * t); }
+      const e = Math.min(1, Math.max(0, (y / h - 0.12) / 0.4)) * (1 - 0.35 * Math.max(0, (y / h - 0.75) / 0.25)); const n = (y * w + x) * 4; d.data[n] = 158; d.data[n + 1] = 178; d.data[n + 2] = 200; d.data[n + 3] = Math.max(0, Math.min(1, (v - 0.33) * 2.7)) * e * 212;
+    }
+    g.putImageData(d, 0, 0); return (rukoP = c.toDataURL());
+  }
+  function orasTitle() {
+    const box = stage.querySelector('.title-bg'); if (!box || !TO.k || ramu()) return;
+    try { const f = document.createElement('div'); f.className = 'tfog'; const u = `url(${rukoPav()})`; f.innerHTML = '<i></i><i></i>'; f.querySelectorAll('i').forEach((x) => { x.style.backgroundImage = u; }); box.appendChild(f); void f.offsetWidth; f.style.opacity = T_ORAS[TO.k].p.fog; } catch (e) { /* be rūko */ }
+    const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; cv.className = 'wx'; box.appendChild(cv);
+    const GY = [0, 1, 0, 2, 0, 1], g = cv.getContext('2d'), W = 960, H = 540, MX = 620, R = Math.random; if (!g) return;
+    if (!TO.p) { TO.p = []; for (let i = 0; i < MX; i++) TO.p.push({ x: R() * W, y: R() * H, z: GY[i % 6], v: 0.75 + R() * 0.6, f: R() * 6.28 }); }
+    const w = TO.w || (TO.w = Object.assign({}, T_ORAS[TO.k].p)); let last = 0, tm = 0, slow = 0, cap = 1;
+    const SP = [0.55, 0.85, 1.3], AL = ['rgba(214,224,238,.55)', 'rgba(230,237,246,.78)', 'rgba(248,250,253,.95)'];
+    const fr = (t) => {
+      if (!cv.isConnected) return; requestAnimationFrame(fr);
+      if (t - last < 31) return; const dt = Math.min(3, last ? (t - last) / 33 : 1);
+      if (last && t - last < 1000) { slow = slow * 0.97 + (t - last) * 0.03; if (tm > 6 && slow > 62 && cap > 0.4) { cap -= 0.2; slow = 40; } } // silpnesniam televizoriui – mažiau snaigių
+      last = t; tm += dt / 30;
+      const c = T_ORAS[TO.k].p; for (const q in c) w[q] += (c[q] - w[q]) * 0.022 * dt;
+      const gu = 1 + w.gu * (Math.sin(tm * 0.55) * 0.6 + Math.sin(tm * 1.37 + 1) * 0.4), n = Math.min(MX, w.n * cap); g.clearRect(0, 0, W, H);
+      for (let z = 0; z < 3; z++) {
+        g.fillStyle = AL[z];
+        for (let i = 0; i < MX; i++) {
+          const p = TO.p[i]; if (p.z !== z) continue; const s = SP[z] * p.v; p.f += 0.03 * dt; p.x += (w.vx * gu * s + Math.sin(p.f) * w.sw * s) * dt; p.y += w.vy * s * (1 + (gu - 1) * 0.3) * dt;
+          if (p.y > H + 6) { p.y = -6; p.x = R() * W; } if (p.x > W + 8) { p.x = -8; p.y = w.low > 0.5 && z ? H * (0.42 + 0.58 * R()) : R() * H; } else if (p.x < -8) { p.x = W + 8; p.y = R() * H; }
+          if (i >= n) continue;
+          if (w.tw > 0.3) { const b = Math.sin(p.f * (0.7 + p.v) + i); if (b < 0.5) continue; const X = p.x | 0, Y = p.y | 0; g.fillRect(X, Y, z ? 2 : 1, z ? 2 : 1); if (z && b > 0.82) { g.fillRect(X - 1, Y, 3, 1); g.fillRect(X, Y - 1, 1, 3); } if (z === 2 && b > 0.96) { g.fillRect(X - 2, Y, 5, 1); g.fillRect(X, Y - 2, 1, 5); } continue; }
+          const d = z + 2, hz = Math.abs(w.vx) * gu, sl = w.vy > 2.6; g.fillRect(p.x | 0, p.y | 0, sl ? (z > 1 ? 2 : 1) : d + (hz > 2 ? Math.round(w.st * s) : 0), sl ? d + Math.round(w.st * s) : d);
+        }
+      }
+    };
+    requestAnimationFrame(fr);
   }
   function titleScreen() {
-    CUR = null; CS = null; AUD.set('title', ['rain'], 'none');
-    const sk = skaidre(0), bg = sk ? `<img class="tsk on" src="${sk}" alt="" draggable="false">` : ART.view({ img: (GAME.assets && GAME.assets.title) || null, bg: 'street', snow: 1, fy: 440 });
+    CUR = null; CS = null; const sk = skaidre(0); if (sk) orasNaujas(sk.k); AUD.set('title', orasGarsas(), 'none', { ev: T_EV });
+    const bg = sk ? `<img class="tsk on" src="${sk.src}" alt="" draggable="false">` : ART.view({ img: (GAME.assets && GAME.assets.title) || null, bg: 'street', snow: 1, fy: 440 });
     setScreen(`<div class="scr"><div class="title-bg">${bg}</div><div class="title-shade"></div>
       <div class="title-box"><h1>KAUNO<br><span>ŠEŠĖLIAI</span></h1><div class="sub">DETEKTYVŲ BYLOS · 1 SEZONAS</div>
       <div class="menu"><button class="btn pri" data-a="archive" data-first="1">${ART.icon('folder')} Bylų archyvas</button>
@@ -455,8 +531,8 @@
       <button class="btn" data-a="howto">${ART.icon('note')} Kaip žaisti</button>
       <button class="btn" data-a="diag">${ART.icon('tv')} Televizoriaus patikra</button>
       <button class="btn" data-a="settings">${ART.icon('key')} Nustatymai</button></div></div>
-      <div class="foot">Pultelis: rodyklės + OK · Atgal – grįžti</div></div>`);
-    skaidres();
+      <div class="twx"></div><div class="foot">Pultelis: rodyklės + OK · Atgal – grįžti</div></div>`);
+    if (sk) { orasTitre(sk.k); skaidres(sk.k); try { orasTitle(); } catch (e) { /* be oro */ } }
   }
   function howto() {
     const im = (n) => `<img src="${ART.base || ''}img/${n}.webp" alt="">`;
@@ -541,7 +617,7 @@
   }
 
   function archive() {
-    CUR = null; CS = null; dlg = null; AUD.set('title', ['rain'], 'none');
+    CUR = null; CS = null; dlg = null; AUD.set('title', orasGarsas(), 'none', { ev: T_EV });
     const cards = GAME.cases.map((c) => {
       const un = S.unlocked.includes(c.id), sv = S.solved[c.id];
       const st = sv ? (sv.of ? `Įkalčiai ${sv.clues} / ${sv.of}` : 'Išspręsta') : '';
