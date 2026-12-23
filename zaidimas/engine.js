@@ -180,6 +180,19 @@
     stage.style.top = ((h - 1080 * k) / 2) + 'px';
   }
   window.addEventListener('resize', fit);
+  /* ---------- visas ekranas: naršyklės adreso juosta dingsta visai, pelytė viršuje jos nebeištraukia ---------- */
+  const TVN = /Web0S|webOS|Tizen|SMART-?TV/i.test(navigator.userAgent), FE = document.documentElement, FSR = FE.requestFullscreen || FE.webkitRequestFullscreen;
+  const FS = { ok: null, t: 0 }, fsYra = () => document.fullscreenElement || document.webkitFullscreenElement || null, fsNori = () => (S && S.full != null ? S.full : TVN);
+  const FSP = 'Ši naršyklė viso ekrano neįjungė. Naršyklės meniu (trys taškai viršuje dešinėje) → <b>Nustatymai</b> → išjunkite <b>„Visada rodyti adreso juostą“</b>.';
+  function fsIn(sakyk) {
+    if (fsYra()) return; if (!FSR) { FS.ok = false; if (sakyk) toast('tv', FSP); return; }
+    if (FS.p) { FS.say = FS.say || sakyk; return; } if (!sakyk && Date.now() - FS.t < 1500) return; FS.t = Date.now(); FS.p = 1; FS.say = sakyk; // jei naršyklė neleidžia – neprašinėjama be paliovos
+    const ne = (e) => { FS.p = 0; if (fsYra()) return; FS.ok = false; FS.n = (FS.n || 0) + 1; logErr('Visas ekranas: ' + ((e && e.message) || e)); if (FS.say) toast('tv', FSP); };
+    try { const q = FSR.call(FE, { navigationUI: 'hide' }); if (q && q.then) q.then(() => { FS.p = 0; FS.ok = true; FS.n = 0; try { const kb = navigator.keyboard; if (kb && kb.lock) kb.lock(['Escape', 'BrowserBack']).catch(() => {}); } catch (e) { /* be užrakto */ } }, ne); else setTimeout(() => { FS.p = 0; if (fsYra()) FS.ok = true; else ne('neatsako'); }, 700); } catch (e) { ne(e); }
+  }
+  function fsOut() { try { const q = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (q && q.catch) q.catch(() => {}); } catch (e) { /* jau išjungta */ } }
+  const fsAuto = () => { if (fsNori() && !fsYra() && (FS.n || 0) < 3) fsIn(false); };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { stage.classList.toggle('fs', !!fsYra()); if (fsYra()) FS.ok = true; fit(); setTimeout(fit, 250); }));
 
   /* ---------- bylos įkėlimas ---------- */
   function caseById(id) { return GAME.cases.find((c) => c.id === id); }
@@ -531,7 +544,7 @@
       <button class="btn" data-a="howto">${ART.icon('note')} Kaip žaisti</button>
       <button class="btn" data-a="diag">${ART.icon('tv')} Televizoriaus patikra</button>
       <button class="btn" data-a="settings">${ART.icon('key')} Nustatymai</button></div></div>
-      <div class="twx"></div><div class="foot">Pultelis: rodyklės + OK · Atgal – grįžti</div></div>`);
+      <button class="btn sm fsb" data-a="fsT"><i class="fsi"></i>Visas ekranas</button><div class="twx"></div><div class="foot">Pultelis: rodyklės + OK · Atgal – grįžti</div></div>`);
     if (sk) { orasTitre(sk.k); skaidres(sk.k); try { orasTitle(); } catch (e) { /* be oro */ } }
   }
   function howto() {
@@ -577,7 +590,7 @@
     setScreen(`<div class="scr"><div class="top"><button class="btn" data-a="title">◂ Atgal</button><h2>Televizoriaus patikra</h2><button class="btn pri" data-a="case" data-v="c0">Pradėti bandomąją bylą ▸</button></div>
       <div class="pad diag scroll" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-height:900px;overflow-y:auto">
         <div class="panel" style="padding:26px 30px;font-size:27px;line-height:1.6">
-          <div class="lbl">Ekranas</div>Naršyklės dydis: <b>${window.innerWidth} × ${window.innerHeight}</b><br>Pikselių tankis: <b>${window.devicePixelRatio || 1}</b> · mastelis: <b>${k.toFixed(2)}</b>
+          <div class="lbl">Ekranas</div>Naršyklės dydis: <b>${window.innerWidth} × ${window.innerHeight}</b><br>Pikselių tankis: <b>${window.devicePixelRatio || 1}</b> · mastelis: <b>${k.toFixed(2)}</b><br>Visas ekranas: <span id="dfs">${fsYra() ? 'įjungtas ✓' : !FSR || FS.ok === false ? 'naršyklė neleidžia ✗' : 'galimas, dabar išjungtas'}</span>
           <div class="lbl" style="margin-top:18px">Išsaugojimas</div>${st}<br>Atsarginė kopija: <span id="dcl">tikrinama…</span><br>Budintis ekranas: <span id="dbud">tikrinama…</span><br>Žaidimas be interneto: <span id="ddl">${DL.ok ? 'galimas ✓' : 'ši naršyklė neleidžia ✗'}</span>
           <div class="lbl" style="margin-top:18px">Pultelis</div>Paspauskite bet kurį mygtuką: <b id="dkey" class="amber">—</b>
           <div class="lbl" style="margin-top:18px">Lietuviškos raidės</div>
@@ -611,7 +624,7 @@
     <div class="pad scroll setp"><div class="lbl">Teksto greitis</div><div class="row" style="margin-bottom:22px">${sp.map((n, i) => `<button class="btn ${S.speed === i ? 'pri' : ''}" data-a="speed" data-v="${i}">${n}</button>`).join('')}</div>
     <div class="lbl">Garsas</div>${[['music', 'Muzika'], ['sfx', 'Efektai'], ['amb', 'Aplinka'], ['voice', 'Balsai']].map(([k, n]) => `<div class="row vrow"><span class="vl">${n}</span><button class="btn" data-a="vol" data-v="${k}:-1">−</button><span class="vbar">${[...Array(10)].map((_, i) => `<i class="${i < S.vol[k] ? 'on' : ''}"></i>`).join('')}</span><button class="btn" data-a="vol" data-v="${k}:1">+</button></div>`).join('')}
     <div class="lbl" style="margin-top:22px">Žaidimas</div>
-    <div class="row" style="flex-wrap:wrap;gap:14px"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button><button class="btn ${S.mv !== false ? 'pri' : ''}" data-a="mvT">Detektyvo mintys balsu: ${S.mv !== false ? 'taip' : 'ne'}</button><button class="btn ${S.readMode !== false ? 'pri' : ''}" data-a="rdT">Skaitymo režimas: ${S.readMode !== false ? 'taip' : 'ne'}</button><button class="btn ${S.night ? 'pri' : ''}" data-a="nightT">Naktinis garsas: ${S.night ? 'taip' : 'ne'}</button><button class="btn ${S.pauze !== false ? 'pri' : ''}" data-a="pauzT">Siūlyti pertrauką: ${S.pauze !== false ? 'taip' : 'ne'}</button><button class="btn ${S.duo !== false ? 'pri' : ''}" data-a="duoT">Pastabos telefone: ${S.duo !== false ? 'taip' : 'ne'}</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:14px"><button class="btn ${S.travel ? 'pri' : ''}" data-a="travelT">Kelionės tarp vietų: ${S.travel ? 'rodomos' : 'išjungtos'}</button><button class="btn ${S.mv !== false ? 'pri' : ''}" data-a="mvT">Detektyvo mintys balsu: ${S.mv !== false ? 'taip' : 'ne'}</button><button class="btn ${S.readMode !== false ? 'pri' : ''}" data-a="rdT">Skaitymo režimas: ${S.readMode !== false ? 'taip' : 'ne'}</button><button class="btn ${S.night ? 'pri' : ''}" data-a="nightT">Naktinis garsas: ${S.night ? 'taip' : 'ne'}</button><button class="btn ${fsNori() ? 'pri' : ''}" data-a="fullT">Visas ekranas: ${fsNori() ? 'taip' : 'ne'}</button><button class="btn ${S.pauze !== false ? 'pri' : ''}" data-a="pauzT">Siūlyti pertrauką: ${S.pauze !== false ? 'taip' : 'ne'}</button><button class="btn ${S.duo !== false ? 'pri' : ''}" data-a="duoT">Pastabos telefone: ${S.duo !== false ? 'taip' : 'ne'}</button></div>
     <p class="dim" style="font-size:26px;margin:14px 0 0">Naktinis garsas: tylūs balsai girdisi aiškiau, o muzika, aplinka ir trenksmai – tyliau.</p>
     <div class="lbl" style="margin-top:22px">Progresas</div><p class="dim" style="font-size:27px;margin:6px 0 14px">Atsarginė kopija: ${esc(cloudText())}</p><button class="btn" data-a="cloudFind" style="margin-right:16px">Atkurti iš kopijos</button><button class="btn red" data-a="resetAll">Ištrinti visą progresą</button></div></div>`);
   }
@@ -2092,6 +2105,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
     yes: () => { const f = confirmYes; confirmYes = null; f && f(); },
     closeModal,
     notesP: () => { protoOn = false; voiceStop(); clearTimeout(prT); renderView(); autoFocus(); }, protoP: (v) => { protoOn = true; voiceStop(); clearTimeout(prT); if (v) prP = v; renderView(); if (lastInput === 'key') setTimeout(() => { const b = stage.querySelector(v ? '.prn.on' : '.prn.on, .ntabs .pri'); if (b) setKF(b); }, 40); }, protoSay: (v) => protoSay(+v),
+    fsT: () => { S.full = true; save(); fsIn(true); }, fullT: () => { const v = !fsNori(); S.full = v; save(); FS.n = 0; if (v) fsIn(true); else fsOut(); settings(); },
     nightT: () => { S.night = !S.night; save(); try { window.AUDIO.night(S.night); } catch (e) { /* */ } settings(); }, pauzT: () => { S.pauze = S.pauze === false; save(); settings(); },
     pauzNo: () => { PZ.at = PZ.t + 45; closeModal(); }, pauzYes: () => { PZ.t = 0; PZ.at = 90; pauzRest(); },
     dlCase: (v) => dlStart(v, true),
@@ -2170,8 +2184,9 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
     comboPick, combo, comboOk: () => { closeModal(); renderView(); checkTriggers(); },
   };
 
+  document.addEventListener('keydown', (e) => { if (e.keyCode === 13) fsAuto(); }, true);
   stage.addEventListener('click', (ev) => {
-    window.__lastEv = ev;
+    window.__lastEv = ev; if (ev.isTrusted && !ev.target.closest('[data-a="fsT"],[data-a="fullT"]')) fsAuto();
     const el = ev.target.closest('[data-a]'); if (!el || el.disabled) return;
     const f = A[el.dataset.a]; if (f) { try { f(el.dataset.v, el); } catch (er) { logErr('Veiksmas ' + el.dataset.a + ': ' + er.message); rescue(); } }
   });

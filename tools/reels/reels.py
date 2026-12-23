@@ -170,10 +170,12 @@ def langas():  # 14
     M.music(snd(RAW + 'amb_wind.wav', 0, 5), 0, .9, .8, fout=.1); [M.add(snd(RAW + 'heart.wav', 0, 1.2), x, .8) for x in (1.3, 2.5, 3.5)]; M.add(snd('click'), 4.55, 1.6)
     tx = [dict(a=0, b=1.75, tx=['Žiūrėk į tą langą'], y=400, size=92, rot=-1.5, red=1, now=1), dict(a=2.0, b=4.4, tx=['Nemirksėk'], y=400, size=108, rot=1), dict(a=5.0, b=end, tx=['Jis tave pamatė.'], sub=1, y=900, size=96)]
     return pack('langas', s, a, end, img, tx, M)
-def vokas():  # 5
-    s, a, end, img = mont('vokas', [(2.2, dict(slot=2, what=['pirštas ant antspaudo'])), (2.6, dict(k='telefonas', z=.03, hit=1)), (4.0, dict(slot=6, what=['plėšiamas vokas, su garsu'])), (2.0, dict(slot=7, what=['lapas lenda iš voko']))]); M = Mix(end)
-    M.add(snd(RAW + 'ev_phone.wav', 0, 2.5), a[1], 1.3); M.music(snd(RAW + 'amb_wind.wav', 0, 5), 0, .5, 1); M.add(snd('envelope'), a[2] + .4, 1.4); M.add(snd('paper'), a[3] + .1, 1.2); M.add(snd('stamp'), a[3] + .5, .9)
-    tx = [dict(a=0, b=a[1], tx=['Šito plėšti'], y=330, size=100, rot=-1.5, now=1), dict(a=0, b=a[1], tx=['dar negalima'], y=490, size=100, rot=1, red=1, now=1), dict(a=a[1] + .9, b=a[2], tx=['Dabar galima'], y=400, size=108, rot=-1.5), dict(a=a[3] + .5, b=end, tx=['Įkaltis Nr. 1'], y=400, size=104, rot=1.5, red=1)]
+def vokas():  # 5 – iš Beno įrašo (tools/dev/trailer/virsmas/vokas/gaminti.py)
+    s, a, end, img = mont('vokas', [(2.2, dict(slot='v_a', what=['pirštai ant voko krašto'])), (2.6, dict(k='telefonas', z=.03, hit=1)), (4.05, dict(slot='v_c', what=['plėšiamas vokas, su garsu'])), (3.7, dict(slot='v_d', what=['lapas virsta žaidimu']))]); M = Mix(end); G = KD + 'v_garsas.wav'
+    def g(ss, t, fi=.03, fo=.12): x = snd(G, ss, t); n, k = int(fi * SR), int(fo * SR); x[:n] *= np.linspace(0, 1, n)[:, None]; x[-k:] *= np.linspace(1, 0, k)[:, None]; return x
+    M.add(g(4.35, 1.95), .1, 1.5); M.add(snd(RAW + 'ev_phone.wav', 0, 2.5), a[1], 1.05); M.music(snd(RAW + 'amb_wind.wav', 0, 5), 0, .42, 1); M.add(g(8.0, 4.35, .02, .3), a[2], 1.7)
+    M.add(g(15.62, .95, .05, .3), a[3] - .25, 1.3); M.add(g(24.7, .8, .05, .3), a[3] + .05, 1.6); M.add(virsmo_garsas(), a[3] + .68, 1.0); M.add(snd('stamp'), a[3] + 2.0, .85); M.add(snd('amb_room', 0, 3.7) if os.path.exists(SND + 'amb_room.mp3') else snd('amb_wind', 0, 3.7), a[3], .22)
+    tx = [dict(a=0, b=a[1], tx=['Šito plėšti'], y=1330, size=100, rot=-1.5, now=1), dict(a=0, b=a[1], tx=['dar negalima'], y=1490, size=100, rot=1, red=1, now=1), dict(a=a[1] + .9, b=a[2], tx=['Dabar galima'], y=400, size=108, rot=-1.5), dict(a=a[2] + .25, b=a[2] + 1.5, tx=['Klausyk.'], sub=1, y=1500, size=92), dict(a=a[3] + 2.0, b=end, tx=['Byla'], y=1400, size=120, rot=-1.5), dict(a=a[3] + 2.0, b=end, tx=['atversta.'], y=1570, size=120, rot=1, red=1)]
     return pack('vokas', s, a, end, img, tx, M)
 def popierius():  # 6
     m = snd(RAW + 'radio1.mp3', 8, 50); b, p = beat(m, 110, 126); s, a, end, img = mont('popierius', [(4 * b, dict(slot=1, what=['vokai krenta ant stalo'])), (6 * b, dict(slot=3, what=['ranka verčia lapų krūvą'])), (4 * b, dict(slot=1, what=['paskutinis vokas'], ss=7)), (4 * b, dict(faces=1, step=b / 2)), (4.9, dict(k='vokas'))]); M = Mix(end); [M.add(snd('stamp'), x, .8) for x in a]
