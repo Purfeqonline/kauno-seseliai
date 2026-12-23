@@ -59,3 +59,4 @@ tools/dev/orientyrai/__pycache__/
 tools/dev/titulinis/*.png
 tools/dev/senamiestis3d/*.so
 tools/dev/senamiestis3d/__pycache__/
+tools/dev/orientyrai/rw_*_in.png

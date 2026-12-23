@@ -66,7 +66,7 @@ def zibintai(b,t):
 SP={}
 def sprite(k):
     if k not in SP:
-        s=cv2.imread(D+f'sp_{k}.png',cv2.IMREAD_UNCHANGED); x,y,w,h=cv2.boundingRect((s[...,3]>0).astype(np.uint8)); SP[k]=s[y:y+h,x:x+w]
+        s=cv2.imread(D+(f'sp_{k}_rw.png' if os.path.exists(D+f'sp_{k}_rw.png') else f'sp_{k}.png'),cv2.IMREAD_UNCHANGED); x,y,w,h=cv2.boundingRect((s[...,3]>0).astype(np.uint8)); SP[k]=s[y:y+h,x:x+w]
     return SP[k]
 GR=np.array([154,130,112],np.float32)       # sniegas pastatų piešiniuose
 SV={'rotuse':(1.04,1.04,1.04),'pilis':(1.0,1.0,1.0),'katedra':(1.04,1.02,1.02),'jezuitai':(1.02,1.02,1.02),'prisikelimo':(.80,.84,.86),'romuva':(1.0,1.0,1.0),'hale':(.84,.84,.84),'britanika':(.88,.87,.88),'respublika':(.94,.93,.93),'soboras':(.98,.98,.98),'karo':(1.06,1.05,1.04)}

@@ -10,8 +10,8 @@ def med(h,seed):   # plikas medis h pikselių aukščio (BGRA float)
         for k in range(2 if d>1 else 3): sak(x1,y1,a+rg.uniform(.18,.62)*(1 if k%2 else -1)*rg.uniform(.7,1.2),L*rg.uniform(.66,.84),t*.68,d-1)
         if rg.random()<.5: sak(x+(x1-x)*.6,y+(y1-y)*.6,a+rg.choice([-1,1])*rg.uniform(.6,1.),L*.6,t*.5,d-1)
     sak(Ww/2,Hh-1,rg.uniform(-.06,.06),Hh*.235,max(1.5,Hh*.030),6); a=cv2.resize(im,(max(2,int(round(h))),max(2,int(round(h)))),interpolation=cv2.INTER_AREA); f=cv2.resize(fr,a.shape[::-1],interpolation=cv2.INTER_AREA); return np.clip(a*1.5,0,1),np.clip(f*1.6,0,1)
-def pikseliuok(fn=T+'r_gidas.png'):
-    cam=kamera(*KAM,W*S,H*S); g,lm,zz=statyk(cam); im,z=render(g,cam,W*S,H*S,fog=3000,lm=lm); o=pikselis(im,z); 
+def pikseliuok(fn=T+'r_gidas.png',cam=None,funik=True,sav='savas.png'):
+    cam=cam or kamera(*KAM,W*S,H*S); g,lm,zz=statyk(cam,funik=funik); im,z=render(g,cam,W*S,H*S,fog=3000,lm=lm); o=pikselis(im,z); 
     zb=np.where(z>1e8,9000,z); o=cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA); zs=zb.reshape(H,S,W,S).min((1,3)); 
     # kontūrai ten, kur daiktas stovi prieš gerokai tolesnį
     e=np.zeros((H,W),np.float32)
@@ -39,5 +39,5 @@ def pikseliuok(fn=T+'r_gidas.png'):
     # paletė iš dabartinio žaidimo paveikslo + mūsų pastatų spalvos
     st=cv2.imread(T+'final.png').reshape(-1,3)[::23]; pts=np.float32(np.vstack([st,b.reshape(-1,3)[::4]])); lab=cv2.cvtColor(pts.reshape(-1,1,3).astype(np.uint8),cv2.COLOR_BGR2LAB).reshape(-1,3).astype(np.float32); cv2.setRNGSeed(3); _,_,C_=cv2.kmeans(lab,72,None,(3,30,.5),2,cv2.KMEANS_PP_CENTERS)
     L_=cv2.cvtColor(b,cv2.COLOR_BGR2LAB).astype(np.float32); by=np.float32([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47; L_[...,0]+=np.tile(by,(H//4,W//4))*3.2; q=((L_[:,:,None]-C_[None,None])**2).sum(-1).argmin(-1); px=cv2.cvtColor(C_[q].clip(0,255).astype(np.uint8),cv2.COLOR_LAB2BGR)
-    cv2.imwrite(T+'savas.png',px); cv2.imwrite(fn,cv2.resize(px,(1376,768),interpolation=cv2.INTER_NEAREST)); return px
+    cv2.imwrite(T+sav,px); cv2.imwrite(fn,cv2.resize(px,(1376,768),interpolation=cv2.INTER_NEAREST)); return px
 if __name__=='__main__': pikseliuok()

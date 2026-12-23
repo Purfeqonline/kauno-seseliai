@@ -29,7 +29,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 /* pradžia */
 .title-bg{position:absolute;inset:0}
 .title-bg svg{width:100%;height:100%}
-.title-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.92) 0%,rgba(8,10,12,.75) 45%,rgba(8,10,12,.15) 100%)}
+.title-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.80) 0%,rgba(8,10,12,.60) 42%,rgba(8,10,12,.06) 78%,rgba(8,10,12,0) 100%)}
 .title-box{position:absolute;left:140px;top:128px;width:900px}
 .title-box h1{font-family:'Playfair Display',KSSym,serif;font-weight:900;font-size:132px;line-height:1.02;letter-spacing:4px;color:var(--paper);text-shadow:6px 6px 0 rgba(0,0,0,.6)}
 .title-box h1 span{color:var(--amber)}
