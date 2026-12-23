@@ -241,7 +241,9 @@
   /* ---------- budintis ekranas: kol byla atidaryta, fone sukasi mažas tylus vaizdo įrašas, todėl televizorius neįjungia užsklandos.
      Kai rodomas kitas vaizdo įrašas, šis sustoja (televizorius leidžia tik vieną); po 2 val. be pultelio – irgi, kad ekranas galėtų užmigti. ---------- */
   const BD = { v: null, st: 'dar neįjungtas', wl: null };
+  const BUDI = false; // paslėptas vaizdo įrašas kovoja su muzika dėl to paties televizoriaus grotuvo: stringa visas garsas ir pats žaidimas
   function budi() {
+    if (!BUDI) { BD.st = 'išjungtas'; return; }
     const other = [...document.querySelectorAll('video')].some((v) => v !== BD.v && !v.paused);
     const want = !document.hidden && !other && Date.now() - PZ.seen < 120 * 60e3 && !!(CUR || stage.querySelector('.diag'));
     if (!want) { if (BD.v && !BD.v.paused) BD.v.pause(); BD.st = other ? 'laukia, kol baigsis vaizdo įrašas' : 'sustabdytas'; return; }
@@ -256,14 +258,26 @@
   ['ended', 'pause', 'emptied'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target !== BD.v) setTimeout(budi, 1500); }, true));
 
   /* ---------- byla be interneto: visi bylos failai iš anksto sudedami į naršyklės saugyklą (sąrašas – failai.json, atiduoda sw.js) ---------- */
-  const DL = { ok: 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext, man: null, have: {}, run: null, err: '' };
+  const SAUGYKLA = false; // žaidimas be interneto išjungtas: televizoriui per sunku
+  const DL = { ok: SAUGYKLA && 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext, man: null, have: {}, run: null, err: '' };
   const DLN = 'ks-failai', DLM = '/__maisos';
   const dlGroups = (id) => ['bendra', id, 'zem', 'rad'];
   const dlList = (id) => (DL.man ? dlGroups(id).flatMap((g) => DL.man.g[g] || []) : []);
   const dlLeft = (id) => dlList(id).filter(([p, h]) => DL.have[p] !== h);
   const dlMB = (id) => Math.round(dlGroups(id).reduce((a, g) => a + ((DL.man.mb || {})[g] || 0), 0));
   const dlUrl = (p) => (p === 'index.html' ? '/' : '/' + p);
+  // ankstesnės versijos palikta saugykla ir tarpininkas pašalinami vieną kartą; telefone tarpininkas lieka (reikalingas pranešimams)
+  async function dlSalinti() {
+    if (SAUGYKLA || /iPhone|iPad|Android.+Mobile/.test(navigator.userAgent) || !('serviceWorker' in navigator)) return;
+    try {
+      const L = await navigator.serviceWorker.getRegistrations(); if (!L.length) return;
+      await Promise.all(L.map((x) => x.unregister()));
+      if (window.caches) await Promise.race([caches.delete(DLN), new Promise((ok) => setTimeout(ok, 12000))]);
+      if (!sessionStorage.getItem('ks_be_sw')) { sessionStorage.setItem('ks_be_sw', '1'); if (!CUR) location.reload(); }
+    } catch (e) { logErr('Saugyklos šalinimas: ' + e.message); }
+  }
   async function dlInit() {
+    dlSalinti();
     if (!DL.ok) return;
     try {
       navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((e) => { DL.ok = false; logErr('Parsiuntimas: ' + e.message); });
@@ -578,7 +592,6 @@
     <p><b>Telefonas.</b> Pakanka vieno. Atidarytas ant stalo jis tampa bendra užrašų knygele: užėjus pas žmogų ar į naują vietą parodo, ką pastebėjote. Žaisti galima ir visai be telefono.</p>
     <p><b>Vakaro pabaiga.</b> Skiltyje „Byla“ spauskite „Baigiam šiandien“. Kitą kartą žaidimas primins, kur sustojote.</p>
     <p><b>Protokolai.</b> Skiltyje „Užrašai“ yra apklausų protokolai: visi klausimai ir atsakymai žodis žodin. Paspaudus atsakymą, jį galima išgirsti dar kartą.</p>
-    <p><b>Be interneto.</b> Bylų archyve paspaudus „Parsisiųsti“, byla veiks ir dingus internetui. Internetas tada reikalingas tik telefonui.</p>
     <p><b>Kaunas.</b> Važiuojant į naują vietą trumpai parodoma kelionė troleibusu ar taksi ir pastatas iš lauko – bet kuriuo pulto mygtuku ją galima praleisti, o Nustatymuose – išjungti. Veikėjai kalba balsu; balsų garsumą galima keisti Nustatymuose.</p>
     <p><b>Kaltinimas.</b> Kai būsite tikri, atsakykite į bylos klausimus. Klaidingas kaltinimas nėra pabaiga – galėsite tirti toliau.</p>
     <p><b>Laikas ir įkalčiai.</b> Laikas bėga tik kai ką nors darote: keliaujate, klausinėjate, apžiūrite vietas. Kai kurie žmonės išeina, o kai kurie įkalčiai dingsta – ką praleisite, pakeis istorijos eigą. Užuominų nėra.</p>
@@ -597,7 +610,7 @@
       <div class="pad diag scroll" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-height:900px;overflow-y:auto">
         <div class="panel" style="padding:26px 30px;font-size:27px;line-height:1.6">
           <div class="lbl">Ekranas</div>Naršyklės dydis: <b>${window.innerWidth} × ${window.innerHeight}</b><br>Pikselių tankis: <b>${window.devicePixelRatio || 1}</b> · mastelis: <b>${k.toFixed(2)}</b><br>Visas ekranas: <span id="dfs">${fsYra() ? 'įjungtas ✓' : !FSR || FS.ok === false ? 'naršyklė neleidžia ✗' : 'galimas, dabar išjungtas'}</span>
-          <div class="lbl" style="margin-top:18px">Išsaugojimas</div>${st}<br>Atsarginė kopija: <span id="dcl">tikrinama…</span><br>Budintis ekranas: <span id="dbud">tikrinama…</span><br>Žaidimas be interneto: <span id="ddl">${DL.ok ? 'galimas ✓' : 'ši naršyklė neleidžia ✗'}</span>
+          <div class="lbl" style="margin-top:18px">Išsaugojimas</div>${st}<br>Atsarginė kopija: <span id="dcl">tikrinama…</span><br>Budintis ekranas: <span id="dbud">tikrinama…</span><br>Žaidimas be interneto: <span id="ddl">${DL.ok ? 'galimas ✓' : 'išjungtas'}</span>
           <div class="lbl" style="margin-top:18px">Pultelis</div>Paspauskite bet kurį mygtuką: <b id="dkey" class="amber">—</b>
           <div class="lbl" style="margin-top:18px">Lietuviškos raidės</div>
           <div style="font-family:var(--px)">${L}</div><div>${L}</div><div style="font-family:'Courier Prime',monospace">${L}</div><div class="hand" style="font-size:34px">${L}</div>
