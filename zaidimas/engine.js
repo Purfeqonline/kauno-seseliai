@@ -422,9 +422,32 @@
   function setScreen(html) { stage.innerHTML = html; kf = null; autoFocus(); }
   function autoFocus() { setTimeout(() => { if (lastInput === 'key') { const f = focusables(); if (f.length) setKF(f.find((x) => x.dataset.first) || f[0]); } }, 30); }
 
+  // Pagrindinio puslapio skaidrės: įjungus žaidimą – kitas vaizdas nei praeitą kartą, užsibuvus – kas 15 s lėtas perėjimas
+  let SKI = null, SKT = 0;
+  function skaidre(d) {
+    const L = (GAME.assets && GAME.assets.titles) || []; if (!L.length) return null;
+    if (SKI === null) { let n = null; try { n = localStorage.getItem('ks_sk'); } catch (e) { /* */ } SKI = n === null ? 0 : (parseInt(n, 10) + 1 || 0) % L.length; } else SKI = (SKI + d) % L.length;
+    try { localStorage.setItem('ks_sk', String(SKI)); } catch (e) { /* */ }
+    return `${ART.base || ''}img/s/${L[SKI]}.webp`;
+  }
+  function skaidres() {
+    clearInterval(SKT); let busy = false;
+    SKT = setInterval(() => {
+      const box = stage.querySelector('.title-bg'); if (!box) { clearInterval(SKT); return; }
+      if (busy || document.hidden || !box.querySelector('.tsk')) return;
+      busy = true; const im = new Image(); im.className = 'tsk'; im.alt = ''; im.draggable = false;
+      im.onerror = () => { busy = false; }; // be interneto ir dar neparsiųsta – lieka esamas vaizdas
+      im.onload = () => {
+        if (!box.isConnected) { busy = false; return; }
+        box.appendChild(im); void im.offsetWidth; im.classList.add('on');
+        setTimeout(() => { box.querySelectorAll('.tsk').forEach((x) => { if (x !== im) x.remove(); }); busy = false; }, 3200);
+      };
+      im.src = skaidre(1);
+    }, 15000);
+  }
   function titleScreen() {
     CUR = null; CS = null; AUD.set('title', ['rain'], 'none');
-    const bg = ART.view({ img: (GAME.assets && GAME.assets.title) || null, bg: 'street', snow: 1, fy: 440, props: [['streetlamp', 780, 470], ['person', 640, 480, { m: 1.84, c: '#1a1f24' }]] });
+    const sk = skaidre(0), bg = sk ? `<img class="tsk on" src="${sk}" alt="" draggable="false">` : ART.view({ img: (GAME.assets && GAME.assets.title) || null, bg: 'street', snow: 1, fy: 440 });
     setScreen(`<div class="scr"><div class="title-bg">${bg}</div><div class="title-shade"></div>
       <div class="title-box"><h1>KAUNO<br><span>ŠEŠĖLIAI</span></h1><div class="sub">DETEKTYVŲ BYLOS · 1 SEZONAS</div>
       <div class="menu"><button class="btn pri" data-a="archive" data-first="1">${ART.icon('folder')} Bylų archyvas</button>
@@ -433,6 +456,7 @@
       <button class="btn" data-a="diag">${ART.icon('tv')} Televizoriaus patikra</button>
       <button class="btn" data-a="settings">${ART.icon('key')} Nustatymai</button></div></div>
       <div class="foot">Pultelis: rodyklės + OK · Atgal – grįžti</div></div>`);
+    skaidres();
   }
   function howto() {
     const im = (n) => `<img src="${ART.base || ''}img/${n}.webp" alt="">`;

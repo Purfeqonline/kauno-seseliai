@@ -14831,5 +14831,203 @@
   "model": "google:4@3",
   "cost": 0.06923,
   "t": 1798015803.0917096
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/p1.png",
+  "model": "google:4@3",
+  "cost": 0.10339,
+  "t": 1798016486.0888638
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pc1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016562.2067947
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/v1.png",
+  "model": "google:4@3",
+  "cost": 0.10339,
+  "t": 1798016613.6813395
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pc2.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016677.498834
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pa1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016714.5025792
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pd1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016715.3684113
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pa2.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016757.1923702
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pd2.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016758.2046707
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pd3.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016810.9346397
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/pa3.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016811.2919135
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qf.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798016907.6085854
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qg.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798016907.6193562
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qt.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798016907.6519063
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qe.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798016908.069896
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qs.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798016911.8553395
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qt2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798016956.962637
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qf2.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017057.32724
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/titulinis/qg2.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017058.1106524
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/britanika.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017154.6752012
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/pilis.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017155.9210532
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/rotuse.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017156.053643
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/karo.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017179.8011088
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/respublika.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017179.8501396
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/romuva.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017180.2283456
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/soboras.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017181.6469011
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/katedra.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017186.555086
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/hale.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017198.880308
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/prisikelimo.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017199.7856748
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/pazaislis.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017199.7874246
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/stotis.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017201.0619903
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/prisikelimo2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798017256.568099
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/karo2.png",
+  "model": "google:4@3",
+  "cost": 0.06951,
+  "t": 1798017258.4968598
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/stotis2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798017397.7902663
  }
 ]
