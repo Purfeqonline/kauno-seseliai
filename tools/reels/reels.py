@@ -170,13 +170,6 @@ def langas():  # 14
     M.music(snd(RAW + 'amb_wind.wav', 0, 5), 0, .9, .8, fout=.1); [M.add(snd(RAW + 'heart.wav', 0, 1.2), x, .8) for x in (1.3, 2.5, 3.5)]; M.add(snd('click'), 4.55, 1.6)
     tx = [dict(a=0, b=1.75, tx=['Žiūrėk į tą langą'], y=400, size=92, rot=-1.5, red=1, now=1), dict(a=2.0, b=4.4, tx=['Nemirksėk'], y=400, size=108, rot=1), dict(a=5.0, b=end, tx=['Jis tave pamatė.'], sub=1, y=900, size=96)]
     return pack('langas', s, a, end, img, tx, M)
-def vokas():  # 5 – iš Beno įrašų IMG_1256 ir IMG_1255 (tools/dev/trailer/virsmas/vokas/gaminti2.py)
-    s, a, end, img = mont('vokas', [(2.25, dict(slot='w_a', what=['užklijuotas vokas, rankos'])), (2.4, dict(k='telefonas', z=.03, hit=1)), (5.35, dict(slot='w_c', what=['plėšiamas vokas, su garsu'])), (4.25, dict(slot='w_d', what=['lapas virsta žaidimu']))]); M = Mix(end)
-    def g(n, ss, t, fi=.03, fo=.12): x = snd(KD + f'w_{n}.wav', ss, t); q, k = int(fi * SR), int(fo * SR); x[:q] *= np.linspace(0, 1, q)[:, None]; x[-k:] *= np.linspace(1, 0, k)[:, None]; return x
-    M.add(g(1256, .25, 2.25), 0, 1.5); M.add(snd(RAW + 'ev_phone.wav', 0, 2.35), a[1], 1.0); M.music(snd(RAW + 'amb_wind.wav', 0, 4.9), 0, .40, 1); M.add(g(1256, 2.95, 5.6, .02, .35), a[2], 1.75)
-    M.add(g(1255, 15.72, 1.7, .06, .4), a[3] - .55, 1.7); M.add(virsmo_garsas(), a[3] + 1.12, 1.0); M.add(snd('stamp'), a[3] + 2.45, .85); M.add(snd('amb_wind', 0, 4.2), a[3], .75)
-    tx = [dict(a=0, b=a[1], tx=['Šito plėšti'], y=1360, size=100, rot=-1.5, now=1), dict(a=0, b=a[1], tx=['dar negalima'], y=1520, size=100, rot=1, red=1, now=1), dict(a=a[1] + .8, b=a[2], tx=['Dabar galima'], y=400, size=108, rot=-1.5), dict(a=a[2] + .3, b=a[2] + 1.7, tx=['Klausyk.'], sub=1, y=1540, size=92), dict(a=a[3] + 2.45, b=end, tx=['Byla'], y=1420, size=120, rot=-1.5), dict(a=a[3] + 2.45, b=end, tx=['atversta.'], y=1590, size=120, rot=1, red=1)]
-    return pack('vokas', s, a, end, img, tx, M)
 def popierius():  # 6
     m = snd(RAW + 'radio1.mp3', 8, 50); b, p = beat(m, 110, 126); s, a, end, img = mont('popierius', [(4 * b, dict(slot=1, what=['vokai krenta ant stalo'])), (6 * b, dict(slot=3, what=['ranka verčia lapų krūvą'])), (4 * b, dict(slot=1, what=['paskutinis vokas'], ss=7)), (4 * b, dict(faces=1, step=b / 2)), (4.9, dict(k='vokas'))]); M = Mix(end); [M.add(snd('stamp'), x, .8) for x in a]
     [M.add(snd('page'), a[1] + q * b / 2, .8) for q in range(10)]; M.music(m[int(p * SR):], 0, .5); M.add(snd('click'), a[4] + 4.2, 1.5)
@@ -210,7 +203,7 @@ def dabar():  # 15 – „Tada ir dabar“
     L += [(5 * b, dict(k='liutas', ss=.2, z=.03, hit=1))]; s, a, end, img = mont('dabar', L, dict(karo='../dev/lm2/karo_1.png', **{x[0]: S + x[0] + '.webp' for x in P3[1:]})); M = Mix(end); [M.add(snd('shutter' if i % 2 else 'stamp'), x, .9) for i, x in enumerate(a)]; M.music(m[int(p * SR):], 0, .55); tx = [dict(a=0, b=a[1], tx=['Atkūriau 1994-ųjų', 'Kauną'], y=330, size=84, rot=-1.5, now=1), dict(a=0, b=a[1], tx=['Sutampa?'], y=620, size=116, rot=1, red=1, now=1)]
     for i in range(3): tx += ([dict(a=a[2 * i], b=a[2 * i + 1], tx=['1994'], y=1420, size=140, rot=-1.5)] if i else []) + [dict(a=a[2 * i + 1], b=a[2 * i + 2], tx=['Dabar'], y=400, size=130, rot=1.5, red=1)]
     tx += [dict(a=a[6], b=end, tx=['Kurią vietą', 'atkurti kitą?'], y=360, size=92, rot=-1.5, red=1)]; return pack('dabar', s, a, end, img, tx, M, br=a[6] + .8, bry=1540)
-VARDAI = dict(treileris='0_Treileris', liudytojai='1_Kuriuo_netiki', metai='2_Ar_atsimeni_1994', radijas='3_1994_radijas', kaunas='4_Kiek_Kauno_vietu', vokas='5_Voko_garsas', popierius='6_Kiek_popieriaus', filmas='7_Vietoj_filmo', kartu='8_Rasom_vienu_metu', klausimas='9_Paskutinis_klausimas', suzaistum='10_Ar_suzaistum', ziema='11_Kauno_ziema', batai='12_Jis_meluoja', masina='13_Kuris_kaimynas', langas='14_Langas', dabar='15_Tada_ir_dabar')
+VARDAI = dict(treileris='0_Treileris', liudytojai='1_Kuriuo_netiki', metai='2_Ar_atsimeni_1994', radijas='3_1994_radijas', kaunas='4_Kiek_Kauno_vietu', popierius='6_Kiek_popieriaus', filmas='7_Vietoj_filmo', kartu='8_Rasom_vienu_metu', klausimas='9_Paskutinis_klausimas', suzaistum='10_Ar_suzaistum', ziema='11_Kauno_ziema', batai='12_Jis_meluoja', masina='13_Kuris_kaimynas', langas='14_Langas', dabar='15_Tada_ir_dabar')
 def render(name, foto):
     from playwright.sync_api import sync_playwright
     d, end, M = globals()[name](); n = int(end * 30); os.makedirs(OUT, exist_ok=True)
