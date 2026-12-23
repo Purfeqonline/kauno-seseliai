@@ -21,8 +21,7 @@
     if (st.loading[name]) return st.loading[name];
     st.loading[name] = fetch(`${base()}snd/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
       .then((a) => new Promise((ok, no) => st.ctx.decodeAudioData(a, ok, no)))
-      .then((b) => { if (/^r(d|dm|x)_/.test(name)) delete st.loading[name]; else st.buf[name] = b; return b; }) // eterio nuotrupos nekaupiamos: ilgą vakarą televizoriui pritrūktų atminties
-      .catch(() => { delete st.loading[name]; return null; }); // nutrūkus ryšiui, kitą kartą bandoma iš naujo
+      .then((b) => (st.buf[name] = b)).catch(() => null);
     return st.loading[name];
   }
   function impulse(sec, dark) {
@@ -36,7 +35,7 @@
   function init() {
     if (st.ctx) return true;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-    try { st.ctx = new C({ latencyHint: 'playback' }); } catch (e) { try { st.ctx = new C(); } catch (er) { return false; } } // didesnis garso buferis: silpnesniame televizoriuje garsas netrūkinėja
+    try { st.ctx = new C(); } catch (e) { return false; }
     const x = st.ctx;
     const G = (v) => { const g = x.createGain(); g.gain.value = v; g.connect(x.destination); return g; }, K = (a, b, c, d, e) => { const k = x.createDynamicsCompressor(); k.threshold.value = a; k.knee.value = b; k.ratio.value = c; k.attack.value = d; k.release.value = e; return k; };
     out = x.createGain(); vDry = G(1); vNk = G(0); out.connect(vDry); comp = K(-36, 18, 7, 0.004, 0.22); comp.connect(vNk);
@@ -73,7 +72,7 @@
     const p = fetch(url).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url); return r.arrayBuffer(); })
       .then((ab) => new Promise((ok, bad) => { const pr = st.ctx.decodeAudioData(ab, ok, bad); if (pr && pr.catch) pr.catch(bad); }));
     p.catch(() => vCache.delete(url));
-    vCache.set(url, p); if (vCache.size > 16) vCache.delete(vCache.keys().next().value);
+    vCache.set(url, p); if (vCache.size > 40) vCache.delete(vCache.keys().next().value);
     return p;
   }
   function voiceStop() { vSeq++; if (vSrc) { try { vSrc.stop(); } catch (e) { /* */ } vSrc = null; } rdGain(); }
@@ -82,7 +81,7 @@
     if (!init()) return Promise.reject(new Error('nėra WebAudio'));
     if (st.ctx.state === 'suspended') st.ctx.resume().catch(() => {});
     return vLoad(url).then((b) => {
-      if (my !== vSeq) return 'praleista'; eterisStop();
+      if (my !== vSeq) return 'praleista';
       const s = st.ctx.createBufferSource(); s.buffer = b; const g = st.ctx.createGain(); g.gain.value = vol;
       s.connect(g); g.connect(out); s.start(); vSrc = s; rdGain(); s.onended = () => { if (vSrc === s) { vSrc = null; rdGain(); } };
       return st.ctx.state;
@@ -169,19 +168,16 @@
     lp.frequency.setTargetAtTime(dark > 0.6 ? 5000 : 12000, st.ctx.currentTime, 0.2);
   }
   /* --- efektai --- */
-  let etr = null, etN = 0; // automobilio radijo nuotrupa: nutyla, kai kas nors prabyla
-  function eterisStop() { etN++; if (!etr) return; const { s, g } = etr; etr = null; try { g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.15); s.stop(st.ctx.currentTime + 0.8); } catch (e) { /* jau baigėsi */ } }
   function sfx(name, o) {
     if (!st.on || !name) return;
-    const my = o && o.eteris ? ++etN : 0;
     load(name).then((b) => {
-      if (!b || (my && my !== etN)) return;
+      if (!b) return;
       const s = st.ctx.createBufferSource(); s.buffer = b;
       if (o && o.rate) s.playbackRate.value = o.rate;
       const g = st.ctx.createGain(); g.gain.value = (SFXV[name] || 1) * ((o && o.vol) || 1);
       s.connect(g);
       if (DRY[name]) { g.gain.value *= st.vol.sfx * nk('sfx'); g.connect(master); } else g.connect(sfxG);
-      s.start(); if (my) { etr = { s, g }; s.onended = () => { if (etr && etr.s === s) etr = null; }; }
+      s.start();
     });
   }
   /* --- atsitiktiniai aplinkos garsai: retkarčiais, iš skirtingų pusių, su patalpos aidu --- */
@@ -214,5 +210,5 @@
     rdGain();
     if (st.mus) st.mus.el.volume = st.vol.music * (st.musRel == null ? 1 : st.musRel) * nk('music');
   }
-  window.AUDIO = { night, preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, eterisStop, setVol, unlock, voice, voiceStop, radio, radioNext: () => rdStep(true), get radioOn() { return !!(rd.next && rd.src); }, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
+  window.AUDIO = { night, preload: (u) => (init() ? vLoad(u) : Promise.reject(new Error('nėra WebAudio'))), music, amb, events, room: (k) => setRoom(k), sfx, setVol, unlock, voice, voiceStop, radio, radioNext: () => rdStep(true), get radioOn() { return !!(rd.next && rd.src); }, get state() { return st.ctx ? st.ctx.state : 'nėra'; }, get vol() { return Object.assign({}, st.vol); }, get on() { return st.on; } };
 })();
