@@ -54,3 +54,5 @@ tools/dev/prisik/*.mp4
 tools/dev/romuva/*.png
 tools/dev/romuva/*.jpg
 tools/dev/romuva/*.mp4
+tools/dev/orientyrai/pries/
+tools/dev/orientyrai/__pycache__/
