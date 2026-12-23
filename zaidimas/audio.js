@@ -10,8 +10,9 @@
   const SFXV = { click: 0.35, tick: 0.5, beep: 0.6, page: 0.8, paper2: 0.8, steps: 0.7, door: 0.7, item: 0.9, phone: 0.8, reveal: 0.8, sting: 0.8, heart: 0.8 };
   const DRY = { click: 1, tick: 1, beep: 1, phone: 1, solve: 1, reveal: 1, sting: 1, stamp: 0.9 }; // be patalpos aido (sąsajos garsai)
   const st = { ctx: null, on: false, vol: { music: 0.6, sfx: 0.85, amb: 0.55 }, want: { music: null, amb: [], room: 'none' }, buf: {}, loading: {}, amb: {}, mus: null, clock: null, roomK: 'none' };
-  let master, sfxG, ambG, wet, conv, lp, out, comp;
-  // naktinis garsas: tylūs balsai pakeliami, trenksmai, muzika ir aplinka prislopinami
+  let master, sfxG, ambG, wet, conv, lp, out, comp, vDry, vNk, lim, mDry, mNk, nT = null;
+  // naktinis garsas: tylūs balsai pakeliami, trenksmai, muzika ir aplinka prislopinami. Balsai ir visa kita eina atskirais keliais:
+  // DynamicsCompressor pats prideda garsumo (tyliems garsams ~18 dB), todėl per bendrą kelią vėjas naktį pagarsėdavo, užuot pritilęs
   let nakt = false; const NK = { music: 0.5, sfx: 0.6, amb: 0.65 }; const nk = (k) => (nakt ? NK[k] : 1);
   const AMBK = 0.75;
 
@@ -36,8 +37,9 @@
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     try { st.ctx = new C(); } catch (e) { return false; }
     const x = st.ctx;
-    out = x.createGain(); comp = x.createDynamicsCompressor(); comp.threshold.value = -36; comp.knee.value = 18; comp.ratio.value = 7; comp.attack.value = 0.004; comp.release.value = 0.22; comp.connect(x.destination); outTo();
-    master = x.createGain(); master.connect(out);
+    const G = (v) => { const g = x.createGain(); g.gain.value = v; g.connect(x.destination); return g; }, K = (a, b, c, d, e) => { const k = x.createDynamicsCompressor(); k.threshold.value = a; k.knee.value = b; k.ratio.value = c; k.attack.value = d; k.release.value = e; return k; };
+    out = x.createGain(); vDry = G(1); vNk = G(0); out.connect(vDry); comp = K(-36, 18, 7, 0.004, 0.22); comp.connect(vNk);
+    master = x.createGain(); mDry = G(1); mNk = G(0); master.connect(mDry); lim = K(-22, 10, 6, 0.003, 0.25); lim.connect(mNk); outTo(true);
     sfxG = x.createGain(); ambG = x.createGain(); wet = x.createGain(); conv = x.createConvolver(); lp = x.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 9000;
     sfxG.connect(lp); lp.connect(master); sfxG.connect(conv); conv.connect(wet); wet.connect(master);
@@ -47,7 +49,12 @@
     ['click', 'tick', 'paper', 'page', 'item', 'beep', 'wrong', 'steps', 'door', 'phone', 'reveal'].forEach(load);
     return true;
   }
-  function outTo() { if (!out) return; try { out.disconnect(); } catch (e) { /* */ } out.connect(nakt ? comp : st.ctx.destination); }
+  const LIMK = 0.363; // lim pridėtą garsumą atima atgal: tylūs garsai lieka tokie, kokie buvo
+  function outTo(now) { // perjungiama švelniai, be spragtelėjimo
+    if (!out) return; const t = st.ctx.currentTime, to = (g, v) => { g.gain.cancelScheduledValues(t); if (now) g.gain.value = v; else g.gain.setTargetAtTime(v, t, 0.05); }; clearTimeout(nT);
+    if (nakt) { try { out.connect(comp); master.connect(lim); } catch (e) { /* */ } } else nT = setTimeout(() => { try { out.disconnect(comp); master.disconnect(lim); } catch (e) { /* nebuvo prijungta */ } }, 400);
+    to(vDry, nakt ? 0 : 1); to(vNk, nakt ? 1 : 0); to(mDry, nakt ? 0 : 1); to(mNk, nakt ? LIMK : 0);
+  }
   function night(on) { nakt = !!on; outTo(); setVol({}); }
   function unlock() {
     if (st.on) { if (st.ctx && st.ctx.state === 'suspended') st.ctx.resume().catch(() => {}); return; }
