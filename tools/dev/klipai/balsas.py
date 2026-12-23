@@ -4,6 +4,7 @@ ST='Lithuanian language, native clear pronunciation. A tired 39-year-old detecti
 T={'rb_batai':'Klausiu: kur buvot šį vakarą? <long pause> Sako: namie, nė kojos iš namų nekėliau. <long pause> Meluoja. Įrodymas – tiesiai prieš tave. <long pause> Radai?',
  'rb_masina':'Keturios mašinos, keturi kaimynai. <long pause> Visi prisiekia: nuo vakar nevažiavau niekur. <long pause> Vienas meluoja. Kuris? <long pause> Radai?',
  'rb_filmas':'Vietoj filmo šįvakar – byla. <long pause> Įtariamieji – televizoriuje. <long pause> Įkalčiai – ant stalo. <long pause> O kaltas – kažkur čia.',
+ 'rb_svetaine':'Kaunas. Devyniasdešimt ketvirtieji. <long pause> Tiksliau... mūsų svetainė. <long pause> Viena byla. <long pause> Du detektyvai. <long pause> O su kuo spręstum tu?',
  'rb_langas':'Žiūrėk į tą langą. <long pause> Nemirksėk. <long pause> Jis tave pamatė.'}
 def go(k):
     u=str(uuid.uuid4()); d=GA.post([{'taskType':'audioInference','taskUUID':u,'model':'google:gemini@3.8-flash-tts','speech':{'text':T[k],'voice':'Enceladus'},'settings':{'style':ST},'outputFormat':'MP3','outputType':'base64Data','deliveryMethod':'async','includeCost':True}])

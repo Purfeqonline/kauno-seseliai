@@ -1,0 +1,10 @@
+import sys; sys.path.insert(0,'/home/claude/kauno-seseliai/tools'); import genr
+P='''Make a separate foreground cut-out layer for the FIRST image, in exactly the same pixel art style, same pixel size, same dark outlines, same portrait 9:16 framing and same evening light. The layer shows a young couple sitting on a sofa, seen strictly FROM BEHIND, watching the television of that room: we see only the backs of their heads, their shoulders and upper backs, and the back of the sofa. Their faces are never visible, not even in profile.
+Everything that is not the couple or the sofa is one completely flat solid pure magenta colour (#FF00FF): no room, no shadow, no gradient, no glow on the magenta.
+Placement in the 9:16 frame: the sofa back is a wide soft dark green-grey fabric sofa, it goes across the whole width and fills only the lowest 17 percent of the picture. The two people sit close together in the middle, shoulders touching, their heads tops at about 69 percent of the picture height from the top; nothing of them is higher than that. The left person's head centre is at 34 percent of the width, the right person's head centre at 63 percent of the width.
+LEFT person: a young woman with long, voluminous, slightly wavy dark brown hair falling down over her back, wearing a very loose fluffy light grey hoodie printed with small simple original ginger-and-white kittens and tiny dark paw prints; her head leans gently towards the man.
+RIGHT person: a young man with very short light brown, almost blond buzz cut hair with a neat fade on the sides and neck, wearing a loose plain heather grey hoodie, hood down, no print.
+A knitted mustard blanket hangs over the sofa back at the far right.
+Light: soft blue rim light from the television on the top edges of hair and shoulders, a little warm orange candle light from the front right on the man's right side, rest in cosy dim light but clearly readable.
+No text, no letters, no logos, no known characters.'''
+genr.genr('pora.png','google:4@3','2K',P,['ref_k.png'])

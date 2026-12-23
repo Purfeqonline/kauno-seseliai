@@ -15053,5 +15053,23 @@
   "model": "google:4@3",
   "cost": 0.06951,
   "t": 1798030709.2544186
+ },
+ {
+  "out": "kambarys.png",
+  "model": "google:4@3",
+  "cost": 0.10311,
+  "t": 1798064206.618949
+ },
+ {
+  "out": "pora.png",
+  "model": "google:4@3",
+  "cost": 0.10283,
+  "t": 1798064254.217626
+ },
+ {
+  "file": "raw/rb_svetaine.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006551,
+  "uuid": "64344e6c-89fb-4140-a9fd-eebca6c95838"
  }
 ]
