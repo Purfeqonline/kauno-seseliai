@@ -15029,5 +15029,11 @@
   "model": "google:4@3",
   "cost": 0.06923,
   "t": 1798017397.7902663
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/skaidres/respublika2.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798018205.0979161
  }
 ]
