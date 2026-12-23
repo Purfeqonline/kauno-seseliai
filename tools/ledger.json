@@ -14717,5 +14717,53 @@
   "model": "google:4@3",
   "cost": 0.07007,
   "t": 1798003459.0736432
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/auto_1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798007268.7196796
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/auto_2.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798007297.6927207
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/auto_2__diena.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798007332.7431765
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/auto_2__diena_sauleta.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798007332.933205
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/auto_2__diena_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798007333.35404
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/auto_2__naktis_slapia.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798007336.0341213
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/k2_1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798007336.5866895
+ },
+ {
+  "out": "/home/claude/kauno-seseliai/tools/dev/romuva/zem_1.png",
+  "model": "google:4@3",
+  "cost": 0.06979,
+  "t": 1798007358.5419865
  }
 ]

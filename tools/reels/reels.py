@@ -51,7 +51,7 @@ def metai():
     return dict(id='metai', img=dict(desk=S + 'c0_desk.webp', admin=S + 'c1_admin.webp', trol=S + 'tr_day.webp', stalas='stalas.png'), items=it, t=t, beat=b), end, M
 def kaunas():
     m = snd(RAW + 'radio1.mp3', 8, 50); b, p = beat(m, 110, 126)
-    it = [dict(img='lm_soboras', cam=dict(cx=175), tx=['Soboras'], size=104), dict(img='lm_prisikelimo', cam=dict(cx=205), tx=['Prisikėlimo bažnyčia'], size=72), dict(img='lm_karo', cam=dict(cx=258, dx=5), y=640, tx=['Karo muziejus'], size=92), dict(img='lm_romuva', cam=dict(cx=142), tx=['„Romuva“'], size=104), dict(img='lm_hale', cam=dict(cx=150, dx=10), tx=['Sporto halė'], size=96), dict(img='lm_pazaislis', cam=dict(cx=196, dx=3), tx=['Pažaislis'], size=104)]
+    it = [dict(img='lm_soboras', cam=dict(cx=175), tx=['Soboras'], size=104), dict(img='lm_prisikelimo', cam=dict(cx=205), tx=['Prisikėlimo bažnyčia'], size=72), dict(img='lm_karo', cam=dict(cx=258, dx=5), y=640, tx=['Karo muziejus'], size=92), dict(img='lm_romuva', cam=dict(cx=188), tx=['„Romuva“'], size=104), dict(img='lm_hale', cam=dict(cx=150, dx=10), tx=['Sporto halė'], size=96), dict(img='lm_pazaislis', cam=dict(cx=196, dx=3), tx=['Pažaislis'], size=104)]
     t = [0, 4 * b]; [t.append(t[-1] + 5 * b) for _ in it]; end = t[-1] + 5 * b; M = Mix(end); G = 3 * b
     for i, x in enumerate(t[1:-1]):
         M.add(snd('stamp'), x + G - .02, .9)
@@ -85,7 +85,7 @@ def liudytojai():
 def treileris():
     T = ROOT + '/tools/dev/trailer/'; W = '/tmp/tr_kadrai/'; subprocess.run(['rm', '-rf', W])
     # (kadras, nuo kurios sekundės, trukmė, vidurys x iš 1280 pradžioje ir pabaigoje, papildomai)
-    L = [('k4r', 0, 2.65, 480, 495, dict(vig=.45)), ('k6', .4, 1.0, 830, 800, dict(z=.02)), ('k3', .8, 1.0, 870, 850, dict(z=.03)), ('k1', .5, 1.45, 330, 420, dict()), ('k2', .2, 2.3, 680, 700, dict(hit=1, snow=30)), ('k7', .3, 2.4, 560, 760, dict(z=.01)), ('k_tv', 0, 2.4, 0, 0, dict(pilnas=1, vig=.3)), ('k_vokai', 0, 2.35, 0, 0, dict(pilnas=1, vig=.3)), ('k9', .3, 2.5, 560, 500, dict(z=.03)), ('k8', .7, 3.6, 785, 850, dict(snow=30)), ('k4u', 0, 4.834, 480, 500, dict(vig=.45))]
+    L = [('k4r', 0, 2.65, 480, 495, dict(vig=.45)), ('k6', .4, 1.0, 830, 800, dict(z=.02)), ('k3', .8, 1.0, 870, 850, dict(z=.03)), ('k1', .5, 1.45, 330, 420, dict()), ('k2', .2, 2.3, 735, 790, dict(hit=1, snow=30)), ('k7', .3, 2.4, 560, 760, dict(z=.01)), ('k_tv', 0, 2.4, 0, 0, dict(pilnas=1, vig=.3)), ('k_vokai', 0, 2.35, 0, 0, dict(pilnas=1, vig=.3)), ('k9', .3, 2.5, 560, 500, dict(z=.03)), ('k8', .7, 3.6, 785, 850, dict(snow=30)), ('k4u', 0, 4.834, 480, 500, dict(vig=.45))]
     shots = []; t = 0
     for i, (k, ss, d, x0, x1, o) in enumerate(L):
         if k:
