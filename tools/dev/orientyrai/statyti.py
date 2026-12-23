@@ -7,9 +7,9 @@ import fin_s2, lmedit
 BK=D+'pries/'; os.makedirs(BK,exist_ok=True)
 # (pastatas, lapas, [ištrinami plotai], žemės pavyzdys, x centras, y pagrindas, plotis)
 V=[
-('pilis','C4',[[(478,788),(500,788),(606,797),(604,828),(594,852),(550,852),(478,828)]],(530,800),558,860,67),
-('rotuse','C4',[[(604,962),(616,966),(620,984),(615,987),(614,1009),(662,1025),(656,1040),(622,1030),(573,1022),(578,1005),(590,985)]],.70,634,1034,36),
-('rotuse','C5',[[(580,143),(589,120),(622,131),(628,140),(622,152),(612,151),(583,146)],[(641,119),(664,119),(664,153),(641,153)]],(630,150),638,162,36),
+('pilis','C4',[[(478,788),(500,788),(606,797),(604,828),(594,852),(550,854),(478,830)]],(530,800),531.8,848.5,123.5),
+('rotuse','C4',[[(590,975),(597,966),(608,964),(624,972),(641,979),(655,984),(676,990),(692,990),(702,998),(706,1010),(694,1036),(676,1080),(636,1080),(603,1064),(562,1049),(567,1030)]],.80,604.5,1036.4,43.6),
+('rotuse','C5',[[(597,97),(607,90),(660,107),(697,121),(701,131),(668,207),(661,214),(640,206),(632,190),(622,170),(616,152),(609,152),(606,170),(597,184),(585,180),(562,170),(561,162)],[(585,182),(600,164),(622,152),(622,197),(612,196),(600,190)],[(604,148),(620,148),(620,162),(604,162)],[(616,170),(640,178),(640,204),(616,200)]],.80,604.5,150.8,43.6),
 ('katedra','C4',[[(738,1004),(740,988),(747,966),(741,958),(741,936),(752,933),(778,933),(800,943),(797,964),(806,966),(808,980),(818,990),(818,1006),(808,1026),(797,1028)]],(836,1006),768,1008,61),
 ('katedra','C5',[[(738,112),(739,99),(752,72),(774,79),(773,58),(799,64),(799,78),(817,94),(822,110),(820,122),(806,139),(795,136)]],(740,85),773,132,62),
 ('karo','D4',[[(483,682),(497,676),(546,682),(547,739),(483,739)],[(549,698),(558,698),(558,734),(549,734)]],(565,715),514,747,56),
@@ -43,13 +43,28 @@ def ziedas(b,cx,cy,r0,r1):  # medžių uždengtas žiedinės gatvės lankas atku
     ri=np.round(R*2).astype(int); pr={k:np.median(b[cl&(ri==k)],0) for k in np.unique(ri[cl])}
     for y,x in zip(*np.nonzero(z&(np.abs(A)<47))):
         if ri[y,x] in pr and not (abs(A[y,x])<9 and R[y,x]>r1-5): b[y,x]=pr[ri[y,x]]
+GT={'C4':[[(741.5,812),(739,890)],[[(703,1006),(607,973),(592,977),(559,1053)],[(559,1053),(592,1068),(640,1088)],[(703,1006),(703,1018),(667,1099)]],5.0],
+    'C5':[[(621,50),(610,80)],[[(703,121),(607,88),(592,92),(559,168)],[(559,168),(592,183),(667,214)]],4.5]}   # aikštės gatvės: iš kur imamas gatvės pjūvis, kur piešiama, pusė pločio
+LE={'C4':[(600,990),(655,1003),(648,1062),(585,1052)],'C5':[(600,107),(655,121),(648,186),(583,166)]}   # aikštės žibintai
+def gatves(b,t):
+    (a,c),kl,hw=GT[t]; a,c=np.float32(a),np.float32(c); d=(c-a)/np.hypot(*(c-a)); n=np.float32([-d[1],d[0]]); ts=np.arange(-hw,hw+.01,.25); L=int(np.hypot(*(c-a))*2)
+    P=np.array([[a+d*(i/2)+n*q for i in range(L)] for q in ts],np.float32); pr=np.median(cv2.remap(b,P[...,0],P[...,1],cv2.INTER_LINEAR),1); pr=(pr+pr[::-1])/2
+    H,W=b.shape[:2]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); D=np.full((H,W),99,np.float32)
+    for l in kl:
+        for p,q in zip(l[:-1],l[1:]):
+            p,q=np.float32(p),np.float32(q); e=q-p; u=np.clip(((xx-p[0])*e[0]+(yy-p[1])*e[1])/(e@e),0,1); D=np.minimum(D,np.hypot(xx-p[0]-u*e[0],yy-p[1]-u*e[1]))
+    m=np.clip((hw-D)/.8,0,1)[...,None]; I=np.clip((D+hw)/.25,0,len(ts)-1).astype(int); b[:]=b*(1-m)+pr[I]*m
+def zibintai(b,t):
+    yy,xx=np.mgrid[0:b.shape[0],0:b.shape[1]].astype(np.float32)
+    for x,y in LE[t]:
+        g=np.exp(-(((xx-x)/11)**2+((yy-y)/7.5)**2))[...,None]; b+=g*np.float32([10,62,92])*.95; g=np.exp(-(((xx-x)/2.6)**2+((yy-y+8)/2.6)**2))[...,None]; b+=g*np.float32([60,120,140]); b[y-6:y+1,x]=b[y-6:y+1,x]*.45+np.float32([44,34,32])*.55; b[y-9:y-7,x:x+1]=(190,235,252)
 SP={}
 def sprite(k):
     if k not in SP:
         s=cv2.imread(D+f'sp_{k}.png',cv2.IMREAD_UNCHANGED); x,y,w,h=cv2.boundingRect((s[...,3]>0).astype(np.uint8)); SP[k]=s[y:y+h,x:x+w]
     return SP[k]
 GR=np.array([154,130,112],np.float32)       # sniegas pastatų piešiniuose
-SV={'rotuse':(.74,.72,.72),'prisikelimo':(.80,.84,.86),'romuva':(1.0,1.0,1.0),'hale':(.84,.84,.84),'britanika':(.88,.87,.88),'respublika':(.94,.93,.93),'soboras':(.98,.98,.98),'karo':(1.06,1.05,1.04)}
+SV={'rotuse':(.70,.69,.70),'pilis':(.80,.80,.82),'prisikelimo':(.80,.84,.86),'romuva':(1.0,1.0,1.0),'hale':(.84,.84,.84),'britanika':(.88,.87,.88),'respublika':(.94,.93,.93),'soboras':(.98,.98,.98),'karo':(1.06,1.05,1.04)}
 def deti(b,k,cx,by,W,sn,kn=.80):
     s=sprite(k); q=W/s.shape[1]; w,h=int(round(W)),int(round(s.shape[0]*q)); f=s.astype(np.float32); al=f[...,3:]/255; pm=cv2.resize(f[...,:3]*al,(w,h),interpolation=cv2.INTER_AREA); al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None]; c=pm/np.maximum(al,.02)
     c=np.clip(c+(.3 if k in('britanika','respublika') else .75)*(c-cv2.GaussianBlur(c,(0,0),1.0)),0,255); lit=np.clip((c[...,2]-c[...,0]-45)/40,0,1)*np.clip((c[...,2]-150)/50,0,1); lit=lit[...,None]
@@ -72,6 +87,7 @@ def lapas(t):
             l,q=np.median(b[424:447,468:478],1),np.median(b[424:447,531:537],1); u=np.linspace(0,1,54)[None,:,None]; b[424:447,477:531]=l[:,None]*(1-u)+q[:,None]*u+rg.normal(0,2,(23,54,1))
             for x in (483,501,519): b[433:443,x-5:x+6]=b[433:443,535:546]
         salinti(b,P,pv,rg)
+        if k=='rotuse': gatves(b,t); zibintai(b,t)
         if k=='soboras': ziedas(b,*( (1046,1005,27,40) if t=='D4' else (1045,121.5,28,40)))
         if k=='hale' and t=='E5': b[196:210,338:372]=b[196:210,372:373]
     e=b.copy()

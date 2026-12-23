@@ -37,7 +37,7 @@ if __name__=='__main__':
         if best is None or e<best[0]: best=(e,u,F)
     print('švaraus vaizdo atitikimas',best[:2]); k1=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.2)[...,None]; r=o*(1-k1)+best[2]*k1; T=[]
     for k,X,Y in vis:
-        W=[v[6] for v in V if v[0]==k][0]; x,y=X*q,Y*q; c=r[int(y)-25:int(y)+15,int(x)-25:int(x)+25]; g=(c[...,0]>c[...,2]+18)&(c.mean(2)>90); deti(r,k,x,y+1,max(9,W/1.6*q*1.8),GR*(1.45 if k in('rotuse','soboras') else 1.15),.4)
+        W=[v[6] for v in V if v[0]==k][0]; x,y=X*q,Y*q; c=r[int(y)-25:int(y)+15,int(x)-25:int(x)+25]; g=(c[...,0]>c[...,2]+18)&(c.mean(2)>90); deti(r,k,x,y+1,min(15,max(9,W/1.6*q*1.8)),GR*(1.45 if k in('rotuse','soboras') else 1.15),.4)
     # du tuščius kampus (miestas ten nenupieštas) uždengia žiemos rūkas minkštu kraštu
     H,Wd=r.shape[:2]; z=(cv2.blur(r.max(2),(25,25))<14).astype(np.uint8); n,l,st,_=cv2.connectedComponentsWithStats(z); z=np.zeros((H,Wd),np.float32)
     for i in range(1,n):
