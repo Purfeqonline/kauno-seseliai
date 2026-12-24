@@ -17,7 +17,7 @@
       ['t_katedra', 'Katedra', 0.55, 0.70, ['snaigės', 'rūkas', 'šalčiai']],
       ['t_stotis', 'Geležinkelio stotis', 0.70, 0.66, ['rūkas', 'vėjuota', 'snaigės']],
       ['t_prisikelimo', 'Prisikėlimo bažnyčia', 0.67, 0.12, ['pūga', 'sninga', 'rūkas']],
-      ['t_hale', 'Sporto halė', 0.68, 0.62, ['sninga', 'pūga']],
+      ['t_hale', 'Sporto halė', 0.645, 0.63, ['sninga', 'pūga']],
       ['t_respublika', 'Viešbutis „Respublika“', 0.69, 0.28, ['vėjuota', 'rūkas', 'snaigės']],
       ['t_pazaislis', 'Pažaislis', 0.60, 0.36, ['šalčiai', 'snaigės', 'rūkas']],
     ],
