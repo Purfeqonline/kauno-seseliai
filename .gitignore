@@ -62,3 +62,5 @@ tools/dev/senamiestis3d/__pycache__/
 tools/dev/orientyrai/rw_*_in.png
 tools/dev/skaidres/*.png
 tools/dev/skaidres/*.jpg
+tools/dev/epocha/gen/cut/
+tools/dev/epocha/gen/in_*.png

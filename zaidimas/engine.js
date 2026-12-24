@@ -407,8 +407,12 @@
     const url = m.url || (m.k ? '/m?k=' + encodeURIComponent(m.k) : '/telefonas');
     try { fetch('api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ send: { title: m.title || 'Kauno šešėliai', body: m.body || '', url, tag: m.id || 'ks' } }), keepalive: true }).then((r) => { if (!r.ok && r.status !== 503) logErr('Telefono pranešimas: HTTP ' + r.status); }, () => {}); } catch (e) { /* */ }
   }
+  // Žmonės, kurie tampa žinomi vos įėjus ar ką nors radus, scenoje turi stovėti iškart – todėl jie įrašomi prieš piešiant, o pranešimas parodomas po to
+  let naujiZm = [], ieina = false; // ieinant pranešimo apie čia pat stovintį žmogų nereikia – jis tik uždengtų sceną
+  function pazink() { for (const p of (CUR.people || [])) if (p.when && !CS.known.includes(p.id) && cond(p.when)) { CS.known.push(p.id); CS.dots.people = 1; if (!(ieina && sub && (whereIs(p) || {}).loc === sub.id)) naujiZm.push([CUR.id, p]); } }
   function checkTriggers(silent) {
     let loop = 0, changed = true;
+    for (const [c, p] of naujiZm.splice(0)) if (c === CUR.id && !silent) toast(null, '<b>Naujas asmuo:</b> ' + esc(p.name), p);
     while (changed && loop++ < 10) {
       changed = false;
       for (const e of (CUR.envelopes || [])) {
@@ -888,6 +892,7 @@
   }
   // scenos sluoksnis: žmonės (su atsiradimo / dingimo efektu), priekinis planas, nematomi daiktų taškai
   function sceneLayer(l) {
+    pazink();
     const sp = spotsOf(l); const img = locImg(l);
     const figs = figsAt(l.id);
     CS.seen = CS.seen || {};
@@ -1043,11 +1048,15 @@
     voiceStop();
     if (!quiet && !(sub && sub.type === 'loc' && sub.id === id)) SND.play(CUR._l[id].sfx || 'steps');
     if (typing) finishTyping();
+    const atejo = !(sub && ((sub.type === 'loc' && sub.id === id) || (sub.type === 'talk' && sub.loc === id)));
     sub = { type: 'loc', id }; view = 'map'; CS.last = id;
     const first = !has('v:' + id); CS.flags['v:' + id] = 1;
     if (first && !CUR._l[id].free) tick('look', CUR._l[id].min);
     if (wxChanged) { wxChanged = false; checkTriggers(); }
-    renderView();
+    ieina = atejo;
+    // atėjus iš kitur, seniai išėjusio žmogaus tiesiog nebėra – jis neišnyksta prieš akis
+    if (atejo && CS.seen && CS.seen[id]) { pazink(); const yra = figsAt(id).map(([p]) => p.id); for (const k in CS.seen[id]) if (!yra.includes(k)) delete CS.seen[id][k]; }
+    renderView(); ieina = false;
     const l = CUR._l[id];
     if (first && l.arrive) { apply(l.arrive); }
     duoSend('l', l.parent || l.id);

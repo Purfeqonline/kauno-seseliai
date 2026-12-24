@@ -43,11 +43,13 @@ P = {
  ('c1_stage','elena',0): (185,149,62), ('c1_stage','paulius',3): (92,151,65), ('c1_room2','elena',1): (203,164,102),
  ('c1_yard','paulius',1): (172,146,80,1), ('c1_yard','rasa',0): (256,156,80), ('c1_room3','paulius',2): (131,150,88),
  ('c1_admin','rasa',1): (213,181,100), ('c1_lobby','minde',0): (269,161,54), ('c1_lobby','tomas',0): (211,164,54), ('c1_lobby','tomas',2): (74,157,51),
- ('c1_sanciai','sharas',0): (211,162,95), ('c1_sanciai','erna',0): (107,164,95),
+ ('c1_sanciai','sharas',0): (240,161,95), ('c1_sanciai','erna',0): (107,164,95), ('c1_sanciai','benas',0): (184,170,88),
+ ('c1_hq','norkus',0): (243,145,68), ('c1_hq','stase',0): (166,149,60),
  ('c2_linkuvos','lukas',0): (162,172,95), ('c2_linkuvos','ieva',0): (236,169,89), ('c2_linkuvos','agne',0): (188,163,87),
  ('c2_skydas','lukas',1): (62,157,44), ('c2_skydas','mantas',0): (222,151,41),
  ('c2_marios','lukas',2): (163,140,55), ('c2_marios','jankauskas',0): (56,163,78), ('c2_marios','karina',0): (191,161,78),
  ('c2_butas','ieva',2): (181,177,110), ('c2_savivaldybe','jankauskas',2): (150,154,78), ('c2_archyvas','danute',0): (184,142,74),
+ ('c2_ratas','adriana',0): (133,150,72), ('c4_pastatas','adriana',0): (294,146,68), ('c4_pastatas','benas',0): (312,148,77),
  ('c2_ratas','algis',0): (88,139,64), ('c2_ratas','danguole',0): (221,158,92),
  ('c2_hq','stase',0): (182,143,65), ('c3_hq','stase',0): (182,143,65),
  ('c3_darius','darius',0): (171,143,46), ('c3_sodas','darius',1): (236,141,64), ('c3_sodas','ona',0): (75,151,65),
@@ -58,6 +60,9 @@ P = {
  ('c4_hq','agne',0): (166,149,68), ('c4_hq','kairys',0): (300,161,77), ('c4_hq','jankauskas',0): (74,154,71), ('c4_hq','norkus',2): (243,145,68),
  ('c4_agnesbutas','agne',1): (182,167,99), ('c4_restoranas','algirdas',0): (300,162,94), ('c4_restoranas','jurga',0): (139,141,62),
 }
+FIG = {('c4_pastatas','benas'): 'benas_stovi'}  # kita to paties žmogaus poza
+LANGAS = {'c4_pastatas': (('adriana', 'benas'), [[(284,60),(325,60),(325,127),(284,125)]])}  # praeiviai gatvėje: matosi tik pro stiklą
+KITAIP = {('c1_sanciai','benas'): [[(84,121),(174,121),(160,162),(156,192),(82,192)]]}  # sėdi ant baro kėdės: bokalas virš stalviršio, keliai už baro
 def mask(polys):
     if isinstance(polys, str): return np.asarray(Image.open(f'{Z}img/fg/{polys}.webp').convert('RGBA').resize((W, H), Image.BICUBIC).getchannel('A'), float) / 255
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
@@ -67,10 +72,10 @@ def blur(a, r):  # a: HxWxC float 0..1
     o = np.stack([np.asarray(Image.fromarray((np.clip(a[..., i], 0, 1) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(r)), float) / 255 for i in range(a.shape[2])], -1)
     return o
 lum = lambda c: c @ np.array([.30, .59, .11])
-def bake(scene, base, pid, x, y, h, flip=0):
+def bake(scene, base, pid, x, y, h, flip=0, vieta=''):
     S = np.asarray(Image.open(f'{Z}img/s/{scene}.webp').convert('RGB').resize((W, H), 0), float) / 255
     x, y, h = x * Q, y * Q, h * Q
-    f = Image.open(f'{Z}img/f/{pid}.webp').convert('RGBA'); f = f.crop(f.getbbox())
+    f = Image.open(f'{Z}img/f/{FIG.get((vieta, pid), pid)}.webp').convert('RGBA'); f = f.crop(f.getbbox())
     if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
     w = max(1, round(f.width * h / f.height)); pa = np.asarray(f, float) / 255; pm = pa.copy(); pm[..., :3] *= pm[..., 3:]
     im = [Image.fromarray(pm[..., i].astype('float32'), 'F').resize((w, h), Image.BOX if h < f.height else Image.BICUBIC) for i in range(4)]
@@ -107,6 +112,8 @@ def bake(scene, base, pid, x, y, h, flip=0):
     ed = (al > 0) & ((np.pad(al, 1)[:-2, 1:-1] == 0) | (np.pad(al, 1)[2:, 1:-1] == 0) | (np.pad(al, 1)[1:-1, :-2] == 0) | (np.pad(al, 1)[1:-1, 2:] == 0))
     al = np.where(ed, np.minimum(al, .82), al)
     occ = mask(OCC.get(base))
+    if pid in LANGAS.get(vieta, ((),))[0]: occ = 1 - mask(LANGAS[vieta][1])
+    if (vieta, pid) in KITAIP: occ = mask(KITAIP[vieta, pid])
     F = np.zeros((H, W, 4)); 
     ys = slice(max(0, y0), min(H, y)); xs = slice(max(0, x0), min(W, x0 + w)); F[ys, xs, :3] = c[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]; F[ys, xs, 3] = al[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0]
     F[..., 3] *= 1 - occ
@@ -142,7 +149,7 @@ if __name__ == '__main__':
         if inf['room'] == 'out':
             for b in list(vs): vs += [os.path.basename(f)[:-5] for f in glob.glob(f'{Z}img/s/{b}@*.webp')]
         for sc in vs:
-            F, SH, S = bake(sc, base, pid, *v); nm = f'{sc}~{pid}{i}'
+            F, SH, S = bake(sc, base, pid, *v, vieta=loc); nm = f'{sc}~{pid}{i}'
             out[nm] = [save(F, nm), save(SH, nm + '~s')]
             if pv:
                 a = shots.setdefault((loc, sc), S.copy()); a[:] = a * (1 - SH[..., 3:]) + SH[..., :3] * SH[..., 3:]; a[:] = a * (1 - F[..., 3:]) + F[..., :3] * F[..., 3:]

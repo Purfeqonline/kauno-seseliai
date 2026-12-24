@@ -15071,5 +15071,175 @@
   "model": "google:gemini@3.8-flash-tts",
   "cost": 0.006551,
   "uuid": "64344e6c-89fb-4140-a9fd-eebca6c95838"
+ },
+ {
+  "out": "danguole_calm.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104085.1107805
+ },
+ {
+  "out": "karina_calm.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798104085.7043462
+ },
+ {
+  "out": "vilma_calm.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798104086.9424574
+ },
+ {
+  "out": "karina_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104123.2691379
+ },
+ {
+  "out": "karina_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104123.4183962
+ },
+ {
+  "out": "karina_scared.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104123.4565432
+ },
+ {
+  "out": "karina_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104123.4877615
+ },
+ {
+  "out": "vilma_angry.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104126.7736287
+ },
+ {
+  "out": "karina_b.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339504,
+  "t": 1798104131.1286743
+ },
+ {
+  "out": "vilma_nervous.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104132.2743554
+ },
+ {
+  "out": "vilma_smug.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104132.6079624
+ },
+ {
+  "out": "vilma_b.png",
+  "model": "google:nano-banana@2-lite",
+  "cost": 0.0339504,
+  "t": 1798104133.7475553
+ },
+ {
+  "out": "vilma_happy.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104136.6657572
+ },
+ {
+  "out": "f_benas.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1798104141.200553
+ },
+ {
+  "out": "f_vilma.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1798104142.494792
+ },
+ {
+  "out": "f_benas_stovi.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1798104142.5225265
+ },
+ {
+  "out": "f_karina.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1798104143.330934
+ },
+ {
+  "out": "f_adriana.png",
+  "model": "google:4@3",
+  "cost": 0.04713,
+  "t": 1798104145.3435292
+ },
+ {
+  "out": "cut/karina_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/karina_scared.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/karina_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/karina_calm.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/karina_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/vilma_happy.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/vilma_calm_g.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/vilma_smug.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/vilma_angry.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "cut/vilma_nervous.png",
+  "model": "runware:110@1",
+  "cost": 0.0006
+ },
+ {
+  "out": "nuotrauka.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798104512.8724315
+ },
+ {
+  "out": "nuotrauka.png",
+  "model": "google:4@3",
+  "cost": 0.04685,
+  "t": 1798104550.2361715
  }
 ]
