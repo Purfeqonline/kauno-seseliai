@@ -904,7 +904,10 @@
       if (isNew) { moved = true; d += 250; }
       h += figHtml(p, r, isNew ? 'fin' : '', isNew ? d : 0, img);
     }
-    if (prev) for (const pid in prev) if (!now[pid]) { const p = CUR._p[pid]; if (!p) continue; const [x, y, sc, fl, ix] = prev[pid]; moved = true; h += figHtml(p, { x, y, s: sc, flip: fl, i: ix == null ? -1 : ix }, 'fout', 0, img); }
+    if (prev) for (const pid in prev) if (!now[pid]) { const p = CUR._p[pid]; if (!p) continue; const [x, y, sc, fl, ix] = prev[pid]; moved = true;
+      // išeina jums matant (ne po pokalbio) – trumpai pasakoma, kas nutiko
+      { const lv = p.leave && p.leave.find((q) => cond(q.when)); if (lv && !CS.flags['lv:' + pid]) { CS.flags['lv:' + pid] = 1; setTimeout(() => toast(null, esc(lv.text), p), 300); } }
+      h += figHtml(p, { x, y, s: sc, flip: fl, i: ix == null ? -1 : ix }, 'fout', 0, img); }
     CS.seen[l.id] = now;
     if (!GAME.zm) h += fgHtml(l, img);
     h += sp.map((s) => { const r = Math.round((s.r || 50) * SX * 2); return `<button class="hot2" style="left:${Math.round(s.x * SX)}px;top:${Math.round(s.y * SY)}px;width:${r}px;height:${r}px" data-a="spot" data-v="${s.id}" aria-label="${esc(s.label)}"><i class="gl"></i><span class="nm">${esc(s.label)}</span></button>`; }).join('');
@@ -1257,7 +1260,7 @@
       dlg.done = true; checkTriggers();
       // ar žmogus po pokalbio išeina?
       const p = CUR._p[dlg.pid];
-      if (p.at && sub && sub.loc) { const r = whereIs(p); if (!r || r.loc !== sub.loc) { const lv = p.leave && p.leave.find((x) => cond(x.when)); dlg.q.push(['narr', (lv && lv.text) || `${p.name} atsistoja ir išeina.`]); dlg.leaving = true; dlg.done = false; dlg.line = dlg.q[dlg.i++]; SND.play('door'); talkRender(); return; } }
+      if (p.at && sub && sub.loc) { const r = whereIs(p); if (!r || r.loc !== sub.loc) { const lv = p.leave && p.leave.find((x) => cond(x.when)); dlg.q.push(['narr', (lv && lv.text) || `${p.name} atsistoja ir išeina.`]); dlg.leaving = true; CS.flags['lv:' + dlg.pid] = 1; dlg.done = false; dlg.line = dlg.q[dlg.i++]; SND.play('door'); talkRender(); return; } }
       talkRender(); return;
     }
     const L = dlg.q[dlg.i++]; dlg.line = L; talkRender();
