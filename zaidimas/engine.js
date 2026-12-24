@@ -805,18 +805,19 @@
   const inSheet = (k, p) => sheetRoom(k, p) > 0;
   function sheetOf(p) { let best = null, bd = -1e9; for (const k in ATL().sheets) { const d = sheetRoom(k, p); if (d > bd) { bd = d; best = k; } } return best; }
   const secOf = (l) => { const g = geoRaw(l); return g ? sheetOf(mpos(g)) : (CUR.map.kind === 'plan' ? 'P' : 'O'); };
+  const naSheet = (k, l) => inSheet(k, mpos(geoRaw(l))) || secOf(l) === k; // vieta prie pat lapo krašto (tarp dviejų lapų paraščių) rodoma artimiausiame lape, kitaip jos nebūtų niekur
   const SECN = (k) => k === 'P' ? (CUR.map.title ? 'Pastatas' : 'Pastato planas') : k === 'O' ? 'Visas Kaunas' : 'Lapas ' + k;
   function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } const sh = o.filter((k) => k !== 'P' && k !== 'O').sort(sheetCmp); return (o.includes('P') ? ['P'] : []).concat(sh.length || o.includes('O') ? ['O'] : [], sh); }
   const sheetCmp = (a, b) => a[0] === b[0] ? +a.slice(1) - +b.slice(1) : a < b ? -1 : 1;
   function neighbours(k) { const A = ATL(); const L = 'ABCDEFGHIJK', c = L.indexOf(k[0]), r = +k.slice(1); const f = (cc, rr) => { const n = L[cc] + rr; return A.sheets[n] ? n : null; }; return { l: f(c - 1, r), r: f(c + 1, r), u: f(c, r - 1), d: f(c, r + 1) }; }
   function vMap() {
     const m = CUR.map; const yra = (k) => CUR.locations.some((l) => !l.parent && CS.locs.includes(l.id) && secOf(l) === k), secs = mapSecs().filter((k) => k === 'P' || k === 'O' || yra(k)); // lapai, kuriuose dar nėra nė vienos atrakintos vietos, nesiūlomi
-    if (!CS.msec || !(secs.includes(CS.msec) || (ART.ATLAS.sheets[CS.msec] && CS.msec !== 'P'))) CS.msec = secs.find((k) => k !== 'O') || secs[0];
+    if (!CS.msec || !(secs.includes(CS.msec) || (ART.ATLAS.sheets[CS.msec] && CS.msec !== 'P'))) CS.msec = secs.find((k) => k !== 'O' && CUR.locations.some((l) => l.id !== 'hq' && !l.parent && CS.locs.includes(l.id) && secOf(l) === k)) || secs.find((k) => k !== 'O') || secs[0]; /* pirmas atsiverčia lapas, kuriame yra ką aplankyti */
     const sec = CS.msec; const A = ATL(); const isSheet = !!A.sheets[sec];
     const open = CUR.locations.filter((l) => !l.parent && CS.locs.includes(l.id));
     let list = [];
     if (sec === 'P') list = open.filter((l) => secOf(l) === 'P' && l.pin).map((l) => ({ l, X: l.pin[0] * 1.2, Y: l.pin[1] * 1.2 }));
-    else if (isSheet) { const s = A.sheets[sec]; list = open.filter((l) => geoRaw(l) && inSheet(sec, mpos(geoRaw(l)))).map((l) => { const p = mpos(geoRaw(l)); return { l, X: (p[0] - s[0]) / A.SW * 1920, Y: (p[1] - s[1]) / A.SH * 1080 }; }); }
+    else if (isSheet) { const s = A.sheets[sec]; list = open.filter((l) => geoRaw(l) && naSheet(sec, l)).map((l) => { const p = mpos(geoRaw(l)); return { l, X: (p[0] - s[0]) / A.SW * 1920, Y: (p[1] - s[1]) / A.SH * 1080 }; }); }
     // gretimos vietos (pvz., namas ir jo kiemas) praskleidžiamos, kad kiekvieną būtų galima paspausti
     list.forEach((q) => { q.ox = q.X; q.oy = q.Y; });
     for (let it = 0; it < 60; it++) { let mv = false; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; const dx = b.X - a.X, dy = b.Y - a.Y; if (Math.abs(dx) < 118 && Math.abs(dy) < 104) { const sgn = dx > 0 || (dx === 0 && i < j) ? 1 : -1; const d = (118 - Math.abs(dx)) / 2 + 0.5; a.X -= sgn * d; b.X += sgn * d; mv = true; } } if (!mv) break; }
@@ -834,7 +835,7 @@
       boxes.push([pos[0], pos[1], w, h]);
       return `<button class="pin ${vis ? 'visited' : ''}" style="left:${X}px;top:${Y}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm" style="left:${Math.round(pos[0] - (X - 38))}px;top:${Math.round(pos[1] - (Y - 84))}px;width:${w}px">${esc(l.name)}</span></button>`;
     }).join('');
-    const newIn = (k) => open.some((l) => !has('v:' + l.id) && (k === 'P' ? secOf(l) === 'P' : geoRaw(l) && (k === 'O' || inSheet(k, mpos(geoRaw(l))))));
+    const newIn = (k) => open.some((l) => !has('v:' + l.id) && (k === 'P' ? secOf(l) === 'P' : geoRaw(l) && (k === 'O' || naSheet(k, l))));
     let extra = '';
     if (sec === 'O') { // apžvalga: atlaso lapų tinklelis (lapai persidengia, todėl rodomos jų „branduolių“ ribos), kiekvienas lapas – mygtukas
       const O = ART.ovBox(), xs = [...new Set(Object.values(A.sheets).map((s) => s[0]))].sort((a, b) => a - b), ys = [...new Set(Object.values(A.sheets).map((s) => s[1]))].sort((a, b) => a - b);
