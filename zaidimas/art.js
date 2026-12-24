@@ -736,45 +736,13 @@
   /* =========================================================
      ŽEMĖLAPIAI
      ========================================================= */
-  // 1994 m. Kauno atlasas: didelis žemėlapis (W×H taškų, U taškų = 1 senasis 1600×900 vienetas), supjaustytas į lapus A1…I10.
-  // Sugeneruotas pagal tikrus OpenStreetMap gatvių, upių ir pastatų kontūrus, be vėliau pastatytų objektų.
-  ART.ATLAS = {"sheets": {"A1": [0, 0], "A2": [0, 1107], "A3": [0, 2214], "A4": [0, 3321], "A5": [0, 4428], "A6": [0, 5535], "A7": [0, 6642], "B1": [1967, 0], "B2": [1967, 1107], "B3": [1967, 2214], "B4": [1967, 3321], "B5": [1967, 4428], "B6": [1967, 5535], "B7": [1967, 6642], "C1": [3934, 0], "C2": [3934, 1107], "C3": [3934, 2214], "C4": [3934, 3321], "C5": [3934, 4428], "C6": [3934, 5535], "C7": [3934, 6642], "C8": [3934, 7749], "C9": [3934, 8856], "C10": [3934, 9963], "D1": [5900, 0], "D2": [5900, 1107], "D3": [5900, 2214], "D4": [5900, 3321], "D5": [5900, 4428], "D6": [5900, 5535], "D7": [5900, 6642], "D8": [5900, 7749], "D9": [5900, 8856], "D10": [5900, 9963], "E1": [7867, 0], "E2": [7867, 1107], "E3": [7867, 2214], "E4": [7867, 3321], "E5": [7867, 4428], "E6": [7867, 5535], "E7": [7867, 6642], "E8": [7867, 7749], "E9": [7867, 8856], "E10": [7867, 9963], "F1": [9834, 0], "F2": [9834, 1107], "F3": [9834, 2214], "F4": [9834, 3321], "F5": [9834, 4428], "F6": [9834, 5535], "F7": [9834, 6642], "F8": [9834, 7749], "F9": [9834, 8856], "F10": [9834, 9963], "G1": [11800, 0], "G2": [11800, 1107], "G3": [11800, 2214], "G4": [11800, 3321], "G5": [11800, 4428], "G6": [11800, 5535], "G7": [11800, 6642], "G8": [11800, 7749], "G9": [11800, 8856], "G10": [11800, 9963], "H4": [13767, 3321], "H5": [13767, 4428], "H6": [13767, 5535], "H7": [13767, 6642], "H8": [13767, 7749], "H9": [13767, 8856], "H10": [13767, 9963], "I4": [15734, 3321], "I5": [15734, 4428], "I6": [15734, 5535], "I7": [15734, 6642], "I8": [15734, 7749], "I9": [15734, 8856], "I10": [15734, 9963]}, "SW": 2400, "SH": 1350, "W": 18134, "H": 11313, "BOFF": [666.67, 514.11], "U": 8, "lab": [["d", "Šilainiai", 3440, 992], ["d", "Eiguliai", 9440, 864], ["d", "Vilijampolė", 3984, 3048], ["d", "Žaliakalnis", 6968, 2984], ["d", "Senamiestis", 5120, 5056], ["x", "Naujamiestis", 6048, 4152], ["d", "Dainava", 10664, 2000], ["d", "Gričiupis", 10096, 3664], ["d", "Aleksotas", 3200, 5776], ["d", "Centras", 7640, 5936], ["l", "Ąžuolynas", 8426, 3846], ["w", "Nemunas", 1488, 5400], ["w", "Neris", 6340, 2182], ["w", "Nemunas", 5154, 5042], ["d", "Žemieji Šančiai", 7574, 7464], ["d", "Panemunė", 9814, 8880], ["d", "Petrašiūnai", 15334, 5008], ["l", "Petrašiūnų kapinės", 11520, 5502], ["l", "Panemunės šilas", 11378, 7898], ["w", "Nemunas", 7342, 6370], ["w", "Nemunas", 10180, 7656], ["w", "Kauno marios", 15904, 8644]]};
-  // apžvalgos vieta 1600×900 erdvėje (tarp meniu juostos ir apatinių mygtukų)
-  ART.ovBox = () => { const A = ART.ATLAS, h = 640, s = h / A.H; return { x: (1600 - A.W * s) / 2, y: 105, s, w: A.W * s, h }; };
-  // sec: 'O' – visas miestas (apžvalga), 'A1'… – atlaso lapas; busy – žymių dėžutės ekrano taškais (1920×1080)
-  ART.cityMap = function (sec, busy) {
-    const A = ART.ATLAS; sec = A.sheets[sec] ? sec : 'O';
-    const occ = (busy || []).map(([x, y, w, h]) => [x / 1.2, y / 1.2, w / 1.2, h / 1.2]).concat(sec === 'O' ? [[0, 0, 1600, 100], [1030, 748, 570, 152], [0, 762, 700, 138]] : [[0, 0, 1600, 100], [0, 770, 420, 130], [1150, 600, 450, 300], [0, 400, 100, 100], [1500, 400, 100, 100], [740, 96, 120, 50], [740, 700, 120, 50]]);
-    const free = (r) => r[0] > 10 && r[0] + r[2] < 1590 && r[1] > 10 && r[1] + r[3] < 890 && !occ.some((b) => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
-    const T = (t, x, y, o) => { o = o || {}; return `<text x="${x}" y="${y}" text-anchor="middle" font-family="${o.f || "'Playfair Display',serif"}" font-size="${o.s || 22}" font-weight="${o.w || 700}" ${o.i ? 'font-style="italic"' : ''} letter-spacing="${o.ls || 0}" fill="${o.c || '#e8dcc0'}" opacity="${o.o || 1}" stroke="#0b0f13" stroke-width="${o.sw || 5}" stroke-linejoin="round" paint-order="stroke">${t}</text>`; };
-    let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="mapvig" cx="50%" cy="50%" r="75%"><stop offset="62%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>`;
-    let tf;
-    if (sec === 'O') { const O = ART.ovBox(); tf = (x, y) => [O.x + x * O.s, O.y + y * O.s];
-      s += `<rect width="1600" height="900" fill="#0b0f13"/><image href="${ART.base}img/s/map_O.jpg" x="${O.x}" y="${O.y}" width="${O.w}" height="${O.h}" preserveAspectRatio="none"/><rect x="${O.x}" y="${O.y}" width="${O.w}" height="${O.h}" fill="none" stroke="#5a6a76" stroke-width="3"/>`;
-    } else { const o = A.sheets[sec]; tf = (x, y) => [(x - o[0]) / A.SW * 1600, (y - o[1]) / A.SH * 900];
-      s += `<image href="${ART.base}img/s/atlas_${sec}.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/>`; }
-    s += `<rect width="1600" height="900" fill="url(#mapvig)"/>`;
-    for (const [k, n, mx, my] of A.lab) {
-      if (sec === 'O' && (k === 'b' || k === 'l')) continue;
-      let [x, y] = tf(mx, my); if (x < 20 || x > 1580 || y < 20 || y > 880) continue;
-      if (k === 'b') y += 22;
-      const big = sec === 'O' ? 0.62 : 1;
-      const bw = (k === 'd' || k === 'x' ? n.length * 17 + 8 : k === 'w' ? n.length * 14 : n.length * 9.4 + 6) * big;
-      let r = k === 'd' || k === 'x' || k === 'w' ? [x - bw / 2, y - 24, bw, 30] : k === 'b' ? [x - bw / 2, y - 14, bw, 20] : [x - bw / 2, y - 8, bw, 40];
-      if (k === 'b' && !free(r)) { const alt = [[x, y - 56], [x + bw / 2 + 24, y - 18], [x - bw / 2 - 24, y - 18]].map(([ax, ay]) => [ax - bw / 2, ay - 14, bw, 20]).find(free); if (alt) { r = alt; x = alt[0] + bw / 2; y = alt[1] + 14; } }
-      if (!free(r)) continue;
-      occ.push(r);
-      if (k === 'd' || k === 'x') s += T(n.toUpperCase(), x, y, { o: 0.9, s: 21 * big, ls: 4, c: '#dfe4e8' });
-      else if (k === 'w') s += T(n, x, y, { i: 1, s: (n.length > 8 ? 30 : 26) * big, w: 400, c: '#a9cbe0' });
-      else if (k === 'b') s += T(n, x, y, { f: "'Courier Prime',monospace", s: 16, w: 700, c: '#ffe6b0', sw: 4 });
-      else s += T(n, x, y, { f: "'Courier Prime',monospace", s: 16, w: 700, c: '#e6f0dc', sw: 4, i: 1 });
-    }
-    s += `<g transform="translate(1558,692)"><circle r="34" fill="#0d1216" fill-opacity=".8" stroke="#5a6a76" stroke-width="3"/><path d="M0,-28 L8,0 L0,28 L-8,0 Z" fill="#c0392b"/><text y="-38" text-anchor="middle" font-size="17" font-weight="700" fill="#cfd6dc" font-family="'Courier Prime',monospace">Š</text></g>`;
-    s += sec === 'O' ? T('KAUNAS · 1994', 40, 870, { s: 28, w: 900, ls: 4, c: '#e8dcc0' }).replace('text-anchor="middle"', 'text-anchor="start"') : T('KAUNAS · LAPAS ' + sec, 1570, 872, { s: 28, w: 900, ls: 4, c: '#e8dcc0' }).replace('text-anchor="middle"', 'text-anchor="end"');
-    s += `<text x="1590" y="895" text-anchor="end" font-size="11" fill="#9aa" font-family="'Courier Prime',monospace">Žemėlapio pagrindas © OpenStreetMap bendruomenė</text></svg>`;
+  // kameros ir užrašai plane: žaidime piešiami dar kartą virš kambarių vaizdų
+  ART.planZym = function (plan) {
+    let s = '';
+    for (const c of (plan.cams || [])) s += `<g transform="translate(${c[0]},${c[1]}) rotate(${c[2] || 0})"><path d="M0,0 L70,-34 L70,34 Z" fill="#c0392b" opacity=".18"/><rect x="-12" y="-9" width="24" height="18" rx="3" fill="#c0392b"/></g><text x="${c[0]}" y="${c[1] + 34}" font-size="16" font-weight="700" fill="#c0392b" text-anchor="middle" font-family="'IBM Plex Sans',sans-serif">${esc(c[3] || '')}</text>`;
+    for (const t of (plan.labels || [])) s += `<text x="${t[0]}" y="${t[1]}" font-family="'IBM Plex Sans',sans-serif" font-size="${t[3] || 18}" fill="#7fa8c8" text-anchor="middle" font-style="italic">${esc(t[2])}</text>`;
     return s;
   };
-
   ART.planMap = function (plan) {
     let s = `<svg class="map" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">`;
     s += `<rect width="1600" height="900" fill="#0e2133"/>`;
@@ -786,8 +754,7 @@
       s += `<text x="${r.x + r.w / 2}" y="${r.y + (r.ly || 34)}" font-family="'IBM Plex Sans',sans-serif" font-size="${r.fs || 22}" font-weight="700" fill="#d6ecfa" text-anchor="middle">${esc(r.label)}</text>`;
     }
     for (const d of (plan.doors || [])) s += `<rect x="${d[0] - (d[2] ? 4 : 30)}" y="${d[1] - (d[2] ? 30 : 4)}" width="${d[2] ? 8 : 60}" height="${d[2] ? 60 : 8}" fill="#0e2133"/>`;
-    for (const c of (plan.cams || [])) s += `<g transform="translate(${c[0]},${c[1]}) rotate(${c[2] || 0})"><path d="M0,0 L70,-34 L70,34 Z" fill="#c0392b" opacity=".18"/><rect x="-12" y="-9" width="24" height="18" rx="3" fill="#c0392b"/></g><text x="${c[0]}" y="${c[1] + 34}" font-size="16" font-weight="700" fill="#c0392b" text-anchor="middle" font-family="'IBM Plex Sans',sans-serif">${esc(c[3] || '')}</text>`;
-    for (const t of (plan.labels || [])) s += `<text x="${t[0]}" y="${t[1]}" font-family="'IBM Plex Sans',sans-serif" font-size="${t[3] || 18}" fill="#7fa8c8" text-anchor="middle" font-style="italic">${esc(t[2])}</text>`;
+    s += ART.planZym(plan);
     s += `<text x="40" y="870" font-family="'Playfair Display',serif" font-size="28" font-weight="900" fill="#d6ecfa" letter-spacing="2">${esc(plan.title || '')}</text>`;
     s += '</svg>';
     return s;

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Scenų būsenos: ką paėmėte – dingsta, ką atrakinote – lieka atidaryta, ką užfiksavote – pažymėta numeriu.
+"""PASTABA: dirba su pikseliniais originalais (tools/pikseliai); po jo paleisti  python3 tools/raiska.py o
+Scenų būsenos: ką paėmėte – dingsta, ką atrakinote – lieka atidaryta, ką užfiksavote – pažymėta numeriu.
 Iš tools/dev/detales/*.png (perpieštos scenos) ir paprastų užtaisymų išpjauna tik pakitusias vietas → zaidimas/img/o/<scena>~<vardas>.webp
 ir surašo jas į zaidimas/detales.js (GAME.ov: vieta ekrane 344×192 taškais). Taisyklės, kada ką rodyti, – assets.js (OV).
 Pirmą kartą išsaugo pradines scenas į tools/dev/detales/in/ (jos keičiamos: uždarytas stalčius ir kt.)."""
 import cv2, numpy as np, os, glob, json, subprocess, sys
 from PIL import Image
-T=os.path.dirname(os.path.abspath(__file__)); D=T+'/dev/detales/'; Z=os.path.dirname(T)+'/zaidimas/'; S=Z+'img/s/'; O=Z+'img/o/'; IN=D+'in/'
+T=os.path.dirname(os.path.abspath(__file__)); D=T+'/dev/detales/'; Z=os.path.dirname(T)+'/zaidimas/'; S=T+'/pikseliai/s/'; O=T+'/pikseliai/o/'; IN=D+'in/'
 os.makedirs(IN,exist_ok=True); os.makedirs(O,exist_ok=True); W,H=688,384; OUT={}
 def scena(k):  # pradinė scena (prieš šio įrankio pakeitimus)
     f=IN+k+'.png'
@@ -115,4 +116,4 @@ b=scena('c3_devoffice'); s=pastel(b,[(440,262),(468,256),(480,268),(450,275)],(3
 b=scena('c4_notary'); vieta('c4_notary~tabletes',VT.tabl(b),b); lopas('c4_notary~stalcius',gen('notaras_atv',b),(320,250,420,340),b)
 b=scena('c4_notary_b'); vieta('c4_notary_b~tabletes',VT.tabl(b),b); lopas('c4_notary_b~stalcius',gen('notaras_uzd',b),(320,286,420,366),b,thr=9)
 b=scena('c4_home'); vieta('c4_home~laiskai',VT.laiskai(b),b)
-open(Z+'detales.js','w').write('/* sugeneruota tools/detales.py */\nGAME.ov = '+json.dumps(OUT,ensure_ascii=False)+';\n'); print(len(OUT),'lopų',sum(os.path.getsize(f) for f in glob.glob(O+'*'))//1024,'KB')
+open(T+'/pikseliai/detales.js','w').write('/* sugeneruota tools/detales.py */\nGAME.ov = '+json.dumps(OUT,ensure_ascii=False)+';\n'); print(len(OUT),'lopų',sum(os.path.getsize(f) for f in glob.glob(O+'*'))//1024,'KB')

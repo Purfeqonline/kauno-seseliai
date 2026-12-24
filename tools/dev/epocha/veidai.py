@@ -5,7 +5,7 @@ G='/home/claude/kauno-seseliai/tools/dev/epocha/gen/'; O='/home/claude/kauno-ses
 def put(a,f):
     im=Image.fromarray(np.clip(a,0,255).round().astype(np.uint8)); (os.makedirs(os.path.dirname(f),exist_ok=True)); im.save(f,'WEBP',quality=95,method=6,use_sharp_yuv=True,**(dict(alpha_quality=100,exact=False) if im.mode=='RGBA' else {}))
 def rd(f,s=(442,592)): im=Image.open(f); return np.asarray((im.convert('RGBA') if im.mode=='RGBA' else im.convert('RGB')).resize(s,Image.LANCZOS)).astype(np.float32)
-OUT=Z if SAVE else '/tmp/ep/'
+OUT=Z if SAVE else '/tmp/ep/'   # DĖMESIO: pc/ originalai saugomi tools/pikseliai/pc, po to – tools/raiska.py pc
 yy,xx=np.mgrid[0:592,0:442]
 def mirks(uzm,eyes,rx=33,ry=21):
     m=np.zeros((592,442),np.float32)

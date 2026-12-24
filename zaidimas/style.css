@@ -959,3 +959,53 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 /* šviesiose dienos vietose (sniegas) po detektyvo mintimis – švelnus patamsėjimas, kad baltas tekstas būtų įskaitomas nuo sofos */
 .locfs.li-diena .mono.on::before{content:'';position:absolute;z-index:-1;left:-330px;right:-330px;top:-90px;bottom:-44px;pointer-events:none;background:linear-gradient(0deg,rgba(4,8,14,.8) 0%,rgba(4,8,14,.62) 55%,rgba(4,8,14,0) 100%)}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.vgrid .vl{width:150px}
+
+/* ---- miesto dalys (žemėlapis iš arti) ---- */
+.miest .lname2{animation:none;font-size:40px}
+.miest .mscn{will-change:transform}
+.miest .mscn.senas{z-index:0}
+.miest .mscn.inD{animation:dInD .58s cubic-bezier(.3,.7,.2,1) both}.miest .mscn.inK{animation:dInK .58s cubic-bezier(.3,.7,.2,1) both}
+.miest .mscn.isK{animation:dIsK .58s cubic-bezier(.3,.7,.2,1) both}.miest .mscn.isD{animation:dIsD .58s cubic-bezier(.3,.7,.2,1) both}
+@keyframes dInD{from{transform:translateX(1920px)}to{transform:none}}@keyframes dInK{from{transform:translateX(-1920px)}to{transform:none}}
+@keyframes dIsK{from{transform:none}to{transform:translateX(-1920px)}}@keyframes dIsD{from{transform:none}to{transform:translateX(1920px)}}
+.miest .mscn.artyn{transition:transform .56s ease-in;transform:scale(1.55)}
+.miest.eina .namas,.miest.eina .mrod,.miest.eina .mlin,.miest.eina .lname2{opacity:0;transition:opacity .2s}
+.namas{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:70;background:none;border:0;padding:0;border-radius:50%;box-shadow:none!important;outline:none!important}
+.namas .zd{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;border:3px solid rgba(255,214,138,.55);background:radial-gradient(circle,rgba(255,200,110,.30) 0,rgba(255,190,90,.10) 45%,rgba(255,190,90,0) 70%)}
+.namas.nj .zd{border-color:#ffc861;animation:zdur 2.2s ease-in-out infinite}
+@keyframes zdur{0%,100%{transform:scale(.86);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+.namas .lent{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);display:block;white-space:nowrap;text-align:center;background:#12304d;color:#f6f2e4;border:3px solid #e9e4d2;border-radius:9px;padding:9px 22px 10px;box-shadow:0 5px 16px rgba(0,0,0,.6)}
+.namas .lent::after{content:'';position:absolute;left:50%;top:100%;width:3px;height:18px;margin-left:-1px;background:rgba(233,228,210,.75)}
+.namas.b .lent{bottom:auto;top:128px}.namas.b .lent::after{top:auto;bottom:100%}
+.namas .lent b{display:block;font-family:var(--px);font-size:30px;font-weight:700;line-height:1.15}
+.namas .lent small{display:block;font-size:23px;line-height:1.25;color:#c9d6e2;margin-top:2px}
+.namas .lent em{display:block;font-size:22px;line-height:1.25;color:#ffdf9c;font-style:italic;margin-top:3px}
+.namas:hover .lent,.namas:focus .lent,.namas.kf .lent{background:var(--amber);color:#15100a;border-color:#fff}
+.namas:hover .lent small,.namas:focus .lent small,.namas.kf .lent small,.namas:hover .lent em,.namas:focus .lent em,.namas.kf .lent em{color:#2b1d08}
+.namas:hover .zd,.namas:focus .zd,.namas.kf .zd{border-color:#fff;border-width:5px}
+.mrod{text-align:center;position:absolute;top:560px;z-index:72;width:150px;height:190px;background:rgba(8,12,16,.62);border:0;color:#f6f2e4;padding:0 8px;font-family:var(--px)}
+.mrod.l{left:0;border-radius:0 16px 16px 0}.mrod.r{right:0;border-radius:16px 0 0 16px}
+.mrod i{display:block;font-style:normal;font-size:66px;line-height:76px}.mrod span{display:block;font-size:23px;line-height:26px;white-space:normal;overflow-wrap:break-word}
+.mrod:hover{background:var(--amber);color:#15100a}
+.mrod .mdot,.mst .mdot{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--red);border:3px solid #fff4dc}
+.mrod.l .mdot{right:10px;top:10px}.mrod.r .mdot{left:10px;top:10px}
+.mlin{position:absolute;left:0;right:0;bottom:22px;z-index:71;display:flex;justify-content:center;pointer-events:none}
+.mlin .mst{text-align:center;position:relative;pointer-events:auto;background:none;border:0;min-width:178px;padding:0 12px 8px;color:#e6e1d0;font-family:var(--px);font-size:23px;line-height:28px;text-shadow:0 2px 3px #000,0 0 10px #000;box-shadow:none!important;outline:none!important}
+.mlin .mst::before{content:'';position:absolute;left:0;right:0;top:13px;height:5px;background:#e9e4d2;box-shadow:0 0 6px rgba(0,0,0,.7)}
+.mlin .mst:first-child::before{left:50%}.mlin .mst:last-child::before{right:50%}
+.mlin .mst i{display:block;position:relative;width:22px;height:22px;margin:4px auto 6px;border-radius:50%;background:#12304d;border:5px solid #e9e4d2;box-sizing:content-box}
+.mlin .mst{padding-top:0}.mlin .mst i{margin-top:0}
+.mlin .mst.on i{background:var(--amber);border-color:#fff}
+.mlin .mst.on span{color:#ffd892}
+.mlin .mst.esu span::before{content:'● ';color:#7fd08a}
+.mlin .mst.kf span,.mlin .mst:focus span,.mlin .mst:hover span{background:var(--amber);color:#15100a;text-shadow:none;border-radius:6px;padding:0 8px}
+.mst .mdot{left:50%;top:-10px;margin-left:12px}
+.miest .vig{z-index:40}
+.msecs .btn .mdot{position:absolute}
+.miest.slenka .namas{animation:nIn .28s .42s ease-out both}@keyframes nIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.namas.nj .zd{animation:none}.miest .mscn{animation:none!important;transition:none!important}}
+/* aukštesnės raiškos portretai rodomi 1:1, maži veidukai mažinami švelniai */
+.pt2 .pc,.pimg{image-rendering:auto}.pt2 .pc{filter:none}
+.pnuo{position:absolute;overflow:hidden;pointer-events:none}.pnuo img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.82)}.pnuo::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;box-shadow:inset 0 0 60px rgba(0,0,0,.75)}
+.pzym text{paint-order:stroke;stroke:#07111a;stroke-width:5px;stroke-linejoin:round}
+.pzym path{fill:#ff5a48!important;opacity:.4!important;stroke:none!important}

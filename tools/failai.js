@@ -23,11 +23,11 @@ module.exports = function (OUT, GAME) {
       if (/^(img\/(s|f|z|fg|torn|i)|media)\//.test(p)) { const stem = b.split('~')[0]; if (stem.length > 3 && (J.includes(`"${stem}"`) || J.includes(`/${stem}.`) || J.includes(`"${stem}.`))) add(p, c.id); }
     }
   }
-  const N = GAME.cases.map((c) => c.id), G = { bendra: [], zem: [], rad: [] }; N.forEach((id) => (G[id] = []));
+  const N = GAME.cases.map((c) => c.id), G = { bendra: [], rad: [] }; N.forEach((id) => (G[id] = []));
   for (const p of all.sort()) {
     if (skip(p)) continue;
     if (p === 'media/prolog.mp4' || p === 'snd/prolog.mp3') { G.c1.push(p); continue; }
-    if (/^img\/s\/(atlas_|map_O)/.test(p)) { G.zem.push(p); continue; } if (/^snd\/r[a-z]+_/.test(p)) { G.rad.push(p); continue; }
+    if (/^snd\/r[a-z]+_/.test(p)) { G.rad.push(p); continue; }
     const o = own[p]; if (!o) { G.bendra.push(p); continue; }
     if (o.size >= 4) { G.bendra.push(p); continue; } // beveik visose bylose
     o.forEach((id) => G[id].push(p));

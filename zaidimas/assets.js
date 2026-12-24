@@ -32,6 +32,27 @@
     },
     // vietos žemėlapyje: ['A', x, y] senojoje A dalies 1600×900 erdvėje (tikri adresai ir pastatai iš OpenStreetMap)
     geo: {"c1": {"sanciai": ["A", 990.9, 885.4], "hq": ["A", 881.5, 659.5]}, "c2": {"butas": ["A", 932.8, 471.9], "savivaldybe": ["A", 769.1, 553.8], "archyvas": ["A", 797.4, 593.4], "marios": ["A", 1822.67, 918.11], "skydas": ["A", 230.7, 336.0], "linkuvos": ["A", 614.2, 410.4], "ratas": ["A", 1588.3, 690.5]}, "c3": {"vila": ["A", 1054.7, 612.8], "sodas": ["A", 1060.7, 616.8], "ona": ["A", 1053.0, 603.5], "kairys": ["A", 900.1, 646.0], "degaline": ["A", 1177.6, 272.5], "darius": ["A", 1440, 175], "plovykla": ["A", 1018.8, 964.5]}, "c4": {"biuras": ["A", 837.9, 571.4], "pastatas": ["A", 833.9, 572.9], "namai": ["A", 1462.4, 179.8], "agnesbutas": ["A", 932.8, 471.9], "hq": ["A", 881.5, 659.5], "restoranas": ["A", 1281.0, 1040.5]}},
+    // miesto dalys (naujasis žemėlapis): [padėtis vakarai→rytai, trumpas vardas, aplinkos garsas, {vieta: [durų x, y 1920×1080 ekrane, 'b' – lentelė po durimis]}]; '@P' – durys į pastato planą
+    dalys: {
+      ext_skydas: [230, 'Raudondvario pl.', 'yard', { skydas: [1259, 520] }],
+      ext_linkuvos: [614, 'Vilijampolė', 'yard', { linkuvos: [1073, 714] }],
+      ext_savivaldybe: [769, 'Miesto valdyba', 'yard', { savivaldybe: [1131, 727] }],
+      ext_archyvas: [797, 'Maironio g.', 'yard', { archyvas: [1383, 640] }],
+      ext_notaras: [836, 'Laisvės al. 53', 'yard', { pastatas: [1445, 743], biuras: [1218, 206, 'b'] }],
+      ext_aidas: [860, 'Laisvės alėja', 'yard', { '@P': [1290, 640, '', 'Menų salė „Aidas“'] }],
+      ext_hq: [881, 'VPK', 'yard', { hq: [1168, 694] }],
+      ext_kairys: [900, 'K. Mindaugo pr.', 'yard', { kairys: [1115, 735] }],
+      ext_butas: [933, 'Žaliakalnis', 'yard', { butas: [880, 500], agnesbutas: [880, 500] }],
+      ext_sanciai: [991, 'Šančiai', 'yard', { sanciai: [516, 640] }],
+      ext_plovykla: [1019, 'Šančiai', 'yard', { plovykla: [557, 640] }],
+      ext_zaliakalnis: [1055, 'Perkūno alėja', 'garden', { vila: [1259, 560], sodas: [1440, 690, 'b'], ona: [1693, 560] }],
+      ext_degaline: [1178, 'Savanorių pr.', 'gas', { degaline: [496, 700] }],
+      ext_restoranas: [1281, 'Panemunė', 'yard', { restoranas: [791, 550] }],
+      ext_slezai: [1462, 'Dainava', 'yard', { namai: [1094, 690] }],
+      ext_ratas: [1588, 'Petrašiūnai', 'yard', { ratas: [413, 681] }],
+      k_c2_intro: [1823, 'Pažaislis', 'lake', { marios: [764, 751] }],
+      ext_darius: [3000, 'Vilnius', 'dealer', { darius: [1247, 462] }],
+    },
     // kelionė: kuo važiuojame į vietą (numatytai – troleibusu)
     travel: { sanciai: 'tr_taxi', ratas: 'tr_taxi', plovykla: 'tr_taxi', restoranas: 'tr_taxi', marios: 'tr_taxi', darius: 'tr_highway', skydas: 'tr_taxi', linkuvos: 'tr_taxi', namai: 'tr_taxi' },
     // oras pagal bylą

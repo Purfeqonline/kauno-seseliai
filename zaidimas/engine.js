@@ -97,6 +97,7 @@
       if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); if (rdHere(l)) return AUD.set(undefined, ['hq*0.35', 'clock'], 'office', { radio: 1 }); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
       if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); if (rdHere(l)) { clearTimeout(moodT); AUD.set(null, ['hq*0.35', 'clock'], 'office', { radio: 1, mood: 1 }); return; } AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw, ev: l.id === 'hq' ? undefined : ((GAME.assets || {}).ev || {})[CUR.id + '.' + l.id] }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
       if (view === 'accuse') { const r = AUD.set('accuse', [], 'none', { ev: [] }); AUD.last = 'acc'; return r; }
+      if (view === 'map' && !sub && DAL()[CS.msec]) { const sw = where('hub'); AUD.set(undefined, [DAL()[CS.msec][2]], 'out', { swell: sw, ev: [] }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true); return; }
       const sw = where('hub'); AUD.set(undefined, ['hq'], 'office', { swell: sw }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true);
     },
   };
@@ -261,7 +262,7 @@
   const SAUGYKLA = false; // žaidimas be interneto išjungtas: televizoriui per sunku
   const DL = { ok: SAUGYKLA && 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext, man: null, have: {}, run: null, err: '' };
   const DLN = 'ks-failai', DLM = '/__maisos';
-  const dlGroups = (id) => ['bendra', id, 'zem', 'rad'];
+  const dlGroups = (id) => ['bendra', id, 'rad'];
   const dlList = (id) => (DL.man ? dlGroups(id).flatMap((g) => DL.man.g[g] || []) : []);
   const dlLeft = (id) => dlList(id).filter(([p, h]) => DL.have[p] !== h);
   const dlMB = (id) => Math.round(dlGroups(id).reduce((a, g) => a + ((DL.man.mb || {})[g] || 0), 0));
@@ -425,7 +426,7 @@
         if (!CS.known.includes(p.id) && cond(p.when)) { CS.known.push(p.id); CS.dots.people = 1; if (!silent && p.when) toast(null, '<b>Naujas asmuo:</b> ' + esc(p.name), p); changed = true; }
       }
       for (const l of (CUR.locations || [])) {
-        if (!l.parent && !CS.locs.includes(l.id) && cond(l.when)) { CS.locs.push(l.id); CS.dots.map = 1; if (!silent && l.when) toast('gps', '<b>Nauja vieta:</b> ' + esc(l.name)); changed = true; }
+        if (!l.parent && !CS.locs.includes(l.id) && cond(l.when)) { CS.locs.push(l.id); CS.dots.map = 1; if (!silent && l.when) toast('gps', '<b>Nauja vieta:</b> ' + esc(l.name) + (l.kodel ? `<br><i>${esc(l.kodel)}</i>` : '')); changed = true; }
       }
     }
     markSeen(); save();
@@ -573,7 +574,7 @@
   }
   function howto() {
     const im = (n) => `<img src="${ART.base || ''}img/${n}.webp" alt="">`;
-    const L = [[`<img src="${ART.base || ''}img/s/map_O.jpg" alt="">`, 'Pasirinkite vietą', 'Žemėlapyje spauskite ten, kur norite važiuoti.'], [im('s/c0_breakroom'), 'Apžiūrėkite', 'Spauskite ant daiktų. Kas svarbu, pats atsiras užrašuose.'], [im('s/c0_desk') + `<span class="hwf">${ART.face({ id: 'petras' }, 'nervous')}</span>`, 'Klausinėkite', 'Kalbinkite žmones ir rodykite jiems įkalčius. Kažkas meluoja.'], [im('ui/stalas') + `<span class="hwv">${im('ui/vokas')}</span>`, 'Atplėškite voką', 'Tik kai žaidimas pasako. Skaitykite ramiai: laikas tada stovi.'], [im('s/hq_board'), 'Kaltinkite', 'Kai būsite tikri. Suklydę galėsite tirti toliau.']];
+    const L = [[im('s/ext_aidas'), 'Pasirinkite vietą', 'Kairėn ir dešinėn – po miestą, o paspaudus duris – vidun.'], [im('s/c0_breakroom'), 'Apžiūrėkite', 'Spauskite ant daiktų. Kas svarbu, pats atsiras užrašuose.'], [im('s/c0_desk') + `<span class="hwf">${ART.face({ id: 'petras' }, 'nervous')}</span>`, 'Klausinėkite', 'Kalbinkite žmones ir rodykite jiems įkalčius. Kažkas meluoja.'], [im('ui/stalas') + `<span class="hwv">${im('ui/vokas')}</span>`, 'Atplėškite voką', 'Tik kai žaidimas pasako. Skaitykite ramiai: laikas tada stovi.'], [im('s/hq_board'), 'Kaltinkite', 'Kai būsite tikri. Suklydę galėsite tirti toliau.']];
     setScreen(`<div class="scr howto5"><div class="top"><button class="btn" data-a="title" data-first="1">◂ Atgal</button><h2>Kaip žaisti</h2></div>
       <div class="hw">${L.map(([i, h, t], k) => `<div class="hwc"><div class="hwi">${i}<b>${k + 1}</b></div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>
       <div class="hwb"><p><b>Pultelis:</b> rodyklė ekrane arba rodyklės + OK. „Atgal“ – grįžti.<br><b>Dviese:</b> vienas valdo pultelį, kitas laiko lapus. Kalbėkitės garsiai.</p><button class="btn" data-a="howtoAll">Visos taisyklės</button><button class="btn pri" data-a="case" data-v="c0">Išbandyti bandomojoje byloje ▸</button></div></div>`);
@@ -591,7 +592,7 @@
     <p><b>Terminalas.</b> Dokumentuose rasite numerių: telefonų, automobilių, adresų, kodų. Įveskite juos policijos duomenų bazėje. Telefonams užtenka <b>paskutinių 5 skaitmenų</b>, automobiliams – <b>skaičių iš numerio</b>, adresams – <b>namo numerio</b>.</p>
     <p><b>Tyrimo lenta.</b> Skiltyje „Lenta“ smeigtukais prisegti visi sutikti žmonės ir rasti daiktai. Pasirinkite dvi korteles – jas sujungs siūlas. Raudonas siūlas reiškia, kad ryšį patvirtina jūsų surinkti faktai, punktyras – kol kas tik nuojauta.</p>
     <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
-    <p><b>Žemėlapis.</b> Tai 1994 m. Kauno atlasas. „Visas Kaunas“ rodo miestą, padalytą į lapus: skaičius ant lapo – kiek ten atrakintų vietų, raudonas taškelis – atsirado nauja. Į gretimus lapus einama rodyklėmis ekrano kraštuose.</p>
+    <p><b>Žemėlapis.</b> Miestas rodomas dalimis – iš arti, lyg stovėtumėte gatvėje. Į gretimą dalį einama kairėn arba dešinėn, o į pastatą – paspaudus jo duris. Naujos vietos atsiranda tik tada, kai apie jas ką nors sužinote; raudonas taškelis rodo, kur dar nebuvote.</p>
     <p><b>Kabinetas.</b> VPK galima užsukti bet kada: laikas ten nebėga. Apsidairykite, išgerkite arbatos, pasikalbėkite su Stase.</p>
     <p><b>Telefonas.</b> Pakanka vieno. Atidarytas ant stalo jis tampa bendra užrašų knygele: užėjus pas žmogų ar į naują vietą parodo, ką pastebėjote. Žaisti galima ir visai be telefono.</p>
     <p><b>Vakaro pabaiga.</b> Skiltyje „Byla“ spauskite „Baigiam šiandien“. Kitą kartą žaidimas primins, kur sustojote.</p>
@@ -799,35 +800,40 @@
       <div class="row"><button class="btn" data-a="replayIntro">${ART.icon('camera')} Įvadas</button><button class="btn" data-a="evening">Baigiam šiandien</button></div></div></div>`;
   }
 
-  // žemėlapis – 1994 m. Kauno atlasas: P – pastato planas, O – viso miesto apžvalga su lapų tinkleliu, A1…D5 – atlaso lapai
-  const ATL = () => ART.ATLAS;
-  // vietos koordinatės dideliame žemėlapyje (geo: ['A'|'B', x, y] 1600×900 erdvėje)
-  const mpos = (g) => { const A = ATL(); return g[0] === 'B' ? [(g[1] + A.BOFF[0]) * A.U, (g[2] + A.BOFF[1]) * A.U] : [g[1] * A.U, g[2] * A.U]; };
+  // žemėlapis – miesto dalys iš arti: viena dalis per visą ekraną, į gretimas – kairėn ir dešinėn. 'P' – pastato planas (kai byla vyksta viename name).
+  // Didysis 1994 m. atlasas (lapai A1…I10) padėtas į tools/dev/atlasas – gali praversti kitam sezonui.
   const geoRaw = (l) => (((GAME.assets || {}).geo || {})[CUR.id] || {})[l.id];
-  // paraštės (didelio žemėlapio taškais): viršuje – meniu juosta, šonuose – rodyklės
-  const sheetRoom = (k, p) => { const A = ATL(), s = A.sheets[k]; return Math.min(p[0] - s[0] - 60, s[0] + A.SW - p[0] - 60, p[1] - s[1] - 250, s[1] + A.SH - p[1] - 120); };
-  const inSheet = (k, p) => sheetRoom(k, p) > 0;
-  function sheetOf(p) { let best = null, bd = -1e9; for (const k in ATL().sheets) { const d = sheetRoom(k, p); if (d > bd) { bd = d; best = k; } } return best; }
-  const secOf = (l) => { const g = geoRaw(l); return g ? sheetOf(mpos(g)) : (CUR.map.kind === 'plan' ? 'P' : 'O'); };
-  const naSheet = (k, l) => inSheet(k, mpos(geoRaw(l))) || secOf(l) === k; // vieta prie pat lapo krašto (tarp dviejų lapų paraščių) rodoma artimiausiame lape, kitaip jos nebūtų niekur
-  const SECN = (k) => k === 'P' ? (CUR.map.title ? 'Pastatas' : 'Pastato planas') : k === 'O' ? 'Visas Kaunas' : 'Lapas ' + k;
-  function mapSecs() { const o = []; for (const l of CUR.locations) if (!l.parent) { const k = secOf(l); if (!o.includes(k)) o.push(k); } const sh = o.filter((k) => k !== 'P' && k !== 'O').sort(sheetCmp); return (o.includes('P') ? ['P'] : []).concat(sh.length || o.includes('O') ? ['O'] : [], sh); }
-  const sheetCmp = (a, b) => a[0] === b[0] ? +a.slice(1) - +b.slice(1) : a < b ? -1 : 1;
-  function neighbours(k) { const A = ATL(); const L = 'ABCDEFGHIJK', c = L.indexOf(k[0]), r = +k.slice(1); const f = (cc, rr) => { const n = L[cc] + rr; return A.sheets[n] ? n : null; }; return { l: f(c - 1, r), r: f(c + 1, r), u: f(c, r - 1), d: f(c, r + 1) }; }
+  const DAL = () => (GAME.assets || {}).dalys || {};
+  const atviros = () => CUR.locations.filter((l) => !l.parent && CS.locs.includes(l.id));
+  const plane = (l) => !!l && CUR.map && CUR.map.kind === 'plan' && !geoRaw(l); // kambarys pastato plane
+  const kurEsu = () => { if (CS.prie) return CS.prie; const e = CS.last && CUR._l[CS.last] ? extOf(CS.last) : null; return e ? e[0] : null; };
+  function dalysYra() { const D = DAL(), o = []; for (const l of atviros()) { const e = extOf(l.id); if (e && D[e[0]] && !o.includes(e[0])) o.push(e[0]); } return o.sort((a, b) => D[a][0] - D[b][0]); }
+  const dalyje = (k) => atviros().filter((l) => (extOf(l.id) || [])[0] === k);
+  const nauja = (k) => dalyje(k).some((l) => !has('v:' + l.id));
+  const skyKl = (img) => clk() ? ` li-${lightAt(now())} sky-${wxAt(now()).sky || 'clear'}${img && (img.indexOf('@') > 0 || (((GAME.assets || {}).svar || new Set()).has(img + '@diena') && lightAt(now()) !== 'diena')) ? ' hasvar' : ''}` : '';
   function vMap() {
-    const m = CUR.map; const yra = (k) => CUR.locations.some((l) => !l.parent && CS.locs.includes(l.id) && secOf(l) === k), secs = mapSecs().filter((k) => k === 'P' || k === 'O' || yra(k)); // lapai, kuriuose dar nėra nė vienos atrakintos vietos, nesiūlomi
-    if (!CS.msec || !(secs.includes(CS.msec) || (ART.ATLAS.sheets[CS.msec] && CS.msec !== 'P'))) CS.msec = secs.find((k) => k !== 'O' && CUR.locations.some((l) => l.id !== 'hq' && !l.parent && CS.locs.includes(l.id) && secOf(l) === k)) || secs.find((k) => k !== 'O') || secs[0]; /* pirmas atsiverčia lapas, kuriame yra ką aplankyti */
-    const sec = CS.msec; const A = ATL(); const isSheet = !!A.sheets[sec];
-    const open = CUR.locations.filter((l) => !l.parent && CS.locs.includes(l.id));
-    let list = [];
-    if (sec === 'P') list = open.filter((l) => secOf(l) === 'P' && l.pin).map((l) => ({ l, X: l.pin[0] * 1.2, Y: l.pin[1] * 1.2 }));
-    else if (isSheet) { const s = A.sheets[sec]; list = open.filter((l) => geoRaw(l) && naSheet(sec, l)).map((l) => { const p = mpos(geoRaw(l)); return { l, X: (p[0] - s[0]) / A.SW * 1920, Y: (p[1] - s[1]) / A.SH * 1080 }; }); }
-    // gretimos vietos (pvz., namas ir jo kiemas) praskleidžiamos, kad kiekvieną būtų galima paspausti
-    list.forEach((q) => { q.ox = q.X; q.oy = q.Y; });
-    for (let it = 0; it < 60; it++) { let mv = false; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; const dx = b.X - a.X, dy = b.Y - a.Y; if (Math.abs(dx) < 118 && Math.abs(dy) < 104) { const sgn = dx > 0 || (dx === 0 && i < j) ? 1 : -1; const d = (118 - Math.abs(dx)) / 2 + 0.5; a.X -= sgn * d; b.X += sgn * d; mv = true; } } if (!mv) break; }
-    list.forEach((q) => { q.X = Math.max(60, Math.min(1860, q.X)); });
-    const lead = list.filter((q) => Math.abs(q.X - q.ox) > 14).map((q) => `<path d="M${q.X},${q.Y - 2} L${q.ox},${q.oy}"/><circle cx="${q.ox}" cy="${q.oy}" r="6"/>`).join('');
-    list.sort((a, b) => a.Y - b.Y);
+    const D = dalysYra(); if (!D.includes(CS.msec) && !(CS.msec === 'P' && atviros().some(plane))) { const k = kurEsu(); CS.msec = !D.length ? 'P' : k && D.includes(k) ? k : D.find((x) => x !== 'ext_hq' && nauja(x)) || D[0]; }
+    return CS.msec === 'P' ? vPlanas(D) : vDalis(CS.msec, D);
+  }
+  function vDalis(k, D) {
+    const d = DAL()[k], img = lightVar(k), i = D.indexOf(k), esu = kurEsu(), W0 = wxOf(), T = (CUR.clock && CUR.clock.cost && CUR.clock.cost.travel) || 0;
+    const L = dalyje(k), done = {}; let h = '';
+    for (const id in d[3]) {
+      const [x, y, po, vardas] = d[3][id]; const pl = id === '@P', ls = pl ? L.filter(plane) : L.filter((l) => l.id === id); if (!ls.length) continue;
+      const l = ls[0], nj = ls.some((q) => !has('v:' + q.id)), min = l.free ? 0 : (CUR.clock && CUR.clock.trip && CUR.clock.trip[l.id]) || T; done[l.id] = 1;
+      const lz = CS.last && CUR._l[CS.last], grz = lz && lz.free && CS.ff && (extOf(CS.ff) || [])[0] === k; /* iš kabineto grįžtama nemokamai */ const kas = esu === k ? 'Įeiti' : l.free ? 'Į kabinetą' : grz ? 'Grįžti' : !min ? 'Įeiti' : `Važiuoti · ${min >= 60 ? Math.round(min / 60) + ' val.' : min + ' min.'}`;
+      h += `<button class="namas ${nj ? 'nj' : ''} ${po || ''}" style="left:${x}px;top:${y}px" data-a="durys" data-v="${id}"${nj ? ' data-first="1"' : ''}><i class="zd"></i><span class="lent"><b>${esc(vardas || l.name)}</b><small>${kas}</small>${nj && l.kodel ? `<em>${esc(l.kodel)}</em>` : ''}</span></button>`;
+    }
+    const rod = (n, kr) => n ? `<button class="mrod ${kr}" data-a="dalis" data-v="${n}" aria-label="${esc(DAL()[n][1])}"><i>${kr === 'l' ? '◂' : '▸'}</i><span>${esc(DAL()[n][1])}</span>${nauja(n) ? '<b class="mdot"></b>' : ''}</button>` : '';
+    const lin = D.length > 1 ? `<div class="mlin">${D.map((n) => `<button class="mst ${n === k ? 'on' : ''} ${n === esu ? 'esu' : ''}" data-a="dalis" data-v="${n}"><i></i><span>${esc(DAL()[n][1])}</span>${n !== k && nauja(n) ? '<b class="mdot"></b>' : ''}</button>`).join('')}</div>` : '';
+    [D[i - 1], D[i + 1]].forEach((n) => { if (n) { const q = new Image(); q.src = `${ART.base}img/s/${lightVar(n)}.webp`; } }); // gretimi vaizdai – iš anksto, kad perėjimas netrūkčiotų
+    const vt = (extOf(L[0].id) || [])[1] || d[1];
+    return `<div class="locfs miest${skyKl(img)}" id="miest" data-k="${k}"><div class="scn mscn"><div class="sv"><img src="${ART.base}img/s/${img}.webp" alt=""></div></div><div class="vig"></div>${W0 && W0.k ? `<canvas class="wx" data-k="${W0.k}" width="960" height="540"></canvas>` : ''}
+      <div class="lname2">${esc(vt)}</div>${h}${rod(D[i - 1], 'l')}${rod(D[i + 1], 'r')}${lin}</div>`;
+  }
+  function vPlanas(D) {
+    const m = CUR.map, open = atviros();
+    const list = open.filter((l) => plane(l) && l.pin).map((l) => ({ l, X: l.pin[0] * 1.2, Y: l.pin[1] * 1.2 })).sort((a, b) => a.Y - b.Y);
     // žymės ir jų pavadinimai be persidengimų: pavadinimas po žyme, dešinėje, kairėje arba virš jos
     const boxes = list.map((q) => [q.X - 42, q.Y - 90, 84, 90]);
     const hit = (r) => r[0] < 8 || r[1] < 150 || r[0] + r[2] > 1912 || r[1] + r[3] > 1070 || boxes.some((b) => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
@@ -835,25 +841,34 @@
       const { l, X, Y } = q; const vis = has('v:' + l.id);
       const w = Math.round(l.name.length * 12.2 + 30), h = 36;
       const opts = [[X - w / 2, Y + 4], [X + 46, Y - 62], [X - 46 - w, Y - 62], [X - w / 2, Y - 132], [X - w / 2, Y + 44], [X + 46, Y - 20], [X - 46 - w, Y - 20]];
-      let pos = opts.find(([x, y]) => !hit([x, y, w, h])) || opts[0];
+      const pos = opts.find(([x, y]) => !hit([x, y, w, h])) || opts[0];
       boxes.push([pos[0], pos[1], w, h]);
       return `<button class="pin ${vis ? 'visited' : ''}" style="left:${X}px;top:${Y}px" data-a="loc" data-v="${l.id}">${vis ? '' : '<span class="ring"></span>'}<span class="hd">${ART.icon(l.icon || 'gps')}</span><span class="nm" style="left:${Math.round(pos[0] - (X - 38))}px;top:${Math.round(pos[1] - (Y - 84))}px;width:${w}px">${esc(l.name)}</span></button>`;
     }).join('');
-    const newIn = (k) => open.some((l) => !has('v:' + l.id) && (k === 'P' ? secOf(l) === 'P' : geoRaw(l) && (k === 'O' || naSheet(k, l))));
-    let extra = '';
-    if (sec === 'O') { // apžvalga: atlaso lapų tinklelis (lapai persidengia, todėl rodomos jų „branduolių“ ribos), kiekvienas lapas – mygtukas
-      const O = ART.ovBox(), xs = [...new Set(Object.values(A.sheets).map((s) => s[0]))].sort((a, b) => a - b), ys = [...new Set(Object.values(A.sheets).map((s) => s[1]))].sort((a, b) => a - b);
-      const nx = (v) => xs[xs.indexOf(v) + 1] ?? A.W, ny = (v) => ys[ys.indexOf(v) + 1] ?? A.H;
-      extra = Object.keys(A.sheets).sort(sheetCmp).map((k) => { const s = A.sheets[k]; const x0 = O.x + s[0] * O.s, y0 = O.y + s[1] * O.s, x1 = O.x + nx(s[0]) * O.s, y1 = O.y + ny(s[1]) * O.s; const cnt = open.filter((l) => geoRaw(l) && secOf(l) === k).length; return `<button class="sheetbtn ${cnt ? 'has' : ''}" style="left:${Math.round(x0 * 1.2)}px;top:${Math.round(y0 * 1.2)}px;width:${Math.round((x1 - x0) * 1.2)}px;height:${Math.round((y1 - y0) * 1.2)}px" data-a="msec" data-v="${k}"><b>${k}</b>${cnt ? `<i>${cnt}</i>` : ''}${newIn(k) ? '<i class="mdot"></i>' : ''}</button>`; }).join('');
-    } else if (isSheet) { // rodyklės į kaimyninius lapus
-      const nb = neighbours(sec); const P = { l: 'left:14px;top:50%', r: 'right:14px;top:50%', u: 'left:50%;top:128px', d: 'left:50%;bottom:150px' }; const AR = { l: '◂', r: '▸', u: '▴', d: '▾' };
-      extra = Object.entries(nb).filter(([, v]) => v).map(([d, v]) => `<button class="anav anav-${d}" style="${P[d]}" data-a="msec" data-v="${v}">${d === 'r' || d === 'd' ? v + ' ' + AR[d] : AR[d] + ' ' + v}${newIn(v) ? '<i class="mdot"></i>' : ''}</button>`).join('');
-    }
-    const base = sec === 'P' ? ART.planMap(m) : ART.cityMap(sec, boxes);
-    const tabs = isSheet ? secs.filter((k) => k === 'P' || k === 'O') : secs;
-    const sw = tabs.length > 1 || (isSheet && tabs.length) ? `<div class="msecs">${tabs.map((k) => `<button class="btn sm ${k === sec ? 'pri' : ''}" data-a="msec" data-v="${k}">${esc(SECN(k))}${newIn(k) && k !== sec ? '<i class="mdot"></i>' : ''}</button>`).join('')}</div>` : '';
-    const help = sec === 'O' ? 'Visas Kaunas, 1994 m. Pasirinkite atlaso lapą – skaičius rodo, kiek ten atrakintų vietų.' : isSheet ? `Atlaso lapas ${sec}. Gretimi lapai – rodyklėmis ekrano kraštuose, visas miestas – „Visas Kaunas“.` : `${open.length} atrakinta · pilka žymė – jau aplankyta.`;
-    return `<div class="mapwrap">${base}${lead ? `<svg class="plead" viewBox="0 0 1920 1080">${lead}</svg>` : ''}${pins}${extra}</div>${sw}${isSheet || sec === 'P' ? '' : `<div class="mapside"><div class="lbl">Vietos</div>${help}</div>`}`;
+    const pk = list.length && (extOf(list[0].l.id) || [])[0], kt = D.some((n) => n !== pk && nauja(n));
+    const lauk = pk && D.includes(pk) ? `<div class="msecs"><button class="btn sm pri" data-a="dalis" data-v="${pk}">◂ Į gatvę${kt ? '<i class="mdot"></i>' : ''}</button></div>` : '';
+    // aplankyti kambariai plane „užsidega“: matosi, kaip jie atrodo
+    const nuo = list.filter((q) => has('v:' + q.l.id)).map(({ l }) => { const q = (m.rooms || []).find((z) => l.pin[0] > z.x && l.pin[0] < z.x + z.w && l.pin[1] > z.y && l.pin[1] < z.y + z.h), im = locImg(l); return q && im ? `<div class="pnuo" style="left:${q.x * 1.2 + 4}px;top:${q.y * 1.2 + 4}px;width:${q.w * 1.2 - 8}px;height:${q.h * 1.2 - 8}px"><img src="${ART.base}img/s/${im}.webp" alt=""></div>` : ''; }).join('');
+    return `<div class="mapwrap">${ART.planMap(m)}${nuo}${nuo ? `<svg class="plead pzym" viewBox="0 0 1600 900">${ART.planZym(m)}</svg>` : ''}${pins}</div>${lauk}`;
+  }
+  // perėjimas į gretimą miesto dalį: senas vaizdas išslenka, naujas atslenka iš tos pačios pusės
+  function eikDalin(k) {
+    const D = dalysYra(); if (!D.includes(k) || CS.msec === k) return;
+    const el = document.querySelector('#miest .mscn'), ramu = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const senas = el && !ramu ? el.cloneNode(true) : null, kr = CS.msec === 'P' ? 0 : D.indexOf(k) > D.indexOf(CS.msec) ? 1 : -1;
+    CS.msec = k; SND.play('steps', { vol: 0.5 }); renderView();
+    const nw = document.getElementById('miest');
+    if (nw && senas && kr) { senas.className = 'scn mscn senas ' + (kr > 0 ? 'isK' : 'isD'); nw.insertBefore(senas, nw.firstChild); nw.classList.add('slenka'); const sv = nw.querySelector('.mscn:not(.senas)'); sv.classList.add(kr > 0 ? 'inD' : 'inK'); setTimeout(() => { senas.remove(); sv.classList.remove('inD', 'inK'); nw.classList.remove('slenka'); }, 760); }
+    if (lastInput === 'key' && nw) { const b = nw.querySelector('.namas[data-first]') || nw.querySelector('.namas'); if (b) setKF(b); }
+  }
+  // durys: jei jau esame šioje gatvėje – priartėjame ir įeiname, jei ne – pirmiausia nuvažiuojame
+  let eina = 0;
+  function durys(v, btn) {
+    if (Date.now() - eina < 900 || trvT) return; const k = CS.msec, d = DAL()[k]; if (!d) return;
+    const cs0 = CS, pl = v === '@P', cia = kurEsu() === k, eik = () => { if (CS !== cs0 || !CS) return; if (pl) { CS.prie = k; CS.msec = 'P'; SND.play('door'); renderView(); } else openLoc(v); };
+    if (pl && !cia) { const l = dalyje(k).find(plane); const from = CS.last; keliasKainuoja(l.id, from); checkTriggers(); if (S.travel && !window.__NOTRAVEL) travel(from, l.id, eik); else eik(); return; }
+    const sc = document.querySelector('#miest .mscn'); if (!cia || !sc || window.__NOTRAVEL || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { eik(); return; }
+    eina = Date.now(); const [x, y] = d[3][v]; sc.style.transformOrigin = `${x}px ${y}px`; sc.classList.add('artyn'); document.getElementById('miest').classList.add('eina'); SND.play('steps', { vol: 0.6 }); setTimeout(() => { if (view === 'map' && !sub && CS === cs0 && CS.msec === k && sc.isConnected) eik(); }, 520); // per tą pusę sekundės galėjo būti paspausta kas nors kita
   }
 
   function spotsOf(l) { return (l.spots || []).filter((s) => cond(s.when)); }
@@ -999,7 +1014,7 @@
   let trvT = null;
   function travel(from, id, done) {
     const e = extOf(id), f = extOf(from);
-    if (!S.travel || !e || window.__NOTRAVEL || (f && f[0] === e[0]) || CUR._l[id].parent) return done();
+    if (!S.travel || !e || window.__NOTRAVEL || CUR._l[id].parent) return done();
     const firstExt = !has('ext:' + e[0]);
     let tk = ((GAME.assets || {}).travel || {})[id] || 'tr_trolley';
     if (tk === 'tr_trolley' && !isNight()) tk = 'tr_day';
@@ -1011,12 +1026,9 @@
     el.innerHTML = `<div class="trvf"></div>${W0 && W0.k ? `<canvas class="wx trvwx" data-k="${W0.k}" width="960" height="540"></canvas>` : ''}${sky === 'fog' ? '<div class="trvfog"></div>' : ''}`;
     const fbox = el.querySelector('.trvf');
     const frames = [];
-    // pirmiausia – atlaso lapas su tikslu (žemėlapis priartėja prie vietos)
-    const gR = geoRaw(CUR._l[id]);
-    if (gR) { const p = mpos(gR), sh = sheetOf(p), o = ATL().sheets[sh]; frames.push(['@map', sh, [(p[0] - o[0]) / ATL().SW * 1920, (p[1] - o[1]) / ATL().SH * 1080], 1700]); }
     frames.push([tk, '', '', 1500]);
     { const k = lmOnRoute(from, id); if (k) { const m = GAME.assets.lm[k]; CS.flags['lm:' + k] = 1; frames.push([lightVar('lm_' + k), m[2], m[3], 2400]); } }
-    if (firstExt) frames.push([lightVar(e[0]), l.name, e[1], 2600]);
+    if (firstExt && !(DAL()[e[0]] && document.getElementById('miest'))) frames.push([lightVar(e[0]), l.name, e[1], 2600]); // žemėlapyje šis pastatas jau matytas
     CS.flags['ext:' + e[0]] = 1;
     try { SND.play(snd, { vol: 0.8 }); } catch (er) { /* */ }
     // automobilio / troleibuso radijas: 1994 m. žinių nuotrupos ir to meto muzika
@@ -1024,11 +1036,10 @@
     stage.appendChild(el);
     let i = 0;
     const cs0 = CS;
-    const fin = () => { clearTimeout(trvT); trvT = null; if (CS !== cs0) { el.remove(); try { window.AUDIO.eterisStop(); } catch (er) { /* */ } return; } el.classList.add('out'); setTimeout(() => el.remove(), 380); A.trvSkip = () => {}; done(); };
+    const fin = () => { clearTimeout(trvT); trvT = null; try { window.AUDIO.eterisStop(); } catch (er) { /* */ } /* išlipus automobilio radijas nutyla */ if (CS !== cs0) { el.remove(); return; } el.classList.add('out'); setTimeout(() => el.remove(), 380); A.trvSkip = () => {}; done(); };
     const show = () => {
       if (i >= frames.length) return fin();
       const [img, nm, dist, ms] = frames[i++];
-      if (img === '@map') { const [x, y] = dist; fbox.innerHTML = `<div class="trvmap"><div class="tmz" style="transform-origin:${Math.round(x)}px ${Math.round(y)}px"><img src="img/s/atlas_${nm}.jpg" alt=""><i class="tpin" style="left:${Math.round(x)}px;top:${Math.round(y)}px"></i></div></div><div class="trvc"><b>${esc(l.name)}</b><span>Atlaso lapas ${esc(nm)}</span></div>`; trvT = setTimeout(show, ms); return; }
       { const wc = el.querySelector('canvas.trvwx'); if (wc) wc.classList.toggle('inveh', img.startsWith('tr_')); }
       fbox.innerHTML = `<div class="trvi ${img.startsWith('tr_') ? 'pan' : 'zoom'}"><div class="sv"><img src="img/s/${img}.webp" alt=""></div></div>${nm ? `<div class="trvc"><b>${esc(nm)}</b><span>${esc(dist)}</span></div>` : ''}`;
       trvT = setTimeout(show, ms);
@@ -1040,11 +1051,15 @@
   function openLoc(id, quiet, tada) {
     // iš žemėlapio einame iš ten, kur buvome paskutinį kartą: kitas to paties pastato kambarys – ne kelionė per miestą
     const from = sub && sub.type === 'loc' ? sub.id : (sub && sub.type === 'talk' && sub.loc) || (CS && CS.last && CUR && CUR._l[CS.last] ? CS.last : null);
-    if (CUR && CUR._l[id] && !quiet) { const e = extOf(id), f = extOf(from); if (e && (!f || f[0] !== e[0]) && !CUR._l[id].parent) { const tp = (x) => { const q = x && CUR._l[x]; return q ? q.parent || q.id : null; }; const ff = from && CUR._l[tp(from)] && CUR._l[tp(from)].free;
-      // jaukus kabinetas (free) laiko nekainuoja: nei užsukti, nei grįžti ten, iš kur atėjote
-      if (CUR._l[id].free) { if (tp(from) !== id) CS.ff = tp(from); } else if (!(ff && CS.ff === tp(id))) tick('travel', (CUR.clock && CUR.clock.trip && CUR.clock.trip[id]) || null); checkTriggers(); } }
-    if (!quiet && !trvT) { const go = () => { openLoc2(id, quiet); if (tada) tada(); }; const e = extOf(id); if (e && S.travel && !window.__NOTRAVEL && !(extOf(from) && extOf(from)[0] === e[0]) && !CUR._l[id].parent) { travel(from, id, go); return; } }
+    const e = CUR && CUR._l[id] ? extOf(id) : null, toli = !!e && !CUR._l[id].parent && kurEsu() !== e[0];
+    if (toli && !quiet) { keliasKainuoja(id, from); checkTriggers(); }
+    if (toli && !quiet && !trvT && S.travel && !window.__NOTRAVEL) { travel(from, id, () => { openLoc2(id, quiet); if (tada) tada(); }); return; }
     openLoc2(id, quiet); if (tada) tada();
+  }
+  // jaukus kabinetas (free) laiko nekainuoja: nei užsukti, nei grįžti ten, iš kur atėjote
+  function keliasKainuoja(id, from) {
+    const tp = (x) => { const q = x && CUR._l[x]; return q ? q.parent || q.id : null; }, nm = (x) => (extOf(x) || [])[0], ff = tp(from) && CUR._l[tp(from)].free;
+    if (CUR._l[id].free) { if (tp(from) !== id) CS.ff = tp(from); } else if (!(ff && CS.ff && nm(CS.ff) === nm(id))) tick('travel', (CUR.clock && CUR.clock.trip && CUR.clock.trip[id]) || null);
   }
   function openLoc2(id, quiet) {
     if (!CUR || !CUR._l[id]) return;
@@ -1052,7 +1067,7 @@
     if (!quiet && !(sub && sub.type === 'loc' && sub.id === id)) SND.play(CUR._l[id].sfx || 'steps');
     if (typing) finishTyping();
     const atejo = !(sub && ((sub.type === 'loc' && sub.id === id) || (sub.type === 'talk' && sub.loc === id)));
-    sub = { type: 'loc', id }; view = 'map'; CS.last = id;
+    sub = { type: 'loc', id }; view = 'map'; CS.last = id; CS.prie = null; { const l0 = CUR._l[CUR._l[id].parent || id]; CS.msec = plane(l0) ? 'P' : (extOf(id) || [])[0] || CS.msec; }
     const first = !has('v:' + id); CS.flags['v:' + id] = 1;
     if (first && !CUR._l[id].free) tick('look', CUR._l[id].min);
     if (wxChanged) { wxChanged = false; checkTriggers(); }
@@ -2210,7 +2225,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
     votePick: (v) => votePick(v), voteAgree: (v) => { vt.a = [v, v]; vt.who = 2; voteRender(); }, voteAgain: () => { vt.a = null; vt.who = 0; voteRender(); },
     bPick: (k) => bPick(k), bClear: () => confirmBox('Nuimti visus siūlus nuo lentos?', () => { CS.board = []; bMsg = ''; closeModal(); renderView(); }),
     trvSkip: () => {},
-    msec: (v) => { CS.msec = v; SND.play('paper2'); renderView(); },
+    dalis: (v) => eikDalin(v), durys: (v, el) => durys(v, el),
     travelT: () => { S.travel = !S.travel; save(); settings(); },
     accBack: () => { if (acc.i) acc.i--; else acc = null; renderView(); },
     accRetry: () => { CS.tries++; save(); acc = null; closeModal(); tab('byla'); },
@@ -2236,7 +2251,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
   let kf = null, lastInput = 'mouse';
   function topLayer() { return stage.querySelector('.docv') || [...stage.querySelectorAll('.modal')].pop() || stage; }
   function focusables() {
-    return [...topLayer().querySelectorAll('button:not([disabled])')].filter((el) => { if (el.classList.contains('look') || el.classList.contains('fout') || el.classList.contains('still')) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < window.innerHeight; });
+    return [...topLayer().querySelectorAll('button:not([disabled])')].filter((el) => { if (el.classList.contains('look') || el.classList.contains('mrod') || el.classList.contains('fout') || el.classList.contains('still')) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < window.innerHeight; });
   }
   function setKF(el) {
     if (kf && kf !== el) kf.classList.remove('kf');
@@ -2247,7 +2262,8 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
   }
   function move(dir) {
     const els = focusables(); if (!els.length) return;
-    if (!kf || !els.includes(kf)) { setKF(els.find((x) => x.dataset.first) || els[0]); return; }
+    if (!kf || !els.includes(kf)) { setKF(els.find((x) => x.dataset.first) || els.find((x) => x.classList.contains('namas')) || els[0]); return; }
+    if ((dir === 'L' || dir === 'R') && kf.classList.contains('namas')) { const x0 = kf.getBoundingClientRect().left, N = els.filter((x) => x.classList.contains('namas') && (dir === 'R' ? x.getBoundingClientRect().left > x0 + 20 : x.getBoundingClientRect().left < x0 - 20)).sort((a, b) => Math.abs(a.getBoundingClientRect().left - x0) - Math.abs(b.getBoundingClientRect().left - x0)); if (N[0]) setKF(N[0]); else { const r = stage.querySelector('.mrod.' + (dir === 'R' ? 'r' : 'l')); if (r) r.click(); } return; }
     if (dir === 'R' && kf.classList.contains('prn')) { const q = els.find((x) => x.classList.contains('prq')); if (q) { setKF(q); return; } } // protokolai: iš žmonių sąrašo – į atsakymus ir atgal
     if (dir === 'L' && kf.classList.contains('prq')) { const q = els.find((x) => x.classList.contains('prn') && x.classList.contains('on')); if (q) { setKF(q); return; } }
     const a = kf.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
@@ -2286,6 +2302,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
     }
     if (CUR && acc) { A.accBack(); return; }
     if (CUR && protoOn && view === 'notes') { A.notesP(); return; }
+    if (CUR && view === 'map' && CS.msec === 'P') { const b = stage.querySelector('.msecs [data-a="dalis"]'); if (b) { eikDalin(b.dataset.v); return; } } // iš pastato – į gatvę
     if (CUR) { archive(); return; }
     if (stage.querySelector('.cases') || stage.querySelector('.howto, .howto5') || stage.querySelector('.diag') || stage.querySelector('[data-a="resetAll"]')) { titleScreen(); }
   }

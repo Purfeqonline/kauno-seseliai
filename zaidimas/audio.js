@@ -25,13 +25,15 @@
       .catch(() => { delete st.loading[name]; return null; }); // nutrūkus ryšiui, kitą kartą bandoma iš naujo
     return st.loading[name];
   }
+  const imp = {}; // patalpos aidas suskaičiuojamas vieną kartą, o ne kaskart įėjus
   function impulse(sec, dark) {
+    const ik = sec + '|' + dark; if (imp[ik]) return imp[ik];
     const sr = st.ctx.sampleRate, n = Math.max(1, Math.floor(sr * sec)), b = st.ctx.createBuffer(2, n, sr);
     for (let c = 0; c < 2; c++) {
       const d = b.getChannelData(c); let prev = 0;
       for (let i = 0; i < n; i++) { const t = i / n; const x = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4); prev = prev * dark + x * (1 - dark); d[i] = prev; }
     }
-    return b;
+    return (imp[ik] = b);
   }
   function init() {
     if (st.ctx) return true;
@@ -73,7 +75,7 @@
     const p = fetch(url).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url); return r.arrayBuffer(); })
       .then((ab) => new Promise((ok, bad) => { const pr = st.ctx.decodeAudioData(ab, ok, bad); if (pr && pr.catch) pr.catch(bad); }));
     p.catch(() => vCache.delete(url));
-    vCache.set(url, p); if (vCache.size > 40) vCache.delete(vCache.keys().next().value);
+    vCache.set(url, p); if (vCache.size > 16) vCache.delete(vCache.keys().next().value);
     return p;
   }
   function voiceStop() { vSeq++; if (vSrc) { try { vSrc.stop(); } catch (e) { /* */ } vSrc = null; } rdGain(); }
@@ -121,8 +123,8 @@
   }
   /* --- muzika --- */
   function fade(el, to, ms, done) {
-    const from = el.volume, t0 = Date.now();
-    const id = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(id); if (done) done(); } }, 50);
+    clearInterval(el._f); const from = el.volume, t0 = Date.now(); // vienam takeliui – vienas garsumo keitimas vienu metu, kitaip du „traukia“ garsą į skirtingas puses
+    const id = el._f = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(id); if (done) done(); } }, 50);
   }
   function music(name, rel) {
     st.want.music = name || null; st.musRel = rel == null ? 1 : rel;

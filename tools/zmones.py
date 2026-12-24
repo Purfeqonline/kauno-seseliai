@@ -7,6 +7,7 @@ import json, os, subprocess, sys, glob
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); Z = ROOT + '/zaidimas/'
+PX = os.path.dirname(os.path.abspath(__file__)) + '/pikseliai/'  # pikseliniai originalai; po šio įrankio: python3 tools/raiska.py z
 W, H = 688, 384; Q = 2  # scenos 688×384; koordinatės lentelėse – senais 344×192 taškais, padauginamos iš Q
 # kas stovi priekyje žmogaus (daugiakampiai)
 OCC = {
@@ -73,7 +74,7 @@ def blur(a, r):  # a: HxWxC float 0..1
     return o
 lum = lambda c: c @ np.array([.30, .59, .11])
 def bake(scene, base, pid, x, y, h, flip=0, vieta=''):
-    S = np.asarray(Image.open(f'{Z}img/s/{scene}.webp').convert('RGB').resize((W, H), 0), float) / 255
+    S = np.asarray(Image.open(f'{PX}s/{scene}.webp').convert('RGB').resize((W, H), 0), float) / 255
     x, y, h = x * Q, y * Q, h * Q
     f = Image.open(f'{Z}img/f/{FIG.get((vieta, pid), pid)}.webp').convert('RGBA'); f = f.crop(f.getbbox())
     if flip: f = f.transpose(Image.FLIP_LEFT_RIGHT)
@@ -136,24 +137,24 @@ def save(a, name):
     ys, xs = np.where(a[..., 3] > .02)
     if not len(ys): return None
     b = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-    Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('uint8'), 'RGBA').crop(b).save(f'{Z}img/z/{name}.webp', 'WEBP', quality=94, method=6, alpha_quality=100, use_sharp_yuv=True); return [b[0] / Q, b[1] / Q, (b[2] - b[0]) / Q, (b[3] - b[1]) / Q]
+    Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('uint8'), 'RGBA').crop(b).save(f'{PX}z/{name}.webp', 'WEBP', quality=94, method=6, alpha_quality=100, use_sharp_yuv=True); return [b[0] / Q, b[1] / Q, (b[2] - b[0]) / Q, (b[3] - b[1]) / Q]
 if __name__ == '__main__':
     pv = sys.argv[1] if len(sys.argv) > 1 else None
     INFO = json.loads(subprocess.run(['node', ROOT + '/tools/zmones-vietos.js'], capture_output=True, text=True, check=True).stdout)
     need = {(k, p, i) for k, v in INFO.items() for p, i in v['people']}; miss = need - set(P); extra = set(P) - need
     if miss or extra: sys.exit(f'trūksta: {miss}  nereikalingi: {extra}')
-    os.makedirs(Z + 'img/z', exist_ok=True); [os.remove(f) for f in glob.glob(Z + 'img/z/*')]
+    os.makedirs(PX + 'z', exist_ok=True); [os.remove(f) for f in glob.glob(PX + 'z/*')]
     out = {}; shots = {}
     for (loc, pid, i), v in P.items():
         inf = INFO[loc]; base = inf['img']; vs = [base] + [q['img'] for q in inf.get('imgs') or []]
         if inf['room'] == 'out':
-            for b in list(vs): vs += [os.path.basename(f)[:-5] for f in glob.glob(f'{Z}img/s/{b}@*.webp')]
+            for b in list(vs): vs += [os.path.basename(f)[:-5] for f in glob.glob(f'{PX}s/{b}@*.webp')]
         for sc in vs:
             F, SH, S = bake(sc, base, pid, *v, vieta=loc); nm = f'{sc}~{pid}{i}'
             out[nm] = [save(F, nm), save(SH, nm + '~s')]
             if pv:
                 a = shots.setdefault((loc, sc), S.copy()); a[:] = a * (1 - SH[..., 3:]) + SH[..., :3] * SH[..., 3:]; a[:] = a * (1 - F[..., 3:]) + F[..., :3] * F[..., 3:]
-    open(Z + 'zmones.js', 'w').write('/* Sugeneruota: tools/zmones.py – žmonės, įkomponuoti į scenas: [žmogaus rėmas, šešėlio rėmas] scenos pikseliais (344×192) */\nGAME.zm = ' + json.dumps(out, separators=(',', ':')) + ';\n')
+    open(PX + 'zmones.js', 'w').write('/* Sugeneruota: tools/zmones.py – žmonės, įkomponuoti į scenas: [žmogaus rėmas, šešėlio rėmas] scenos pikseliais (344×192) */\nGAME.zm = ' + json.dumps(out, separators=(',', ':')) + ';\n')
     print(len(P), 'vietų,', len(out), 'variantų')
     if pv:
         os.makedirs(pv, exist_ok=True)
