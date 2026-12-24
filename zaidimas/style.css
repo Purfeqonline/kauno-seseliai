@@ -962,7 +962,6 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 
 /* ---- miesto dalys (žemėlapis iš arti) ---- */
 .miest .lname2{animation:none;font-size:40px}
-.miest .mscn{will-change:transform}
 .miest .mscn.senas{z-index:0}
 .miest .mscn.inD{animation:dInD .58s cubic-bezier(.3,.7,.2,1) both}.miest .mscn.inK{animation:dInK .58s cubic-bezier(.3,.7,.2,1) both}
 .miest .mscn.isK{animation:dIsK .58s cubic-bezier(.3,.7,.2,1) both}.miest .mscn.isD{animation:dIsD .58s cubic-bezier(.3,.7,.2,1) both}
@@ -1009,3 +1008,6 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 .pnuo{position:absolute;overflow:hidden;pointer-events:none}.pnuo img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.82)}.pnuo::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;box-shadow:inset 0 0 60px rgba(0,0,0,.75)}
 .pzym text{paint-order:stroke;stroke:#07111a;stroke-width:5px;stroke-linejoin:round}
 .pzym path{fill:#ff5a48!important;opacity:.4!important;stroke:none!important}
+/* telefonas: mažiau atminties – be plaukiančio rūko pradžios lange ir be iš anksto laikomų sluoksnių; tekstas nedidinamas */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.tel .title-bg .tfog{display:none}.tel .title-bg .tsk,.tel .intr .pt{will-change:auto}.tel .pt2 .pc{animation:none}.tel .namas.nj .zd{animation:none}

@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
+  // Telefone ir planšetėje puslapis išdėstomas 1920 taškų pločio ir sumažinamas pačios naršyklės. Mažinant tik su „transform“,
+  // kiekvienas viso ekrano sluoksnis atmintyje užimdavo ~75 MB (pradžios langas – ~600 MB), ir naršyklė puslapį vis perkraudavo.
+  (function () { try {
+    var u = navigator.userAgent;
+    if (/Web0S|webOS|Tizen|SMART-?TV/i.test(u) || !(navigator.maxTouchPoints > 0 || 'ontouchstart' in window) || !/iPhone|iPad|iPod|Android|Macintosh/.test(u)) return;
+    document.querySelector('meta[name=viewport]').setAttribute('content', 'width=1920, minimum-scale=0.1'); document.documentElement.className += ' tel';
+  } catch (e) {} })();
+</script>
+<script>
   // Telefono programėlė: jei žaidimo puslapis buvo įsidėtas į telefono pradžios ekraną, atidarome telefono puslapį (pranešimams)
   (function () { try {
     var phone = /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent);
