@@ -36,7 +36,7 @@
     dalys: {
       ext_skydas: [230, 'Raudondvario pl.', 'yard', { skydas: [1259, 520] }],
       ext_linkuvos: [614, 'Vilijampolė', 'yard', { linkuvos: [1073, 714] }],
-      ext_savivaldybe: [769, 'Miesto valdyba', 'yard', { savivaldybe: [1131, 727] }],
+      ext_savivaldybe: [769, 'Laisvės alėja', 'yard', { savivaldybe: [1131, 727] }],
       ext_archyvas: [797, 'Maironio g.', 'yard', { archyvas: [1383, 640] }],
       ext_notaras: [836, 'Laisvės al. 53', 'yard', { pastatas: [1445, 743], biuras: [1218, 206, 'b'] }],
       ext_aidas: [860, 'Laisvės alėja', 'yard', { '@P': [1290, 640, '', 'Menų salė „Aidas“'] }],
@@ -53,6 +53,8 @@
       k_c2_intro: [1823, 'Pažaislis', 'lake', { marios: [764, 751] }],
       ext_darius: [3000, 'Vilnius', 'dealer', { darius: [1247, 462] }],
     },
+    // Kauno žemėlapis kiekvienai bylai (sugeneruoja tools/miestas.py): t – {dalis: [taško x, y, kortelės x, y]}, l – rajonų pavadinimai
+    miestai: {"c1":{"t":{"ext_aidas":[813,217,859,174],"ext_sanciai":[1085,927,951,675],"ext_hq":[841,423,887,429]},"l":[["d","Senamiestis",301,362],["w","Nemunas",311,318],["d","Žemieji Šančiai",986,1034],["g","Laisvės alėja",752,261]],"a":false},"c2":{"t":{"ext_butas":[854,406,900,222],"ext_savivaldybe":[675,495,561,243],"ext_archyvas":[706,538,824,545],"k_c2_intro":[1825,892,1527,773],"ext_skydas":[88,257,134,168],"ext_linkuvos":[506,339,261,396],"ext_ratas":[1569,644,1325,393],"ext_hq":[798,610,519,647]},"l":[["d","Gričiupis",1213,471],["d","Aleksotas",273,679],["d","Centras",878,780],["w","Neris",701,188],["d","Žemieji Šančiai",869,909],["w","Nemunas",838,840],["w","Nemunas",1225,935]],"a":true},"c3":{"t":{"ext_zaliakalnis":[935,598,981,461],"ext_kairys":[743,639,584,684],"ext_degaline":[1087,177,846,223],"ext_darius":[1896,330,1598,205],"ext_plovykla":[890,1034,936,828],"ext_hq":[720,656,464,404]},"l":[["d","Vilijampolė",245,311],["d","Žaliakalnis",707,301],["d","Senamiestis",421,662],["d","Gričiupis",1192,406],["d","Aleksotas",124,733],["w","Neris",610,217],["d","Žemieji Šančiai",801,995]],"a":false},"c4":{"t":{"ext_notaras":[644,567,346,536],"ext_slezai":[1269,175,1153,221],"ext_butas":[741,467,540,215],"ext_hq":[690,654,714,693],"ext_restoranas":[1088,1034,1135,844]},"l":[["d","Vilijampolė",307,376],["x","Naujamiestis",565,474],["d","Gričiupis",1069,493],["d","Aleksotas",209,716],["w","Neris",601,188],["d","Žemieji Šančiai",755,927],["d","Petrašiūnai",1722,620]],"a":true}},
     // kelionė: kuo važiuojame į vietą (numatytai – troleibusu)
     travel: { sanciai: 'tr_taxi', ratas: 'tr_taxi', plovykla: 'tr_taxi', restoranas: 'tr_taxi', marios: 'tr_taxi', darius: 'tr_highway', skydas: 'tr_taxi', linkuvos: 'tr_taxi', namai: 'tr_taxi' },
     // oras pagal bylą

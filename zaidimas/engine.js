@@ -97,7 +97,7 @@
       if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); if (rdHere(l)) return AUD.set(undefined, ['hq*0.35', 'clock'], 'office', { radio: 1 }); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
       if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); if (rdHere(l)) { clearTimeout(moodT); AUD.set(null, ['hq*0.35', 'clock'], 'office', { radio: 1, mood: 1 }); return; } AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw, ev: l.id === 'hq' ? undefined : ((GAME.assets || {}).ev || {})[CUR.id + '.' + l.id] }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
       if (view === 'accuse') { const r = AUD.set('accuse', [], 'none', { ev: [] }); AUD.last = 'acc'; return r; }
-      if (view === 'map' && !sub && DAL()[CS.msec]) { const sw = where('hub'); AUD.set(undefined, [DAL()[CS.msec][2]], 'out', { swell: sw, ev: [] }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true); return; }
+      if (view === 'map' && !sub && (DAL()[CS.msec] || CS.msec === 'M')) { const sw = where('hub'); AUD.set(undefined, [(DAL()[CS.msec] || [0, 0, 'yard'])[2]], 'out', { swell: sw, ev: [] }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true); return; }
       const sw = where('hub'); AUD.set(undefined, ['hq'], 'office', { swell: sw }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true);
     },
   };
@@ -592,7 +592,7 @@
     <p><b>Terminalas.</b> Dokumentuose rasite numerių: telefonų, automobilių, adresų, kodų. Įveskite juos policijos duomenų bazėje. Telefonams užtenka <b>paskutinių 5 skaitmenų</b>, automobiliams – <b>skaičių iš numerio</b>, adresams – <b>namo numerio</b>.</p>
     <p><b>Tyrimo lenta.</b> Skiltyje „Lenta“ smeigtukais prisegti visi sutikti žmonės ir rasti daiktai. Pasirinkite dvi korteles – jas sujungs siūlas. Raudonas siūlas reiškia, kad ryšį patvirtina jūsų surinkti faktai, punktyras – kol kas tik nuojauta.</p>
     <p><b>Pasirinkimai.</b> Kai kuriuose pokalbiuose yra klausimų su žyme „Užjausti“ arba „Spausti“. Galima rinktis tik vieną – nuo to priklauso, ką žmogus dar papasakos, ir kaip baigsis jo istorija. Pati byla baigiasi taip pat.</p>
-    <p><b>Žemėlapis.</b> Miestas rodomas dalimis – iš arti, lyg stovėtumėte gatvėje. Į gretimą dalį einama kairėn arba dešinėn, o į pastatą – paspaudus jo duris. Naujos vietos atsiranda tik tada, kai apie jas ką nors sužinote; raudonas taškelis rodo, kur dar nebuvote.</p>
+    <p><b>Žemėlapis.</b> Žemėlapyje – visas Kaunas ir vietų vaizdai. Paspaudus vaizdą, atsiduriate toje gatvėje: į gretimą vietą einama kairėn arba dešinėn, o į pastatą – paspaudus jo duris. Naujos vietos atsiranda tik tada, kai apie jas ką nors sužinote; raudonas taškelis rodo, kur dar nebuvote.</p>
     <p><b>Kabinetas.</b> VPK galima užsukti bet kada: laikas ten nebėga. Apsidairykite, išgerkite arbatos, pasikalbėkite su Stase.</p>
     <p><b>Telefonas.</b> Pakanka vieno. Atidarytas ant stalo jis tampa bendra užrašų knygele: užėjus pas žmogų ar į naują vietą parodo, ką pastebėjote. Žaisti galima ir visai be telefono.</p>
     <p><b>Vakaro pabaiga.</b> Skiltyje „Byla“ spauskite „Baigiam šiandien“. Kitą kartą žaidimas primins, kur sustojote.</p>
@@ -764,7 +764,8 @@
     if (!CS) return;
     for (const [k] of TABS) { const d = document.getElementById('dot-' + k); if (d) d.classList.toggle('hidden', !(CS.dots[k] && view !== k)); }
   }
-  function tab(k) {
+  function tab(k, gatve) {
+    if (k === 'map' && !gatve && CUR && yraMiestas()) CS.msec = 'M';
     voiceStop(); if (view !== k) protoOn = false; setTimeout(pauzCheck, 350);
     if (typing) finishTyping();
     termAsk = null; view = k; sub = null; dlg = null; hold = null; clearTimeout(glintT); CS.dots[k] = 0; save(); SND.play('click');
@@ -812,9 +813,27 @@
   const nauja = (k) => dalyje(k).some((l) => !has('v:' + l.id));
   const skyKl = (img) => clk() ? ` li-${lightAt(now())} sky-${wxAt(now()).sky || 'clear'}${img && (img.indexOf('@') > 0 || (((GAME.assets || {}).svar || new Set()).has(img + '@diena') && lightAt(now()) !== 'diena')) ? ' hasvar' : ''}` : '';
   function vMap() {
-    const D = dalysYra(); if (!D.includes(CS.msec) && !(CS.msec === 'P' && atviros().some(plane))) { const k = kurEsu(); CS.msec = !D.length ? 'P' : k && D.includes(k) ? k : D.find((x) => x !== 'ext_hq' && nauja(x)) || D[0]; }
-    return CS.msec === 'P' ? vPlanas(D) : vDalis(CS.msec, D);
+    const D = dalysYra(); if (!D.includes(CS.msec) && !(CS.msec === 'P' && atviros().some(plane)) && !(CS.msec === 'M' && yraMiestas())) { const k = kurEsu(); CS.msec = !D.length ? 'P' : yraMiestas() ? 'M' : k && D.includes(k) ? k : D.find((x) => x !== 'ext_hq' && nauja(x)) || D[0]; }
+    return CS.msec === 'P' ? vPlanas(D) : CS.msec === 'M' ? vMiestas(D) : vDalis(CS.msec, D);
   }
+  // Kauno žemėlapis: visas miestas naktį, o vietoj lapų ir kvadratų – tikri vietų vaizdai. Paspaudus vaizdą, priartėjama prie tos miesto dalies.
+  const MST = () => ((GAME.assets || {}).miestai || {})[CUR.id];
+  const yraMiestas = () => !!MST() && dalysYra().length > 1;
+  const kelVardas = (k) => { const L = dalyje(k), pl = (DAL()[k][3] || {})['@P']; const n = pl && L.some(plane) ? pl[3] : (L[0] || { name: '' }).name.replace(/, .*$| \(.*$/, '').replace(/^Vilnius: /, ''); const q = n.length > 26 && /„.+“/.exec(n); return q ? q[0] : n; };
+  const laikas = (k) => { const L = dalyje(k), l = L[0], esu = kurEsu(), lz = CS.last && CUR._l[CS.last], T = (CUR.clock && CUR.clock.cost && CUR.clock.cost.travel) || 0; if (esu === k) return 'Jūs čia'; if (l.free) return 'Į kabinetą'; if (lz && lz.free && CS.ff && (extOf(CS.ff) || [])[0] === k) return 'Grįžti'; const min = (CUR.clock && CUR.clock.trip && CUR.clock.trip[l.id]) || T; return min ? (min >= 60 ? Math.round(min / 60) + ' val.' : min + ' min.') : 'Nueiti'; }; // iš kabineto grįžtama nemokamai
+  function vMiestas(D) {
+    const M = MST(), W0 = wxOf(), esu = kurEsu(); let c = '', g = '';
+    const pirma = D.find((k) => k !== 'ext_hq' && nauja(k)) || esu;
+    for (const k of D) {
+      const p = M.t[k]; if (!p) continue; const [x, y, a, b] = p, nj = nauja(k), px = Math.max(a + 16, Math.min(a + 236, x)), py = y < b + 103 ? b + 8 : b + 198;
+      g += `<path d="M${x},${y} L${px},${py}"/><circle cx="${x}" cy="${y}" r="${k === esu ? 13 : 9}" class="${k === esu ? 'esu' : nj ? 'nj' : ''}"/>`;
+      c += `<button class="mkort ${nj ? 'nj' : ''} ${k === esu ? 'esu' : ''}" style="left:${a}px;top:${b}px" data-a="dalis" data-v="${k}"${k === pirma ? ' data-first="1"' : ''}><img src="${ART.base}img/s/${lightVar(k)}.webp" alt=""><b${kelVardas(k).length > 26 ? ' class="ilg i2"' : kelVardas(k).length > 19 ? ' class="ilg"' : ''}>${esc(kelVardas(k))}</b><small>${esc(DAL()[k][1])} · ${laikas(k)}</small>${nj ? '<i class="mdot"></i>' : ''}</button>`;
+    }
+    const r = M.l.map(([t, n, x, y]) => `<span class="raj r-${t}" style="left:${x}px;top:${y}px">${esc(n)}</span>`).join('');
+    return `<div class="locfs miestas${skyKl('m@')}" id="miestas"><div class="scn mscn"><img class="mfon" src="${ART.base}img/s/miestas_${CUR.id}.webp" alt="">${r}<svg class="mgij" viewBox="0 0 1920 1080">${g}</svg></div>${W0 && W0.k && W0.k !== 'fog' ? `<canvas class="wx" data-k="${W0.k}" width="960" height="540"></canvas>` : ''}${M.a ? '<div class="mant"><b>KAUNAS</b><span>1994 m. žiema</span></div>' : ''}${c}<div class="mosm">Žemėlapio pagrindas © OpenStreetMap bendruomenė</div></div>`;
+  }
+  // miesto žemėlapis atveriamas iš gatvės
+  function miestan() { if (!yraMiestas()) return; const k = CS.msec; CS.msec = 'M'; SND.play('paper2'); renderView(); if (lastInput === 'key') { const b = stage.querySelector(`.mkort[data-v="${k}"]`) || stage.querySelector('.mkort'); if (b) setKF(b); } }
   function vDalis(k, D) {
     const d = DAL()[k], img = lightVar(k), i = D.indexOf(k), esu = kurEsu(), W0 = wxOf(), T = (CUR.clock && CUR.clock.cost && CUR.clock.cost.travel) || 0;
     const L = dalyje(k), done = {}; let h = '';
@@ -829,7 +848,7 @@
     [D[i - 1], D[i + 1]].forEach((n) => { if (n) { const q = new Image(); q.src = `${ART.base}img/s/${lightVar(n)}.webp`; } }); // gretimi vaizdai – iš anksto, kad perėjimas netrūkčiotų
     const vt = (extOf(L[0].id) || [])[1] || d[1];
     return `<div class="locfs miest${skyKl(img)}" id="miest" data-k="${k}"><div class="scn mscn"><div class="sv"><img src="${ART.base}img/s/${img}.webp" alt=""></div></div><div class="vig"></div>${W0 && W0.k ? `<canvas class="wx" data-k="${W0.k}" width="960" height="540"></canvas>` : ''}
-      <div class="lname2">${esc(vt)}</div>${h}${rod(D[i - 1], 'l')}${rod(D[i + 1], 'r')}${lin}</div>`;
+      <div class="lname2">${esc(vt)}</div>${h}${yraMiestas() ? `<button class="btn sm mvis" data-a="miestan">${ART.icon('map')} Visas Kaunas</button>` : ''}${rod(D[i - 1], 'l')}${rod(D[i + 1], 'r')}${lin}</div>`;
   }
   function vPlanas(D) {
     const m = CUR.map, open = atviros();
@@ -852,12 +871,17 @@
     return `<div class="mapwrap">${ART.planMap(m)}${nuo}${nuo ? `<svg class="plead pzym" viewBox="0 0 1600 900">${ART.planZym(m)}</svg>` : ''}${pins}</div>${lauk}`;
   }
   // perėjimas į gretimą miesto dalį: senas vaizdas išslenka, naujas atslenka iš tos pačios pusės
-  function eikDalin(k) {
+  function eikDalin(k, zum) {
     const D = dalysYra(); if (!D.includes(k) || CS.msec === k) return;
+    const mz = CS.msec === 'M' && document.querySelector('#miestas .mscn'), mt = MST() && MST().t[k];
+    if (mz && mt && !zum && !window.__NOTRAVEL && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { // žemėlapis priartėja prie vietos, tada atsiveria gatvė
+      if (Date.now() - eina < 900) return; eina = Date.now(); const cs0 = CS; mz.style.transformOrigin = `${mt[0]}px ${mt[1]}px`; mz.classList.add('zum'); document.getElementById('miestas').classList.add('eina'); SND.play('steps', { vol: 0.5 });
+      setTimeout(() => { if (view === 'map' && !sub && CS === cs0 && CS.msec === 'M' && mz.isConnected) eikDalin(k, true); }, 620); return;
+    }
     const el = document.querySelector('#miest .mscn'), ramu = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const senas = el && !ramu ? el.cloneNode(true) : null, kr = CS.msec === 'P' ? 0 : D.indexOf(k) > D.indexOf(CS.msec) ? 1 : -1;
-    CS.msec = k; SND.play('steps', { vol: 0.5 }); renderView();
-    const nw = document.getElementById('miest');
+    const senas = el && !ramu ? el.cloneNode(true) : null, kr = CS.msec === 'P' || CS.msec === 'M' ? 0 : D.indexOf(k) > D.indexOf(CS.msec) ? 1 : -1;
+    CS.msec = k; if (!zum) SND.play('steps', { vol: 0.5 }); renderView();
+    const nw = document.getElementById('miest'); if (nw && zum) nw.classList.add('atsk');
     if (nw && senas && kr) { senas.className = 'scn mscn senas ' + (kr > 0 ? 'isK' : 'isD'); nw.insertBefore(senas, nw.firstChild); nw.classList.add('slenka'); const sv = nw.querySelector('.mscn:not(.senas)'); sv.classList.add(kr > 0 ? 'inD' : 'inK'); setTimeout(() => { senas.remove(); sv.classList.remove('inD', 'inK'); nw.classList.remove('slenka'); }, 760); }
     if (lastInput === 'key' && nw) { const b = nw.querySelector('.namas[data-first]') || nw.querySelector('.namas'); if (b) setKF(b); }
   }
@@ -944,7 +968,7 @@
     const l = CUR._l[id];
     const img = locImg(l);
     const L = sceneLayer(l);
-    const back = l.parent ? `<button class="btn sm" data-a="loc" data-v="${l.parent}">◂ Atgal</button>` : `<button class="btn sm" data-a="tab" data-v="map">◂ Žemėlapis</button>`;
+    const back = l.parent ? `<button class="btn sm" data-a="loc" data-v="${l.parent}">◂ Atgal</button>` : `<button class="btn sm" data-a="gatve">◂ ${CS.msec === 'P' ? 'Planas' : 'Į gatvę'}</button>`;
     if (L.moved) setTimeout(() => { const sc = document.querySelector('.locfs .scn'); if (sc) { sc.classList.remove('refocus'); void sc.offsetWidth; sc.classList.add('refocus'); } SND.play('steps', { vol: 0.6 }); }, 60);
     const skyC = clk() && l.room === 'out' && !l.parent ? ` li-${lightAt(now())} sky-${wxAt(now()).sky || 'clear'}${img && (img.indexOf('@') > 0 || (((GAME.assets || {}).svar || new Set()).has(img.replace(/_b$/, '') + '@diena') && lightAt(now()) !== 'diena')) ? ' hasvar' : ''}` : '';
     return `<div class="locfs s2${skyC} ${l.dark ? 'dark' : ''} ${isLight() ? 'lit' : ''} ${hold ? 'holding' : ''}" id="locfs"><div class="scn">${ART.view(Object.assign({}, l.scene, img ? { img } : {}))}<div class="ovl" id="ovl">${ovHtml(l, img)}</div></div><div class="vig"></div>${(() => { const w = wxOf(); return w && w.k && l.room === 'out' && !l.parent ? `<canvas class="wx" data-k="${w.k}" width="960" height="540"></canvas>` : ''; })()}
@@ -2174,7 +2198,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
     filmSkip: () => filmDone(),
     skipIntro: () => { if (stage.querySelector('.film')) { const f = filmEnd; filmEnd = null; voiceStop(); if (f) f(); if (!cineState || !stage.querySelector('.cine')) return; } if (!cineState) return; voiceStop(); cineState.onEnd(); },
     replayIntro: () => intro(0),
-    tab,
+    tab: (v) => tab(v),
     loc: (v) => openLoc(v),
     spot: (id) => doSpot(id),
     look: (v, el) => lookEmpty(window.__lastEv),
@@ -2225,7 +2249,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
     votePick: (v) => votePick(v), voteAgree: (v) => { vt.a = [v, v]; vt.who = 2; voteRender(); }, voteAgain: () => { vt.a = null; vt.who = 0; voteRender(); },
     bPick: (k) => bPick(k), bClear: () => confirmBox('Nuimti visus siūlus nuo lentos?', () => { CS.board = []; bMsg = ''; closeModal(); renderView(); }),
     trvSkip: () => {},
-    dalis: (v) => eikDalin(v), durys: (v, el) => durys(v, el),
+    dalis: (v) => eikDalin(v), miestan: () => miestan(), gatve: () => { tab('map', true); }, durys: (v, el) => durys(v, el),
     travelT: () => { S.travel = !S.travel; save(); settings(); },
     accBack: () => { if (acc.i) acc.i--; else acc = null; renderView(); },
     accRetry: () => { CS.tries++; save(); acc = null; closeModal(); tab('byla'); },
@@ -2262,7 +2286,7 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
   }
   function move(dir) {
     const els = focusables(); if (!els.length) return;
-    if (!kf || !els.includes(kf)) { setKF(els.find((x) => x.dataset.first) || els.find((x) => x.classList.contains('namas')) || els[0]); return; }
+    if (!kf || !els.includes(kf)) { setKF(els.find((x) => x.dataset.first) || els.find((x) => x.classList.contains('namas') || x.classList.contains('mkort')) || els[0]); return; }
     if ((dir === 'L' || dir === 'R') && kf.classList.contains('namas')) { const x0 = kf.getBoundingClientRect().left, N = els.filter((x) => x.classList.contains('namas') && (dir === 'R' ? x.getBoundingClientRect().left > x0 + 20 : x.getBoundingClientRect().left < x0 - 20)).sort((a, b) => Math.abs(a.getBoundingClientRect().left - x0) - Math.abs(b.getBoundingClientRect().left - x0)); if (N[0]) setKF(N[0]); else { const r = stage.querySelector('.mrod.' + (dir === 'R' ? 'r' : 'l')); if (r) r.click(); } return; }
     if (dir === 'R' && kf.classList.contains('prn')) { const q = els.find((x) => x.classList.contains('prq')); if (q) { setKF(q); return; } } // protokolai: iš žmonių sąrašo – į atsakymus ir atgal
     if (dir === 'L' && kf.classList.contains('prq')) { const q = els.find((x) => x.classList.contains('prn') && x.classList.contains('on')); if (q) { setKF(q); return; } }
@@ -2298,10 +2322,11 @@ const termFind = (c) => { const R = CUR.codes; if (R[c]) return c; if (c.length 
       if (sub.type === 'talk') { endTalk(); return; }
       if (hold) { holdItem(hold); return; }
       const l = CUR._l[sub.id]; if (l && l.parent) { openLoc(l.parent); return; }
-      tab('map'); return;
+      tab('map', true); return;
     }
     if (CUR && acc) { A.accBack(); return; }
     if (CUR && protoOn && view === 'notes') { A.notesP(); return; }
+    if (CUR && view === 'map' && CS.msec !== 'P' && CS.msec !== 'M' && yraMiestas()) { miestan(); return; } // iš gatvės – į visą miestą
     if (CUR && view === 'map' && CS.msec === 'P') { const b = stage.querySelector('.msecs [data-a="dalis"]'); if (b) { eikDalin(b.dataset.v); return; } } // iš pastato – į gatvę
     if (CUR) { archive(); return; }
     if (stage.querySelector('.cases') || stage.querySelector('.howto, .howto5') || stage.querySelector('.diag') || stage.querySelector('[data-a="resetAll"]')) { titleScreen(); }

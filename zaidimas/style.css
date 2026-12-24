@@ -1011,3 +1011,29 @@ canvas.wx{position:absolute;inset:0;width:100%;height:100%;z-index:60;pointer-ev
 /* telefonas: mažiau atminties – be plaukiančio rūko pradžios lange ir be iš anksto laikomų sluoksnių; tekstas nedidinamas */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tel .title-bg .tfog{display:none}.tel .title-bg .tsk,.tel .intr .pt{will-change:auto}.tel .pt2 .pc{animation:none}.tel .namas.nj .zd{animation:none}
+
+/* ---- Kauno žemėlapis su vietų vaizdais ---- */
+.miestas .mfon{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.miestas .mgij{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.mgij path{stroke:#f3e6c4;stroke-width:3;fill:none;opacity:.85}
+.mgij circle{fill:#f3e6c4;stroke:#0b1420;stroke-width:4}.mgij circle.nj{fill:#ffb63d}.mgij circle.esu{fill:#7fd08a}
+.miestas .mscn.zum{transition:transform .64s cubic-bezier(.5,0,.8,.5);transform:scale(3.4)}
+.miestas.eina .mkort,.miestas.eina .mant,.miestas.eina .mgij,.miestas.eina .raj{opacity:0;transition:opacity .2s}
+.miest.atsk .mscn{animation:atsk .5s ease-out both}@keyframes atsk{from{opacity:.2;transform:scale(1.12)}to{opacity:1;transform:none}}
+.miest.atsk .namas{animation:nIn .28s .35s ease-out both}
+.mkort{position:absolute;width:252px;height:206px;z-index:70;padding:0;border:0;background:#f4eedd;color:#1c1812;text-align:left;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.65)!important;outline:none!important;overflow:visible}
+.mkort img{display:block;position:absolute;left:8px;top:8px;width:236px;height:133px;object-fit:cover}
+.mkort b{position:absolute;left:10px;right:6px;top:146px;font-family:var(--px);font-size:23px;line-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkort small{position:absolute;left:10px;right:6px;top:173px;font-size:18.5px;line-height:24px;color:#5b5140;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkort:not(.nj):not(.esu) img{filter:saturate(.55) brightness(.85)}
+.mkort.esu{background:#cfe6cd}
+.mkort:hover,.mkort:focus,.mkort.kf{background:var(--amber);box-shadow:0 0 0 5px #fff,0 10px 30px rgba(0,0,0,.8)!important;z-index:90}
+.mkort:hover small,.mkort:focus small,.mkort.kf small{color:#2b1d08}
+.mkort .mdot{position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:var(--red);border:3px solid #fff4dc}
+.raj{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:var(--px);font-size:25px;letter-spacing:2px;color:#dfe7ef;opacity:.82;text-shadow:0 0 6px #050a12,0 0 12px #050a12,0 2px 3px #050a12;pointer-events:none}
+.raj.r-w{font-family:'Playfair Display',serif;font-style:italic;color:#9cc7e2;letter-spacing:3px;font-size:27px}.raj.r-g{font-size:20px;letter-spacing:1px;color:#ffd892}
+.mant{position:absolute;right:60px;top:176px;z-index:60;text-align:right;color:#f2ddb0;pointer-events:none}.mant b{display:block;font-family:'Playfair Display',serif;font-size:58px;font-weight:900;letter-spacing:8px;line-height:1}.mant span{font-family:'Courier Prime',monospace;font-size:24px;letter-spacing:2px;color:#c9b98f}
+.mosm{position:absolute;right:14px;bottom:6px;z-index:60;font-size:14px;color:#8fa0b4;opacity:.7;pointer-events:none}
+.mvis{position:absolute!important;right:36px;top:146px;z-index:75;background:rgba(10,14,18,.82)}
+@media (prefers-reduced-motion:reduce){.miest.atsk .mscn,.miest.atsk .namas{animation:none}}
+.mkort b.ilg{font-size:18px}.mkort b.i2{font-size:15.5px}
