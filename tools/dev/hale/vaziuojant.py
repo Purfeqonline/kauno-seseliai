@@ -1,4 +1,4 @@
-"""lm_hale (vaizdas pro automobilio langą) – 5 apšvietimai. Aplinka lieka iš ankstesnio paveikslo, pastatas – naujas."""
+"""lm_hale (vaizdas pro automobilio langą; galutinis – su salonu: python3 salonas.py rasyk, po to raiska.py s lm_hale) – 5 apšvietimai. Aplinka lieka iš ankstesnio paveikslo, pastatas – naujas."""
 import sys, os; from sviesa import *
 P0 = '/home/claude/kauno-seseliai/tools/dev/hale/senas/'; OUT = '/home/claude/kauno-seseliai/tools/pikseliai/s/'
 KS = ['', '@diena', '@diena_sauleta', '@diena_slapia', '@naktis_slapia']; rd = lambda k: cv2.imread(P0 + 'lm_hale' + k + '.webp')[..., ::-1].astype(np.float32) / 255
