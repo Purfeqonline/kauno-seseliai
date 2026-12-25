@@ -1,5 +1,5 @@
 /* Kauno šešėliai – garsas: muzika (HTML audio su perėjimais), efektai ir aplinkos garsai (Web Audio),
-   kambario akustika (sugeneruotas aidas pagal patalpos tipą), laikrodžio tiksėjimas.
+   kambario akustika (sugeneruotas aidas pagal patalpos tipą).
    Naršyklės garsą leidžia tik po pirmo paspaudimo – iki tol norimi takeliai įsimenami. */
 (function () {
   const base = () => (window.ART && window.ART.base) || '';
@@ -9,7 +9,7 @@
   // Efektų garsumas (santykinis)
   const SFXV = { click: 0.35, tick: 0.5, beep: 0.6, page: 0.8, paper2: 0.8, steps: 0.7, door: 0.7, item: 0.9, phone: 0.8, reveal: 0.8, sting: 0.8, heart: 0.8 };
   const DRY = { click: 1, tick: 1, beep: 1, phone: 1, solve: 1, reveal: 1, sting: 1, stamp: 0.9 }; // be patalpos aido (sąsajos garsai)
-  const st = { ctx: null, on: false, vol: { music: 0.6, sfx: 0.85, amb: 0.55 }, want: { music: null, amb: [], room: 'none' }, buf: {}, loading: {}, amb: {}, mus: null, clock: null, roomK: 'none' };
+  const st = { ctx: null, on: false, vol: { music: 0.6, sfx: 0.85, amb: 0.55 }, want: { music: null, amb: [], room: 'none' }, buf: {}, loading: {}, amb: {}, mus: null, roomK: 'none' };
   let master, sfxG, ambG, wet, conv, lp, out, comp, vDry, vNk, lim, mDry, mNk, nT = null;
   // naktinis garsas: tylūs balsai pakeliami, trenksmai, muzika ir aplinka prislopinami. Balsai ir visa kita eina atskirais keliais:
   // DynamicsCompressor pats prideda garsumo (tyliems garsams ~18 dB), todėl per bendrą kelią vėjas naktį pagarsėdavo, užuot pritilęs
@@ -145,21 +145,18 @@
     st.want.amb = (list || []).slice();
     if (!st.on) return;
     if (o && o.swell) { const t = st.ctx.currentTime; ambG.gain.cancelScheduledValues(t); ambG.gain.setValueAtTime(st.vol.amb * (nakt ? AMBK : 1.35) * nk('amb'), t); ambG.gain.linearRampToValueAtTime(st.vol.amb * AMBK * nk('amb'), t + 7); }
-    const want = new Set(st.want.amb.filter((n) => n !== 'clock'));
-    for (const n of Object.keys(st.amb)) if (!want.has(n)) { const a = st.amb[n]; delete st.amb[n]; a.g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.5); setTimeout(() => { try { a.src.stop(); } catch (e) { /* jau sustabdytas */ } }, 2500); }
+    const want = new Set(st.want.amb);
+    for (const n of Object.keys(st.amb)) if (!want.has(n)) { const s = st.amb[n]; delete st.amb[n]; s.g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.5); setTimeout(() => { try { s.src.stop(); } catch (e) { /* jau sustabdytas */ } }, 2500); }
     for (const n of want) if (!st.amb[n]) {
       const slot = { g: st.ctx.createGain(), src: null }; st.amb[n] = slot; slot.g.gain.value = 0; slot.g.connect(ambG);
       const nm = n.split('*')[0], lv = parseFloat(n.split('*')[1]) || 1;
-      load('amb_' + nm).then((b) => { if (!b || st.amb[n] !== slot) return; const s = st.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.06; s.loopEnd = Math.max(0.2, b.duration - 0.06); s.connect(slot.g); s.start(); slot.src = s; slot.g.gain.setTargetAtTime(lv, st.ctx.currentTime, 0.8); });
+      // fono faile – sveikas sekundžių skaičius ir po 0,25 s atsargos galuose (tools/fonai.py), todėl kilpa susijungia negirdimai; kaskart pradedama nuo kitos vietos
+      load('amb_' + nm).then((b) => { if (!b || st.amb[n] !== slot) return; const P = Math.max(1, Math.floor(b.duration)), s = st.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + P; s.connect(slot.g); s.start(0, 0.2 + Math.random() * P * 0.95); slot.src = s; slot.g.gain.setTargetAtTime(lv, st.ctx.currentTime, 0.8); fonai('amb_' + nm); });
     }
-    clock(st.want.amb.includes('clock'));
   }
-  function clock(on) {
-    if (!on) { if (st.clock) { clearInterval(st.clock); st.clock = null; } return; }
-    if (st.clock) return;
-    let k = 0;
-    st.clock = setInterval(() => { const b = st.buf.tick; if (!b) { load('tick'); return; } const s = st.ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = k++ % 2 ? 0.82 : 1; const g = st.ctx.createGain(); g.gain.value = 0.55; s.connect(g); g.connect(ambG); s.start(); }, 1000);
-  }
+  // atmintyje laikomi tik keli paskutiniai fonai: televizoriui per ilgą vakarą nesikaupia visų vietų garsai
+  let fonL = [];
+  function fonai(k) { fonL = fonL.filter((x) => x !== k).concat(k); while (fonL.length > 6) { const s = fonL.shift(); if (Object.keys(st.amb).some((n) => 'amb_' + n.split('*')[0] === s)) { fonL.push(s); break; } delete st.buf[s]; delete st.loading[s]; } }
   /* --- patalpa --- */
   function setRoom(k, force) {
     st.want.room = k || 'none';
@@ -187,17 +184,22 @@
     });
   }
   /* --- atsitiktiniai aplinkos garsai: retkarčiais, iš skirtingų pusių, su patalpos aidu --- */
-  let evT = null;
+  // Pirmą kartą atėjus pirmiausia pasigirsta vietos „parašas“ (sąrašo pirmasis), vėliau – bet kuris, tik ne vienas iš ką tik girdėtų.
+  // Ta pati vieta laikmačio neperkrauna: kitaip kiekvienas veiksmas vėl paleisdavo tą patį pirmąjį garsą.
+  let evT = null, evK = '', evP = [], evN = 0; const evB = {}, EVV = { ev_darbas: 4 }; // EVV – kiek yra to paties garso variantų
   function events(list) {
     st.want.ev = (list || []).slice();
-    clearTimeout(evT);
-    if (!st.want.ev.length) return;
-    let firstEv = true, prevEv = '';
+    const key = st.want.ev.slice().sort().join();
+    if (key && key === evK && evT) return;
+    clearTimeout(evT); evT = null; evK = key; evN = 0;
+    if (!key) return;
     const tick = () => {
       if (st.on && st.want.ev.length && !document.hidden) {
-        const pool = st.want.ev.filter((x) => x !== prevEv); const name = firstEv || !pool.length ? st.want.ev[0] : pool[Math.floor(Math.random() * pool.length)]; firstEv = false; prevEv = name;
-        load(name).then((b) => {
-          if (!b) return;
+        const L = st.want.ev, pool = L.filter((x) => !evP.slice(-Math.min(3, Math.floor(L.length / 2))).includes(x));
+        const name = !evB[key] || !pool.length ? L[0] : pool[Math.floor(Math.random() * pool.length)]; evB[key] = 1; evP = evP.slice(-5).concat(name);
+        let f = name; if (EVV[name]) { EVV[name + '_'] = ((EVV[name + '_'] || Math.floor(Math.random() * EVV[name])) + 1 + Math.floor(Math.random() * (EVV[name] - 1))) % EVV[name]; f = name + (EVV[name + '_'] + 1); }
+        load(f).then((b) => {
+          if (!b || evK !== key) return;
           const x = st.ctx, s = x.createBufferSource(); s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12;
           const g = x.createGain(); g.gain.value = 0.35 + Math.random() * 0.4;
           const pn = x.createStereoPanner ? x.createStereoPanner() : null;
@@ -205,9 +207,9 @@
           s.start();
         });
       }
-      evT = setTimeout(tick, 16000 + Math.random() * 30000);
+      evN++; evT = setTimeout(tick, (18000 + Math.random() * 34000) * (st.want.ev.length < 4 ? 1.8 : 1) * (1 + Math.min(evN, 8) * 0.14)); // kuo ilgiau būnama (skaitoma), tuo ramiau
     };
-    evT = setTimeout(tick, 4500 + Math.random() * 6000);
+    evT = setTimeout(tick, 5000 + Math.random() * 9000);
   }
   function applyWant() { if (rd.next) { const n = rd.next; rd.next = null; radio(n); } music(st.want.music, st.musRel); amb(st.want.amb); setRoom(st.want.room, true); if (st.want.ev) events(st.want.ev); }
   function setVol(v) {

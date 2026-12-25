@@ -39,4 +39,5 @@ npm run pdf            # spausdinami dokumentai -> out/ (reikia Playwright ir i�
 - `tools/pikseliai/` – pikseliniai originalai (scenos 688×384, portretai 442×592, žmonės, daiktų pakeitimai). `zaidimas/img/{s,z,o,pc}` iš jų padaro `python3 tools/raiska.py s|z|o|pc` (scenos 960×540, portretai 700×938). Keičiant vaizdą – keisti originalą, tada paleisti `raiska.py`.
 - Žemėlapis – visas Kaunas su vietų vaizdų kortelėmis (`vMiestas`; vaizdus ir vietas sugeneruoja `tools/miestas.py`), iš jo – miesto dalys iš arti (`vDalis`; durų vietos `dalys` faile assets.js). Senasis atlasas su lapais – `tools/dev/atlasas/`.
 - Vietos atsiranda tik sužinojus apie jas: vietos laukai `when` (sąlyga) ir `kodel` (paaiškinimas pranešime ir lentelėje).
+- Fono garsai be pasikartojančių stuksenimų: `tools/fonai.py`; patikra – `tools/dev/test/fonas.py`.
 - Testai: `tools/dev/test/zemelapis.py`, `garsai.py`, `zmones.py`, `isvyksta.py`, `robotas.py`.

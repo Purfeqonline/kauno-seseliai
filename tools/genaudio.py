@@ -12,7 +12,6 @@ SFX = {  # vardas: (trukmė s, aprašymas)
     'ev_trolley': (5, 'a Kaunas trolleybus passing on a snowy street outside, electric motor whine and overhead wire hum, tyres on slush, heard from inside a building through a window, distant'),
     'ev_bells': (6, 'distant church bells ringing over a city in winter evening, heard from far away, soft and reverberant'),
     'ev_phone': (4, 'an old office desk telephone ringing twice in a distant room down a corridor, muffled'),
-    'ev_typing': (4, 'someone typing on a keyboard in the next room, short burst, muffled through a wall'),
     'ev_radiator': (3, 'an old cast-iron radiator clanking and ticking as hot water flows, single clank, indoor'),
     'ev_cough': (2, 'a man coughing in a distant room, muffled, single short cough'),
     'ev_siren': (6, 'a distant police siren passing far away across a city at night, fading'),

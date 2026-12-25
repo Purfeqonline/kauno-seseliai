@@ -19,16 +19,16 @@
   // Garsas: vietose – aplinka, patalpos akustika, retkarčiais atsitiktiniai garsai ir tyliai atsirandanti muzika;
   // komisariate – tyli muzika su pertraukomis ir šurmulys. Ilgai skaitant dokumentus garsas nesikartoja monotoniškai.
   const EVS = {
-    hq: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_cough', 'ev_door2', 'ev_trolley', 'ev_siren', 'ev_car', 'ev_trolley2', 'ev_soboras'],
-    office: ['ev_phone', 'ev_typing', 'ev_radiator', 'ev_door2', 'ev_car', 'ev_trolley'],
+    hq: ['ev_phone', 'ev_darbas', 'ev_radiator', 'ev_cough', 'ev_door2', 'ev_trolley', 'ev_siren', 'ev_car', 'ev_trolley2', 'ev_soboras'],
+    office: ['ev_phone', 'ev_darbas', 'ev_radiator', 'ev_door2', 'ev_car', 'ev_trolley'],
     notary: ['ev_radiator', 'ev_creak', 'ev_car', 'ev_soboras', 'ev_trolley2', 'ev_busker', 'ev_pigeons'],
     flat: ['ev_radiator', 'ev_creak', 'ev_glass', 'ev_trolley', 'ev_car', 'ev_dog', 'ev_bells', 'ev_neighbors', 'ev_tv', 'ev_lift'],
     hall: ['ev_door2', 'ev_creak', 'ev_cough', 'ev_radiator'], backstage: ['ev_door2', 'ev_creak', 'ev_cough'], lobby: ['ev_glass', 'ev_door2', 'ev_trolley2', 'ev_car', 'ev_busker'], cafe: ['ev_glass', 'ev_trolley2', 'ev_car', 'ev_busker', 'ev_soboras'],
-    archive: ['ev_creak', 'ev_radiator', 'ev_door2', 'ev_typing'], basement: ['ev_drip', 'ev_creak', 'ev_radiator'],
+    archive: ['ev_creak', 'ev_radiator', 'ev_door2', 'ev_darbas'], basement: ['ev_drip', 'ev_creak', 'ev_radiator'],
     yard: ['ev_dog', 'ev_crow', 'ev_wind', 'ev_car', 'ev_siren', 'ev_soboras', 'ev_trolley2', 'ev_pigeons'], garden: ['ev_crow', 'ev_dog', 'ev_wind', 'ev_bells'], ruins: ['ev_crow', 'ev_wind', 'ev_creak', 'ev_siren', 'ev_bells'],
     lake: ['ev_ice', 'ev_crow', 'ev_wind', 'ev_gulls', 'ev_bells'], gas: ['ev_car', 'ev_wind', 'ev_siren'], dealer: ['ev_car', 'ev_wind', 'ev_dog'], rain: ['ev_car', 'ev_siren', 'ev_trolley2'],
   };
-  const evFor = (amb) => [...new Set((amb || []).flatMap((a) => EVS[a] || []))];
+  const evFor = (amb) => { const L = [...new Set((amb || []).flatMap((a) => EVS[a] || []))], i = Math.floor(Math.random() * L.length); return L.slice(i).concat(L.slice(0, i)); }; // pirmasis – atsitiktinis: telefonas nebeskamba kaskart įėjus
   let moodT = null;
   // muzika ne visą laiką: groja, nutyla, po kurio laiko grįžta (kitas kūrinys)
   function mood(pool, rel, on0) {
@@ -94,8 +94,8 @@
     scene() {
       if (!CUR) return;
       const where = (k) => { const sw = AUD.last !== k; AUD.last = k; return sw; };
-      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); if (rdHere(l)) return AUD.set(undefined, ['hq*0.35', 'clock'], 'office', { radio: 1 }); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
-      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); if (rdHere(l)) { clearTimeout(moodT); AUD.set(null, ['hq*0.35', 'clock'], 'office', { radio: 1, mood: 1 }); return; } AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw, ev: l.id === 'hq' ? undefined : ((GAME.assets || {}).ev || {})[CUR.id + '.' + l.id] }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
+      if (sub && sub.type === 'talk') { const l = sub.loc && CUR._l[sub.loc]; where(l ? 'l:' + l.id : 'hub'); if (rdHere(l)) return AUD.set(undefined, ['hq*0.35'], 'office', { radio: 1 }); return AUD.set(undefined, l ? (l.amb || []) : ['hq'], l ? l.room : 'office'); }
+      if (sub && sub.type === 'loc') { const l = CUR._l[sub.id]; const sw = where('l:' + l.id); if (rdHere(l)) { clearTimeout(moodT); AUD.set(null, ['hq*0.35'], 'office', { radio: 1, mood: 1 }); return; } AUD.set(undefined, l.amb || [], l.room || 'room', { swell: sw, ev: l.id === 'hq' ? undefined : ((GAME.assets || {}).ev || {})[CUR.id + '.' + l.id] }); if (sw) mood([l.music || 'investigate'], 0.32, false); return; }
       if (view === 'accuse') { const r = AUD.set('accuse', [], 'none', { ev: [] }); AUD.last = 'acc'; return r; }
       if (view === 'map' && !sub && (DAL()[CS.msec] || CS.msec === 'M')) { const sw = where('hub'); AUD.set(undefined, [(DAL()[CS.msec] || [0, 0, 'yard'])[2]], 'out', { swell: sw, ev: [] }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true); return; }
       const sw = where('hub'); AUD.set(undefined, ['hq'], 'office', { swell: sw }); if (sw) mood(['hub', 'hub', 'investigate'], 0.3, true);
@@ -333,7 +333,7 @@
     baigiam: ['Šiandienai užteks. Bylos niekur nepabėgs, o žmonėms reikia miego.', 'Gesinam lempą. Rytoj į viską pažiūrėsim kitom akim.', 'Gerai padirbėjom. Eikim namo, kol dar važiuoja troleibusai.'],
   };
   const sayNext = (k) => { S.say = S.say || {}; const i = (S.say[k] || 0) % SAY[k].length; S.say[k] = i + 1; return SAY[k][i]; };
-  const cozy = (img, html, cls) => { const line = html.line; AUD.set('hub', cls === 'eve' ? [] : ['clock'], 'room', { ev: [] }); AUD.last = 'cozy';
+  const cozy = (img, html, cls) => { const line = html.line; AUD.set('hub', cls === 'eve' ? [] : ['flat*0.6'], 'room', { ev: [] }); AUD.last = 'cozy';
     modal(`<div class="czbg"><img src="${ART.base || ''}img/s/${img}.webp" alt=""><i class="czlamp"></i>${cls === 'read' ? '<i class="steam s1"></i><i class="steam s2"></i>' : ''}</div><div class="czbox">${html.h}</div>`, 'cozy ' + (cls || ''));
     if (cls === 'eve') { const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; cv.className = 'wx'; cv.dataset.k = 'snow'; stage.querySelector('.modal.cozy .czbg').appendChild(cv); try { startWx(cv); } catch (e) { /* */ } }
     if (line) voice('linas', line); };
