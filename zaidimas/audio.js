@@ -168,6 +168,14 @@
     lp.frequency.setTargetAtTime(dark > 0.6 ? 5000 : 12000, st.ctx.currentTime, 0.2);
   }
   /* --- efektai --- */
+  // dalis įrašų prasideda tyla (lapas – 0,6 s, daiktas ir telefonas – daugiau nei 1 s): leidžiama nuo pirmo tikro garso, kad jis sutaptų su veiksmu
+  function tyla(b) {
+    if (b.tyla != null) return b.tyla;
+    const d = b.getChannelData(0); let p = 0, i = 0;
+    for (let k = 0; k < d.length; k += 3) p = Math.max(p, Math.abs(d[k]));
+    while (i < d.length && Math.abs(d[i]) < p * 0.12) i++;
+    return (b.tyla = p ? Math.max(0, i / b.sampleRate - 0.008) : 0);
+  }
   let etr = null, etN = 0; // automobilio radijo nuotrupa: nutyla, kai kas nors prabyla
   function eterisStop() { etN++; if (!etr) return; const { s, g } = etr; etr = null; try { g.gain.setTargetAtTime(0, st.ctx.currentTime, 0.15); s.stop(st.ctx.currentTime + 0.8); } catch (e) { /* jau baigėsi */ } }
   function sfx(name, o) {
@@ -180,7 +188,7 @@
       const g = st.ctx.createGain(); g.gain.value = (SFXV[name] || 1) * ((o && o.vol) || 1);
       s.connect(g);
       if (DRY[name]) { g.gain.value *= st.vol.sfx * nk('sfx'); g.connect(master); } else g.connect(sfxG);
-      s.start(); if (my) { etr = { s, g }; s.onended = () => { if (etr && etr.s === s) etr = null; }; }
+      s.start(0, my ? 0 : tyla(b)); if (my) { etr = { s, g }; s.onended = () => { if (etr && etr.s === s) etr = null; }; }
     });
   }
   /* --- atsitiktiniai aplinkos garsai: retkarčiais, iš skirtingų pusių, su patalpos aidu --- */
