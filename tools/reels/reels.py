@@ -51,8 +51,8 @@ def metai():
     return dict(id='metai', img=dict(desk=S + 'c0_desk.webp', admin=S + 'c1_admin.webp', trol=S + 'tr_day.webp', stalas='stalas.png'), items=it, t=t, beat=b), end, M
 def kaunas():
     m = snd(RAW + 'radio1.mp3', 8, 50); b, p = beat(m, 110, 126)
-    it = [dict(img='lm_soboras', cam=dict(cx=175), tx=['Soboras'], size=104), dict(img='lm_prisikelimo', cam=dict(cx=205), tx=['Prisikėlimo bažnyčia'], size=72), dict(img='lm_karo', cam=dict(cx=258, dx=5), y=640, tx=['Karo muziejus'], size=92), dict(img='lm_romuva', cam=dict(cx=188), tx=['„Romuva“'], size=104), dict(img='lm_hale', cam=dict(cx=96, dx=4), y=560, tx=['Sporto halė'], size=96), dict(img='lm_pazaislis', cam=dict(cx=196, dx=3), tx=['Pažaislis'], size=104)]
-    t = [0, 4 * b]; [t.append(t[-1] + 5 * b) for _ in it]; end = t[-1] + 5 * b; M = Mix(end); G = 3 * b
+    it = [dict(img='lm_soboras', cam=dict(cx=175), tx=['Soboras'], size=104), dict(img='lm_prisikelimo', cam=dict(cx=205), tx=['Prisikėlimo bažnyčia'], size=72, y=1180, po=['1994 m. – apleista', 'radijo gamykla'], ilgiau=2), dict(img='lm_karo', cam=dict(cx=258, dx=5), y=640, tx=['Karo muziejus'], size=92), dict(img='lm_romuva', cam=dict(cx=188), tx=['„Romuva“'], size=104), dict(img='lm_hale', cam=dict(cx=96, dx=4), y=560, tx=['Sporto halė'], size=96), dict(img='lm_pazaislis', cam=dict(cx=196, dx=3), tx=['Pažaislis'], size=104)]
+    t = [0, 4 * b]; [t.append(t[-1] + (5 + o.get('ilgiau', 0)) * b) for o in it]; end = t[-1] + 5 * b; M = Mix(end); G = 3 * b
     for i, x in enumerate(t[1:-1]):
         M.add(snd('stamp'), x + G - .02, .9)
         for q in range(3): M.add(snd('tick'), x + q * b, .9)
@@ -202,6 +202,7 @@ def dabar():  # 15 – „Tada ir dabar“
     for i, (n, cx, k, w) in enumerate(P3): L += [(H, dict(img=n if i else 'karo', cx=cx if i else 274, cy=96 if i else 108, z0=1.06 if i else 1.18, z=.03, snow=60, hit=1)), (H, dict(slot=k, what=[w, 'ta pati vieta, tas pats kampas'], hit=1))]
     L += [(5 * b, dict(k='liutas', ss=.2, z=.03, hit=1))]; s, a, end, img = mont('dabar', L, dict(karo='../dev/lm2/karo_1.png', **{x[0]: S + x[0] + '.webp' for x in P3[1:]})); M = Mix(end); [M.add(snd('shutter' if i % 2 else 'stamp'), x, .9) for i, x in enumerate(a)]; M.music(m[int(p * SR):], 0, .55); tx = [dict(a=0, b=a[1], tx=['Atkūriau 1994-ųjų', 'Kauną'], y=330, size=84, rot=-1.5, now=1), dict(a=0, b=a[1], tx=['Sutampa?'], y=620, size=116, rot=1, red=1, now=1)]
     for i in range(3): tx += ([dict(a=a[2 * i], b=a[2 * i + 1], tx=['1994'], y=1420, size=140, rot=-1.5)] if i else []) + [dict(a=a[2 * i + 1], b=a[2 * i + 2], tx=['Dabar'], y=400, size=130, rot=1.5, red=1)]
+    tx += [dict(a=a[4] + .3, b=a[5], tx=['apleista radijo gamykla'], y=1235, size=62, rot=1, red=1)]
     tx += [dict(a=a[6], b=end, tx=['Kurią vietą', 'atkurti kitą?'], y=360, size=92, rot=-1.5, red=1)]; return pack('dabar', s, a, end, img, tx, M, br=a[6] + .8, bry=1540)
 VARDAI = dict(treileris='0_Treileris', liudytojai='1_Kuriuo_netiki', metai='2_Ar_atsimeni_1994', radijas='3_1994_radijas', kaunas='4_Kiek_Kauno_vietu', popierius='6_Kiek_popieriaus', filmas='7_Vietoj_filmo', kartu='8_Rasom_vienu_metu', klausimas='9_Paskutinis_klausimas', suzaistum='10_Ar_suzaistum', ziema='11_Kauno_ziema', batai='12_Jis_meluoja', masina='13_Kuris_kaimynas', langas='14_Langas', dabar='15_Tada_ir_dabar')
 def render(name, foto):
