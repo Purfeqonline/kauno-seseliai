@@ -34,7 +34,7 @@ def M_(c, th):  # vaizdo → ekrano matrica
 def portalas(o, j, m, src, t, al=1., r=0.):  # j vietos objekte nupiešia vietą j + 1; r – kokią ekrano dalį jau užima
     h, w = o.shape[:2]; tx, ty, tw, R = objektas(j); nx, ny, nw = vaizdas(j + 1); tp, ex = V[j][4], V[j][5]; e = 1 - ss(.36, .94, r); kk = nw / tw; A = np.float64([[kk, 0, nx - tx * kk], [0, kk, ny - ty * kk]]); sc = np.hypot(m[0, 0], m[1, 0]) / kk; c = Q[j].mean(0); q = c + (Q[j] - c) * (1 + .55 * ss(.62, 1, r)) * (1.22 if tp == AKIS else 1); q2 = cv2.perspectiveTransform(q[None], m)[0]; qw = (np.hypot(*(q2[1] - q2[0])) + np.hypot(*(q2[2] - q2[3]))) / 2; qh = (np.hypot(*(q2[3] - q2[0])) + np.hypot(*(q2[2] - q2[1]))) / 2; mn = min(qw, qh)
     if mn < 3: return o
-    F = float(np.clip(mn * (.10 if tp in (STIKLAS, VEIDRODIS) else .07), 1.5, 150)); mk = None
+    F = float(np.clip(mn * {STIKLAS: .10, VEIDRODIS: .10, LESIS: .11, AKIS: .17}.get(tp, .08), 1.5, 150)); mk = None
     if tp == FIGURA: b = int(np.clip(mn * .10, 2, 90)) | 1; mk = cv2.warpAffine(SILM, m[:2], (w, h), flags=cv2.INTER_LINEAR); mk = cv2.blur(cv2.blur(cv2.erode(mk, np.ones((3, 3), np.uint8)), (b, b)), (b, b)); mk = np.ascontiguousarray(np.uint8(255 * np.clip(mk / 255. + ss(.62, .97, r), 0, 1)))
     if sc < .55: z = max(.02, sc * 1.5); src = cv2.resize(src, None, fx=z, fy=z, interpolation=cv2.INTER_AREA); A = A * z; sc /= z
     src = np.ascontiguousarray(src); iM = np.linalg.inv(m)[:2]; iQ = cv2.getPerspectiveTransform(np.float32(q2), np.float32([(0, 0), (1, 0), (1, 1), (0, 1)])); iQ = np.linalg.inv(cv2.getPerspectiveTransform(np.float32([(0, 0), (1, 0), (1, 1), (0, 1)]), np.float32(q2))) if not np.isfinite(iQ).all() else iQ
