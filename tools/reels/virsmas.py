@@ -29,12 +29,13 @@ def banga(foto, P, ilgis, T1, TR, org, vardas, atgal=False, po=None):  # foto(t)
 kd = lambda n, i: cv2.imread(f'{T}{n}/{int(np.clip(i, 1, len(os.listdir(T + n)))):04d}.jpg')
 if __name__ == '__main__':
     w = sys.argv[1:] or ['kruva', 'pultelis', 'stalas']
+    for k in ('miestas', 'audra', 'puga', 'vokas1'):  # judantys kadrai („Kling“) → 30 k/s
+        if k in w: d = T + 'k_' + k; subprocess.run(['rm', '-rf', d]); os.makedirs(d); subprocess.run(['ffmpeg', '-v', 'error', '-i', f'/home/claude/reels/kling/{k}.mp4', '-vf', 'fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:.5', '-q:v', '2', d + '/%04d.jpg'], check=True); print(k, len(os.listdir(d)))
     if 'kruva' in w: banga(lambda t: np.clip(kam(kd('vokai', 690 + t * 60), 540, 850, 800).astype(np.float32) * 1.35, 0, 255), px('kr_st.png'), 3.6, .95, 1.1, (540, 300), 'kruva')
-    if 'pultelis' in w:
-        P = px('pu_st.png', .72, .95); f0 = cv2.resize(kd('pultelis', 300), (W, H)).astype(np.float32); q = np.int32([[2, 332], [1072, 332], [1060, 936], [20, 936]]); m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, q, 255); m = (m > 0)[..., None]
-        def P_(t): s = cv2.resize(kd('pultelis', 225 + t * 30), (W, H)).astype(np.float32); return np.where(m, s, P)
-        def po(x, t):  # mygtukas nuspaudžiamas: ranka trumpai krusteli, ekranas blyksteli
-            if 2.72 <= t < 2.86: x = cv2.warpAffine(x, np.float32([[1.02, 0, -10], [0, 1.02, -26]]), (W, H), flags=cv2.INTER_NEAREST); x = np.where(m, np.clip(x * 1.5 + 25, 0, 255), x)
+    if 'pultelis' in w:  # ekrane – „Ar pasiruošę kaltinti?“ (tikri.py kaltinimas); mygtuką spaudžia jau pikselinė ranka
+        P = px('pu_st.png', .72, .95); q = np.int32([(3, 336), (1071, 337), (1057, 929), (17, 925)]); m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, q, 255); m = (m > 0)[..., None]; k_ = lambda t: kd('kaltinimas', 125 + t * 28)
+        def po(x, t):
+            if 3.90 <= t < 4.02: x = cv2.warpAffine(x.astype(np.float32), np.float32([[1.02, 0, -10], [0, 1.02, -26]]), (W, H), flags=cv2.INTER_NEAREST); x = np.where(m, np.clip(x * 1.7 + 30, 0, 255), x)
             return x
-        banga(lambda t: cv2.resize(kd('pultelis', 225 + t * 30), (W, H)), P_, 3.0, .75, 1.15, (900, 1240), 'pultelis', po=po)
+        banga(k_, lambda t: np.where(m, k_(t).astype(np.float32), P), 4.1, .85, 1.15, (900, 1240), 'pultelis', po=po)
     if 'stalas' in w: banga(lambda t: cv2.resize(kd('daug2', 62 + max(0, t - 1.9) * 24), (W, H)), px('st_st.png'), 3.4, .85, 1.0, (560, 1080), 'stalas', atgal=True)

@@ -15259,5 +15259,231 @@
   "model": "google:4@3",
   "cost": 0.06951,
   "t": 1798228450.5516126
+ },
+ {
+  "file": "raw/rl_nerti.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "e1a9a3a8-d945-4f94-b385-bca28080bcf2"
+ },
+ {
+  "file": "raw/rl_svyst.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "d87e8138-90a1-489b-ba59-162a0a4a5154"
+ },
+ {
+  "file": "raw/rl_pliaukst.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "22a2678b-b80d-4154-aad4-4779340b2eba"
+ },
+ {
+  "file": "raw/rl_smugis.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.03,
+  "uuid": "29c5e540-9b45-41b0-8765-a0b836c92677"
+ },
+ {
+  "file": "raw/rl_kyla.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.04,
+  "uuid": "db6416ed-d0cf-417e-b410-15cacd109f50"
+ },
+ {
+  "file": "raw/rl_vokusuva.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "6fef603c-78ac-4e12-bec7-031e66b7491e"
+ },
+ {
+  "file": "raw/rl_tel_zemyn.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "9336fcc7-31af-411b-a6d7-c241657b00eb"
+ },
+ {
+  "file": "raw/rl_tel_aukstyn.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "ed2d4fc4-4913-48b8-93e9-8e76339fc779"
+ },
+ {
+  "file": "raw/rl_pultelis.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "04ce4ccd-e4ee-42c5-9f05-4cc5691ab884"
+ },
+ {
+  "file": "raw/rl_uzraktas.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "10fe425c-cff6-4a39-be21-b1479b62129a"
+ },
+ {
+  "file": "raw/rl_tv.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "ec4df757-7a92-47b3-b0c7-daa9e9116498"
+ },
+ {
+  "file": "raw/rl_aplankas.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "57029c95-ae2b-431f-ab21-e1089119fb25"
+ },
+ {
+  "file": "raw/rl_miestas.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "0e3d8481-81cf-4d10-9bac-dcd763b1eb60"
+ },
+ {
+  "file": "raw/rl_masina.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "03d5fb58-7653-4047-a169-bccb6dbd1bc9"
+ },
+ {
+  "file": "raw/rl_plesia.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.02,
+  "uuid": "35498cbc-d8b7-4ca3-98aa-b6e968f04e82"
+ },
+ {
+  "file": "raw/rl_audra.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.05,
+  "uuid": "962d6131-f709-4665-9770-0e094ce33606"
+ },
+ {
+  "out": "rasa_a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798230210.8591738
+ },
+ {
+  "out": "tomas_a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798230211.112865
+ },
+ {
+  "out": "erna_a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798230211.4778707
+ },
+ {
+  "out": "paulius_a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798230220.439963
+ },
+ {
+  "out": "minde_a.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798230222.947054
+ },
+ {
+  "file": "raw/rl_zoom.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "2b898de5-a6db-425e-90b2-740561de0b06"
+ },
+ {
+  "file": "raw/rl_dziazas.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "15fdbb51-b626-4eb5-9991-d33e9a774b6a"
+ },
+ {
+  "file": "raw/rl_noir1.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "482c6d4a-c0a9-4364-b4ac-69ab582bfa8b"
+ },
+ {
+  "file": "raw/rl_noir2.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "bcbc84a8-0bfc-4a59-8feb-ebb9738e40c5"
+ },
+ {
+  "file": "kling/audra.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "61d35dea-4367-4bad-9112-43fe542c9c8c",
+  "t": 1798230398.409344
+ },
+ {
+  "file": "kling/vokas1.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "484b6ca1-798d-4098-a336-44e2abba86e4",
+  "t": 1798230398.5322669
+ },
+ {
+  "file": "kling/puga.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "d50a2919-bd77-41dc-85fa-3506d7137df3",
+  "t": 1798230406.7706063
+ },
+ {
+  "file": "kling/miestas.mp4",
+  "model": "klingai:kling-video@3-standard",
+  "cost": 0.42,
+  "uuid": "b76c0899-5d8e-4ef3-8db6-a7b0c692bb78",
+  "t": 1798230414.8411524
+ },
+ {
+  "file": "raw/rb_suzaistum.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.0055,
+  "uuid": "fb8cae60-6b21-4a1d-83c2-9f74c35cdd54"
+ },
+ {
+  "file": "raw/rb_klausimas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005863,
+  "uuid": "aca8b1d6-8476-4fb5-b74a-1d970dbec3ad"
+ },
+ {
+  "file": "raw/rb_popierius.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005839,
+  "uuid": "c5922ca1-1b92-4288-a21c-5cc4a3daf9c2"
+ },
+ {
+  "file": "raw/rb_pov.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006224,
+  "uuid": "46f3e57f-1230-4848-aa20-eb3ce4e4cf27"
+ },
+ {
+  "file": "raw/rl_fotik.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "d973abc4-d6f4-4296-96d4-0291e49818bf"
+ },
+ {
+  "file": "raw/rl_lapas.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "dfbe5029-0d90-4822-9270-be6e41dfdcee"
+ },
+ {
+  "file": "raw/rl_blykste.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "bb4c3525-a934-4b41-be31-bab528b48df9"
+ },
+ {
+  "file": "raw/rl_jungiklis.wav",
+  "model": "mirelo:1@1",
+  "cost": 0.01,
+  "uuid": "5cc6822c-9fc7-4158-931f-32e76271e93b"
  }
 ]

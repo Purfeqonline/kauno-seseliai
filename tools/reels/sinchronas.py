@@ -1,0 +1,8 @@
+"""Garso ir vaizdo sutapimo patikra: python3 tools/reels/sinchronas.py <mp4>. Randa staigius vaizdo pokyčius ir garso smūgius, parodo, kas nesutampa (> 70 ms)."""
+import sys, subprocess, numpy as np
+def patikra(f, tyliai=False):
+    v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', 'scale=54:96,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout, np.uint8).reshape(-1, 96, 54).astype(np.float32); d = np.abs(np.diff(v, axis=0)).mean((1, 2)); d = np.r_[0, d]; med = np.array([np.median(d[max(0, i - 8):i + 9]) for i in range(len(d))]); V = [i / 30 for i in range(1, len(d) - 1) if d[i] > 9 and d[i] > 3 * med[i] and d[i] == d[max(0, i - 4):i + 5].max()]
+    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', '24000', '-'], capture_output=True).stdout, np.float32); h = 240; F = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(np.pad(a, (256, 256)), 512)[::h] * np.hanning(512), axis=1)); L = np.log1p(F * 4); o = np.r_[0, np.maximum(0, np.diff(L, axis=0)).sum(1)]; th = np.array([np.percentile(o[max(0, i - 100):i + 100], 88) for i in range(len(o))]); A = [i / 100 for i in range(3, len(o) - 3) if o[i] > th[i] and o[i] == o[max(0, i - 6):i + 7].max()]
+    A = np.array(A); r = [(x, float(A[np.abs(A - x).argmin()] - x)) for x in V]; blogi = [(round(x, 2), round(q * 1000)) for x, q in r if abs(q) > .07]
+    print(f.split('/')[-1], 'staigūs vaizdo pokyčiai', len(V), '· su garsu', len(V) - len(blogi), '· be garso', blogi); return V, A
+if __name__ == '__main__': [patikra(f) for f in sys.argv[1:]]
