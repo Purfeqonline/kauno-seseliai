@@ -15532,5 +15532,244 @@
   "cost": 0.315,
   "uuid": "f7402263-61a8-4606-a288-d49d76ef3544",
   "t": 1798234348.2732623
+ },
+ {
+  "out": "ping.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374188.557971
+ },
+ {
+  "out": "rek2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374189.587674
+ },
+ {
+  "out": "m_foto.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374189.8385134
+ },
+ {
+  "out": "rek3.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374190.356365
+ },
+ {
+  "out": "m_tv.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374200.231884
+ },
+ {
+  "out": "m_langas.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374200.4867086
+ },
+ {
+  "out": "m_kavine.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374200.5443926
+ },
+ {
+  "out": "stalas_d.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374201.8678892
+ },
+ {
+  "out": "i_funi.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374210.7850747
+ },
+ {
+  "out": "i_azuol.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374211.393247
+ },
+ {
+  "out": "i_santaka.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374211.5517297
+ },
+ {
+  "out": "gatve2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374212.0251265
+ },
+ {
+  "out": "stalas2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374291.2796743
+ },
+ {
+  "out": "virtuve.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374291.7354052
+ },
+ {
+  "file": "raw/dv_tv.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002652,
+  "uuid": "74b6b038-84f8-45f9-ad6d-a47e111acf10"
+ },
+ {
+  "file": "raw/dv_kavine.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003703,
+  "uuid": "4a55699f-f232-4666-bb4f-01b7ab2feaf2"
+ },
+ {
+  "file": "raw/dv_stalas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.002963,
+  "uuid": "aa16849f-6e13-4710-8129-80756ee55432"
+ },
+ {
+  "file": "raw/dv_langas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004141,
+  "uuid": "6240af34-da45-40a7-b4f9-942e3a144824"
+ },
+ {
+  "file": "raw/dv_foto.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005614,
+  "uuid": "a3cc0246-0b83-4e60-afd8-f889c125b0b2"
+ },
+ {
+  "out": "virtuve2.png",
+  "model": "google:4@3",
+  "cost": 0.06923,
+  "t": 1798374302.552187
+ },
+ {
+  "file": "raw/dv_gatve.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003143,
+  "uuid": "0f4d64ba-e619-4234-8ee4-0db618b29db0"
+ },
+ {
+  "file": "raw/dv_virtuve.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.003377,
+  "uuid": "8bc8f96e-1492-4021-942d-ac25b0a03818"
+ },
+ {
+  "file": "raw/dv_b1.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.004771,
+  "uuid": "1d6ebf23-3f30-4894-acd7-eca113c873f3"
+ },
+ {
+  "file": "raw/dv_b2.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006089,
+  "uuid": "b7326047-610f-4939-b25f-79dab729a840"
+ },
+ {
+  "file": "raw/dv_b3.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.006013,
+  "uuid": "c3ab45f0-15e6-4864-bfad-95798c5ecb72"
+ },
+ {
+  "file": "raw/dv_b4.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005167,
+  "uuid": "63b93103-1fe5-4226-aeff-52d4a9880b2f"
+ },
+ {
+  "file": "raw/dv_rasa.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001619,
+  "uuid": "5fd04544-310e-41bf-8051-fe782d361dff"
+ },
+ {
+  "file": "raw/dv_mama.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001506,
+  "uuid": "bfa6461c-40bd-49ba-a72b-9aa66b02f160"
+ },
+ {
+  "file": "raw/dv_minde.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001649,
+  "uuid": "7fb4c2d0-d874-4fc8-b73f-917830488bec"
+ },
+ {
+  "file": "raw/dv_kl.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005206,
+  "uuid": "a5f0780c-bf10-43fc-b0c3-98e6c6c9ee89"
+ },
+ {
+  "file": "raw/dv_tomas.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001141,
+  "uuid": "040f84f8-a9fa-4b50-885e-aa45842f9d30"
+ },
+ {
+  "file": "raw/dv_erna.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.005176,
+  "uuid": "a1aff53c-844f-46fc-8e59-d6e410a184e1"
+ },
+ {
+  "file": "raw/dv_paulius.mp3",
+  "model": "google:gemini@3.8-flash-tts",
+  "cost": 0.001216,
+  "uuid": "a8a09936-2dcc-468d-bc4c-070b07f9566e"
+ },
+ {
+  "file": "kalba/p_tomas.mp4",
+  "model": "prunaai:p-video@2-pro-avatar",
+  "cost": 0.1575,
+  "uuid": "bdaf145c-e10a-4d85-bd82-d7ecf00e3c00",
+  "t": 1798374475.1463606
+ },
+ {
+  "file": "kalba/p_rasa.mp4",
+  "model": "prunaai:p-video@2-pro-avatar",
+  "cost": 0.2,
+  "uuid": "0c2172be-5a91-4f90-9c43-8b38df3f5f17",
+  "t": 1798374482.3301985
+ },
+ {
+  "file": "kalba/p_erna.mp4",
+  "model": "prunaai:p-video@2-pro-avatar",
+  "cost": 0.8,
+  "uuid": "28f9817c-310e-4e10-a11b-6506c03d92fc",
+  "t": 1798374576.9691963
+ },
+ {
+  "file": "kalba/p_minde.mp4",
+  "model": "prunaai:p-video@2-pro-avatar",
+  "cost": 0.2175,
+  "uuid": "41bb344c-4d58-4e08-b988-98f31300a6a8",
+  "t": 1798374616.7392287
+ },
+ {
+  "file": "raw/dv_ratas.mp3",
+  "model": "minimax:music@2.6",
+  "cost": 0.15,
+  "uuid": "d0a3a8c5-c53b-4ab2-b1c6-a78499125bf5"
+ },
+ {
+  "file": "kalba/p_paulius.mp4",
+  "model": "prunaai:p-video@2-pro-avatar",
+  "cost": 0.1925,
+  "uuid": "9fec1291-e6b6-4736-b90e-df746f1a4371",
+  "t": 1798374880.2822511
  }
 ]
