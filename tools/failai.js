@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const vkey = (s) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); };
 module.exports = function (OUT, GAME) {
   const all = []; const walk = (d) => { for (const f of fs.readdirSync(path.join(OUT, d))) { const p = d ? d + '/' + f : f; if (fs.statSync(path.join(OUT, p)).isDirectory()) walk(p); else all.push(p); } }; walk('');
-  const skip = (p) => /^(telefonas|m)\//.test(p) || ['robots.txt', 'sw.js', 'manifest.webmanifest', 'failai.json'].includes(p) || p.startsWith('img/app/');
+  const skip = (p) => /^(telefonas|m|nm)\//.test(p) || ['robots.txt', 'sw.js', 'manifest.webmanifest', 'failai.json'].includes(p) || p.startsWith('img/app/');
   const size = {}, hash = {}; for (const p of all) { const b = fs.readFileSync(path.join(OUT, p)); size[p] = b.length; hash[p] = crypto.createHash('md5').update(b).digest('hex').slice(0, 6); }
   const strs = (o, S) => { if (typeof o === 'string') S.add(o); else if (o && typeof o === 'object') Object.values(o).forEach((x) => strs(x, S)); return S; };
   const own = {}; // failas → bylų aibė
