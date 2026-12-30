@@ -78,7 +78,7 @@ noscript input,noscript button{font:inherit;font-size:3vmin;padding:1vmin}
     try {
       const r = await fetch("/api/pin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin }), credentials: "same-origin" });
       if (r.ok) { location.reload(); return; }
-      g.textContent = r.status === 503 ? "PIN dar nenustatytas." : "Neteisingas kodas.";
+      g.textContent = r.status === 503 ? "PIN dar nenustatytas." : r.status === 429 ? "Per daug bandymų. Palaukite 15 minučių." : "Neteisingas kodas.";
     } catch (e) { g.textContent = "Nepavyko prisijungti. Bandykite dar kartą."; }
     pin = ""; draw(); busy = false;
     m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake");

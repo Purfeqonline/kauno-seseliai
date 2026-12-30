@@ -20,6 +20,14 @@ async function cmd(args: (string | number)[]): Promise<unknown> {
 }
 
 export const hset = (key: string, field: string, value: string) => cmd(["HSET", key, field, value]);
+/** Skaitiklis, kuris pats išsitrina po `sec` sekundžių. Grąžina naują reikšmę (atominis – lygiagretūs bandymai jo neapeina). */
+export async function count(key: string, sec: number): Promise<number> {
+  const n = Number(await cmd(["INCR", key]));
+  if (n === 1) await cmd(["EXPIRE", key, sec]);
+  return n;
+}
+export const del = (key: string) => cmd(["DEL", key]);
+export const decr = (key: string) => cmd(["DECR", key]);
 export const hdel = (key: string, field: string) => cmd(["HDEL", key, field]);
 export async function hgetall(key: string): Promise<Record<string, string>> {
   const a = ((await cmd(["HGETALL", key])) as string[]) ?? [];

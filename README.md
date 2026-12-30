@@ -16,7 +16,7 @@ Be `GAME_PIN` svetainė lieka visiškai užrakinta.
 
 `proxy.ts` tikrina kiekvieną užklausą serveryje: be teisingo PIN slapuko neatiduodamas joks failas
 (nei puslapis, nei paveikslėliai, nei bylų duomenys) – tik PIN įvedimo langas. Neteisingas bandymas
-pristabdomas 1,2 s. Slapukas galioja metus, todėl televizoriuje PIN reikia įvesti kartą.
+pristabdomas 1,2 s; riba – 8 bandymai iš vieno adreso per 15 min. ir 80 iš viso per valandą (`lib/riba.ts`). Slapukas galioja metus, todėl televizoriuje PIN reikia įvesti kartą.
 
 ## Kūrimas
 

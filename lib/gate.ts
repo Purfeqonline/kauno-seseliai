@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Slapukas, kurį gauna įrenginys, įvedęs teisingą PIN. */
 export const COOKIE = "ks_raktas";
@@ -10,11 +10,15 @@ export function configuredPin(): string | null {
   return pin && /^\d{4,12}$/.test(pin) ? pin : null;
 }
 
-/** Slapuko reikšmė gaunama iš PIN – pakeitus PIN, visi įrenginiai turės jį įvesti iš naujo. */
+/**
+ * Slapto rakto dalis, kurios nėra repozitorijoje. Be jos slapuką būtų galima atspėti perrenkant PIN kodus
+ * (formulė vieša), apeinant PIN bandymų ribą. Atskiro nustatymo nereikia: jei GAME_SECRET nėra, imamas saugyklos raktas.
+ */
+const secret = () => process.env.GAME_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+
+/** Slapuko reikšmė gaunama iš PIN ir slapto rakto – pakeitus bet kurį, visi įrenginiai turės PIN įvesti iš naujo. */
 export function tokenFor(pin: string): string {
-  return createHash("sha256")
-    .update(`kauno-seseliai|${pin}|${process.env.GAME_SECRET ?? ""}`)
-    .digest("base64url");
+  return createHmac("sha256", `kauno-seseliai|${secret()}`).update(pin).digest("base64url");
 }
 
 export function same(a: string, b: string): boolean {
