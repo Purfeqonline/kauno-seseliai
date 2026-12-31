@@ -138,12 +138,12 @@ function wall() {
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, app = $('app'), LS = 'mandarinai-telefonas';
-  var q = new URLSearchParams(location.search), me = null, V = null, sent = {}, busy = false, tm = 0, fails = 0, wl = null, deferred = null;
+  var q = new URLSearchParams(location.search), me = null, V = null, sent = {}, busy = 0, req = 0, seenAt = Date.now(), lock = 0, tm = 0, fails = 0, wl = null, deferred = null;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function store(o) { try { if (o) localStorage.setItem(LS, JSON.stringify(o)); else localStorage.removeItem(LS); } catch (e) { /* be atminties */ } }
   function read() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
   function api(path, o) {
-    var c = 'AbortController' in window ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
+    var c = 'AbortController' in window ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 5000);
     return fetch('/api/nm/tel' + path, { method: o ? 'POST' : 'GET', headers: o ? { 'content-type': 'application/json' } : {}, body: o ? JSON.stringify(o) : undefined, cache: 'no-store', signal: c ? c.signal : undefined })
       .then(function (r) { clearTimeout(t); return r.json().catch(function () { return {}; }).then(function (d) { return { st: r.status, d: d }; }); }, function () { clearTimeout(t); return { st: 0, d: {} }; });
   }
@@ -184,20 +184,21 @@ function wall() {
   /* ---------- žaidimas ---------- */
   function play() { V = null; app.innerHTML = '<main><h2 style="text-align:center">Prisijungta!</h2><p style="text-align:center;margin-top:10px">Laukiam televizoriaus…</p></main>'; awake(); poll(); }
   function poll() {
-    clearTimeout(tm); if (!me || document.hidden) return; if (busy) { tm = setTimeout(poll, 200); return; } busy = true; var mine = me.t;
+    clearTimeout(tm); if (!me || document.hidden) return; if (busy && Date.now() - busy < 5000) { tm = setTimeout(poll, 150); return; } busy = Date.now(); var mine = me.t, rq = ++req;
     api('?k=' + me.k + '&i=' + me.i + '&t=' + me.t).then(function (r) {
-      busy = false; if (!me || me.t !== mine) return;
+      if (rq !== req) return; busy = 0; if (!me || me.t !== mine) return;
       if (r.st === 403) { var k = me.k; me = null; store(null); return who(k, 'Ši vieta buvo atlaisvinta. Pasirink iš naujo.'); }
       if (r.st === 200) { fails = 0; if (r.d.p && (!V || r.d.p.v !== V.v)) draw(r.d.p); } else fails++;
       var o = $('off'); if (o) o.style.display = fails > 2 ? 'block' : 'none';
-      var old = V && Date.now() - V.v / 10 > 25 * 60000; // televizorius seniai tyli – taupom
-      tm = setTimeout(poll, fails ? Math.min(6000, 1000 * fails) : (old ? 8000 : (V && V.type !== 'wait' ? 1400 : 850)));
+      var old = Date.now() - seenAt > 40 * 60000; // televizorius seniai tyli – taupom
+      tm = setTimeout(poll, fails ? Math.min(6000, 1000 * fails) : (old ? 5000 : (V && V.fast ? 320 : (V && V.type !== 'wait' ? 1200 : 850))));
     });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { awake(); poll(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { awake(); busy = 0; req++; seenAt = Date.now(); poll(); } else hush(); });
   window.addEventListener('pagehide', function () { clearTimeout(tm); }); window.addEventListener('pageshow', function () { if (me) poll(); });
 
-  function send(kind, qn, v, el) {
+  function send(kind, qn, v) {
+    if (kind === 'ans' && Date.now() < lock) return; if (V && V.type === 'bomb') { ticking(false); snd([[300, 0, .25, 'sine', 1300]]); }
     [].forEach.call(app.querySelectorAll('button'), function (x) { x.disabled = true; });
     (function go(n) {
       api('', { a: kind, k: me.k, i: me.i, t: me.t, q: qn, v: v }).then(function (r) {
@@ -206,7 +207,8 @@ function wall() {
     })(0);
   }
   function draw(p) {
-    var was = V; V = p;
+    var was = V; V = p; seenAt = Date.now(); if (!was || was.q !== p.q || was.type !== p.type) lock = Date.now() + 450; // dvigubas bakstelėjimas neatsako į kitą klausimą
+    ticking(p.type === 'bomb'); if (p.type === 'boom') snd([[90, 0, 1.1, 'sawtooth', 24], [60, .05, 1.3, 'square', 20]]); else if (p.q && (!was || was.q !== p.q) && p.type !== 'bomb') snd([[660, 0, .12, 'triangle'], [880, .1, .2, 'triangle']]);
     if (p.type === 'mid') return midnight(p); if (MT) stopMid();
     if (p.q && (!was || was.q !== p.q)) buzz(p.type === 'bomb' ? [200, 80, 200] : 40); if (p.type === 'boom') buzz([500, 100, 500]);
     var open = $('ms') && $('ms').open; render(); if (open && $('ms')) $('ms').open = true;
@@ -228,13 +230,14 @@ function wall() {
     else if (p.type === 'yn') h += '<div class="g"><button data-v="0">' + esc(p.o[0]) + '</button><button data-v="1">' + esc(p.o[1]) + '</button></div>';
     else if (p.type === 'ok') h += '<button class="b r" data-v="1">' + esc(p.o[0]) + '</button>';
     else if (p.type === 'num') h += '<div class="g k">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (x) { return '<button data-v="' + x + '">' + (x === 10 ? '10+' : x) + '</button>'; }).join('') + '</div>';
-    if (p.mis) h += '<details class="mis" id="ms"><summary>Slapta misija <span>+3</span></summary><p>' + esc(p.mis.t) + '</p><p>Auka: <b>' + esc(p.mis.a) + '</b></p>' + (p.mis.st ? '<p><b>Po raundo stalas nuspręs, ar tikrai pavyko.</b></p>' : '<button class="b o" id="md">Padaryta!</button><button class="b l" id="mk">Duok kitą misiją</button>') + '</details>';
-    if (p.type === 'wait' && !p.sec) h += how();
+    if (p.mis) h += '<details class="mis" id="ms"><summary>Slapta misija <span>už mandariną</span></summary><p>' + esc(p.mis.t) + '</p><p>Auka: <b>' + esc(p.mis.a) + '</b></p>' + (p.mis.st ? '<p><b>Po raundo stalas nuspręs, ar tikrai pavyko.</b></p>' : '<button class="b o" id="md">Padaryta!</button><button class="b l" id="mk">Duok kitą misiją</button>') + '</details>';
+    if (p.type === 'wait' && !p.sec) h += how() + '<button class="b l" id="gs" style="margin-top:14px">Telefono garsas: ' + (mute ? 'išjungtas' : 'įjungtas') + '</button>';
     app.innerHTML = h + '</main>'; app.scrollTop = 0;
     on(app, '[data-v]', function (e) { var v = +e.getAttribute('data-v'); if (p.type === 'names' && p.ns && v === p.c) { var t = app.querySelector('.c .s'); if (t) t.textContent = 'Savęs pasirinkti negali. Rinkis kitą žmogų.'; buzz(80); return; } send('ans', p.q, v); });
     if ($('ch')) $('ch').addEventListener('click', function () { delete sent[p.q]; render(); });
     if ($('md')) $('md').addEventListener('click', function () { send('mis', p.mis.q, 1); });
     if ($('mk')) $('mk').addEventListener('click', function () { send('mis', p.mis.q, 2); });
+    if ($('gs')) $('gs').addEventListener('click', function () { mute = !mute; try { localStorage.setItem('mandarinai-tyla', mute ? '1' : ''); } catch (e) { /* */ } if (!mute) snd([[660, 0, .12, 'triangle'], [880, .1, .2, 'triangle']]); render(); });
     var ib = $('ib'); if (ib) ib.addEventListener('click', function () { if (deferred) { deferred.prompt(); deferred = null; render(); } });
     var s = $('sc'); if (s) { ['pointerdown'].forEach(function (x) { s.addEventListener(x, function (e) { e.preventDefault(); s.className = 'sec on'; }); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (x) { s.addEventListener(x, function () { s.className = 'sec'; }); }); }
   }
@@ -267,6 +270,17 @@ function wall() {
     var c = $('cf'); if (!c) { B = []; return; } var w = c.width = c.clientWidth, h = c.height = c.clientHeight, x = c.getContext('2d');
     B = B.filter(function (p) { p[0] += p[2]; p[1] += p[3]; p[3] += .0005; p[4]--; x.fillStyle = p[5]; x.fillRect(p[0] * w, p[1] * h, 9, 9); return p[4] > 0 && p[1] < 1.1; }); requestAnimationFrame(anim);
   }
+  /* ---------- garsas telefone: kuriamas kodu, netrukdo muzikai („ambient“), todėl „Spotify“ tame pačiame telefone nenutrūksta ---------- */
+  var ac = null, mute = false, tk = 0; try { mute = localStorage.getItem('mandarinai-tyla') === '1'; } catch (e) { /* */ }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* ne iPhone */ }
+  function unlock() { awake(); try { if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); } if (ac && ac.state !== 'running') { var r = ac.resume(); if (r && r.catch) r.catch(function () {}); } } catch (e) { /* be garso */ } }
+  document.addEventListener('pointerdown', unlock); document.addEventListener('click', unlock);
+  function snd(L) {
+    if (mute || !ac || ac.state !== 'running') return;
+    try { L.forEach(function (n) { var t = ac.currentTime + n[1], o = ac.createOscillator(), g = ac.createGain(); o.type = n[3]; o.frequency.setValueAtTime(n[0], t); if (n[4]) o.frequency.exponentialRampToValueAtTime(n[4], t + n[2]); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.35, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + n[2] + .05); }); } catch (e) { /* be garso */ }
+  }
+  function ticking(on) { clearInterval(tk); tk = 0; if (on) tk = setInterval(function () { snd([[1300, 0, .05, 'square']]); }, 330); }
+  function hush() { ticking(false); }
   start();
 })();
 </script></body></html>
