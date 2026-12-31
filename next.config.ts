@@ -4,7 +4,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
     // Žaidimas – statinis public/index.html
-    return { beforeFiles: [{ source: "/", destination: "/index.html" }, { source: "/m", destination: "/m/index.html" }, { source: "/nm", destination: "/nm/index.html" }, { source: "/telefonas", destination: "/telefonas/index.html" }, { source: "/telefonas/", destination: "/telefonas/index.html" }] };
+    return { beforeFiles: [{ source: "/", destination: "/index.html" }, { source: "/m", destination: "/m/index.html" }, { source: "/nm", destination: "/nm/index.html" }, { source: "/t", destination: "/t/index.html" }, { source: "/telefonas", destination: "/telefonas/index.html" }, { source: "/telefonas/", destination: "/telefonas/index.html" }] };
   },
   async headers() {
     return [
@@ -20,6 +20,7 @@ const config: NextConfig = {
         ],
       },
       { source: "/nm", headers: [{ key: "Cache-Control", value: "private, no-cache" }] },
+      { source: "/t", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },

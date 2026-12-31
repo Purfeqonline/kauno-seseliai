@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { count, decr, del, storeReady } from "./store";
+import { cmd, count, decr, del, storeReady } from "./store";
 
 /**
  * PIN bandymų riba: 8 iš vieno adreso per 15 min. ir 80 iš viso per valandą.
@@ -37,4 +37,17 @@ export async function clear(request: Request): Promise<void> {
   const k = keyOf(request);
   mem.delete(k);
   if (storeReady()) try { await del(k); await decr("ks:pin:visi"); } catch { /* nesvarbu */ }
+}
+
+/** Kambario kodo spėliojimas telefonuose: 25 klaidingi kodai iš vieno adreso per 10 min. (visi svečiai dažnai tame pačiame „Wi-Fi“). */
+export async function misses(request: Request, add: boolean): Promise<boolean> {
+  const k = keyOf(request).replace("ks:pin:", "nm:klaida:"), now = Date.now(), o = mem.get(k);
+  if (add) {
+    local(k, 600);
+    if (storeReady()) try { await count(k, 600); } catch { /* lieka vietinė riba */ }
+    return false;
+  }
+  if (o && now < o.t && o.n >= 25) return true;
+  if (!storeReady()) return false;
+  try { return Number((await cmd(["GET", k])) ?? 0) >= 25; } catch { return false; }
 }

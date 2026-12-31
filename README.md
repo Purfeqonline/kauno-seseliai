@@ -41,3 +41,6 @@ npm run pdf            # spausdinami dokumentai -> out/ (reikia Playwright ir i�
 - Vietos atsiranda tik sužinojus apie jas: vietos laukai `when` (sąlyga) ir `kodel` (paaiškinimas pranešime ir lentelėje).
 - Fono garsai be pasikartojančių stuksenimų: `tools/fonai.py`; patikra – `tools/dev/test/fonas.py`.
 - Testai: `tools/dev/test/zemelapis.py`, `garsai.py`, `zmones.py`, `isvyksta.py`, `robotas.py`.
+
+## Mandarinų mafija (/nm) ir svečių telefonai (/t)
+Atskiras naujametinis žaidimas, su bylomis nesusijęs. Telefonai nebūtini. Televizorius sukuria kambarį (`app/api/nm/tv`, už PIN), svečiai prisijungia be PIN su kambario kodu (`app/api/nm/tel`) ir gauna tik savo ekraną. Reikia Upstash saugyklos.

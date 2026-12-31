@@ -9,6 +9,7 @@ import { pinPage } from "./lib/pin-page";
  */
 const OPEN = (p: string) =>
   p === "/api/pin" || p === "/robots.txt" || p.startsWith("/fonts/pixelify-sans-") ||
+  p === "/t" || p.startsWith("/t/") || p === "/api/nm/tel" || // svečių telefonai: reikia kambario kodo (app/api/nm/tel)
   p === "/sw.js" || p === "/manifest.webmanifest" || p.startsWith("/img/app/");
 
 export function proxy(request: NextRequest) {
